@@ -10,9 +10,9 @@ vollständige Desktop-Abnahme anderer Plattformen. Für normale Nutzer steht die
 ## Installation aus dem veröffentlichten Repository
 
 Das Repository ist unter der in `rpm-repository-policy.json` festgelegten URL
-veröffentlicht. Appversion 1.0.2 wird als RPM 1.0.2-1 über den getrennten
-Release-Workflow verteilt; erst dessen erfolgreicher Abschluss einschließlich
-Pages aktualisiert DNF. Stand: 28.11.2026. Installation:
+veröffentlicht. Aktuell verfügbar ist RPM **1.0.2-1**. Appversion **1.0.3**
+ist als RPM **1.0.3-1** vorbereitet; erst der erfolgreiche RPM-Release-Workflow
+einschließlich Pages aktualisiert DNF. Stand: 03.12.2026. Installation:
 
 ```sh
 sudo dnf config-manager addrepo --from-repofile=https://macfloorball.github.io/Rechnungsverwaltung/rpm/ttc-rechnungsverwaltung.repo

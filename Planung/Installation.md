@@ -1,6 +1,6 @@
 # App herunterladen und installieren
 
-Stand: 28.11.2026. Diese Anleitung gilt für die fertige **TT Rechnungsverwaltung**.
+Stand: 03.12.2026. Diese Anleitung gilt für die fertige **TT Rechnungsverwaltung**.
 Python, Node.js, npm, Git und Testwerkzeuge sind dafür nicht erforderlich;
 die Laufzeiten sind enthalten. Internet wird für Downloads und Updateprüfungen
 benötigt. Die Rechnungsverwaltung arbeitet lokal ohne Benutzerkonto.
@@ -24,38 +24,42 @@ enthält beide Desktopdateien. Unter „Assets“ die oben genannte Datei wähle
 nicht „Source code“, `desktop-update.json` oder die Drittanbieter-Quellarchive.
 Der neueste allgemeine GitHub-Release kann stattdessen ein RPM-Release sein.
 
-### Update auf 1.0.2
+### Vorbereitetes Update auf 1.0.3
+
+Version **1.0.3** für Windows und AppImage sowie RPM **1.0.3-1** sind
+vorbereitet, aber noch nicht veröffentlicht. Die obigen Downloads und die
+AppImage-Beispielbefehle nennen bis zur Veröffentlichung weiterhin 1.0.2;
+DNF bietet derzeit 1.0.2-1 an.
 
 Vor Installation beziehungsweise DNF-Upgrade eine **vollständige App-Sicherung**
-mit Datenbank und Dokumenten erstellen und die App schließen.
+mit Datenbank und Dokumenten erstellen und die App vollständig schließen.
 
-1.0.2 ergänzt einen App-Dialog für „Alle durchgeführt“, einheitliche
-Schaltflächen und kompakte Wochenplankarten. Unter „Rechnung konfigurieren“
-heißt das vorhandene optionale Freitextfeld nun „Hinweis zur Umsatzsteuer“.
-Der Text wird je Profil gespeichert und unter der Endsumme in Vorschau und PDF
-ausgegeben. Er verändert keine Steuerberechnung; bestehende PDFs bleiben erhalten.
+Neu in 1.0.3:
 
-In der Electron-App lässt sich unter „Rechnung konfigurieren“ ein eigener
-PDF-Zielordner je Profil auswählen oder der Standarddownload wiederherstellen.
-Diese Downloadkopien sind unabhängig von der internen Dokumentenablage.
-Webbrowser verwenden weiterhin ihre Download-Einstellungen. Die lokale
-Zielordnerzuordnung gehört nicht zur Datenbanksicherung.
+- Die Anzeige „Anfrage läuft …“ verschwindet nach Abschluss der Einstellungsanfrage.
+- Unter „Rechnung konfigurieren“ → „Jährlicher Rechnungsnummernkreis“ lassen
+  sich gelöschte Nummern einzeln zur Wiederverwendung auswählen und bestätigen.
+  Beispiel: 2026-11 freigeben, obwohl die nächste automatische Nummer 2026-01 ist.
+  Die Freigabe verschiebt den automatischen Zähler nicht. Bereits belegte Nummern
+  bleiben gesperrt.
+- „Vergebene Nummern anzeigen“ öffnet eine Übersicht der zwölf Jahresnummern
+  für das aktive Profil, einschließlich freier und gelöschter/gesperrter Nummern.
+- Unter „Verwaltung / App-Einstellungen“ können archivierte Profile auf diesem
+  Gerät ausgeblendet und wieder eingeblendet oder nach ausdrücklicher Bestätigung
+  endgültig mit allen Rechnungen und gespeicherten PDFs gelöscht werden.
+  Exporte und Sicherungen bleiben erhalten. Nicht entfernbare PDFs werden mit
+  Dateinamen gemeldet und müssen in der Dokumentenablage separat geprüft werden.
 
-Der Windows-Installer verwendet App-Farben und merkt sich die Zustimmung zum
-Lizenzinhalt. Bei unverändertem Text wird die Lizenzseite übersprungen;
-Erstinstallationen, geänderte Texte und ältere Installationen ohne gespeicherten
-Nachweis verlangen Zustimmung. Allgemeine Drittanbieterhinweise bleiben zugänglich.
-
-Gegenüber 1.0.1 gibt es keine neue Datenbankmigration. Beim Update von 1.0.0
+Gegenüber 1.0.2 gibt es keine neue Datenbankmigration. Beim Update von 1.0.0
 wird weiterhin Schema 14 auf 15 migriert. Die vorhandene Migrationssicherung
-und der Erhalt von Rechnungen, Nummern und PDFs bleiben bestehen. DNF erhält
-dieselbe Appversion als 1.0.2-1 über den getrennten RPM-Release-Workflow.
+und der Erhalt von Rechnungen, Nummern und PDFs bleiben bestehen, sofern nicht
+bewusst die neue endgültige Archivlöschung ausgeführt wird.
 
-Die 1.0.2-Downloadlinks werden erst nach erfolgreichem Desktop-Release aktiv;
-das DNF-Paket erst nach erfolgreicher RPM-Veröffentlichung und Pages-Ausrollung.
-Bis dahin kann [Desktop 1.0.1](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.1)
-weiter verwendet werden. Native Windows-Abnahme der neuen Installeroberfläche
-und Ordnerauswahl ist separat erforderlich; ein CI-Build ersetzt diese nicht.
+Der seit 1.0.2 verfügbare PDF-Zielordner je Profil bleibt unabhängig von der
+internen Dokumentenablage und gehört nicht zur Datenbanksicherung. Der
+Windows-Installer merkt sich weiterhin die Zustimmung zum unveränderten
+Lizenzinhalt. Erstinstallationen, geänderte Lizenztexte und ältere Installationen
+ohne gespeicherten Nachweis verlangen Zustimmung.
 
 Beim erstmaligen Update von einer Version vor 0.2.0 migriert der erste Start
 die Datenbank für Profile, Wiederholungen und Jahresnummernkreise.
