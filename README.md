@@ -97,6 +97,12 @@ Pro Rechnungsprofil sind bis zu **zehn Tätigkeiten** mit eigenen Stundenpreisen
 - Lückenprüfung und ausdrückliche Nummernkorrektur mit neuem PDF aus den gespeicherten Rechnungsangaben.
 - Eigenes Rechnungsarchiv mit Abrechnungsjahr, optionalem Monatsfilter und Suche nach Rechnungsnummer oder historischem Empfänger; gespeicherte PDFs öffnen und herunterladen.
 
+Im Entwicklungsstand, noch nicht als App-Update veröffentlicht:
+
+- Archivierte Profile auf diesem Gerät ausblenden und wieder einblenden oder nach Bestätigung endgültig samt Rechnungen und gespeicherten PDFs löschen. Exporte und Sicherungen bleiben erhalten; nicht entfernbare PDF-Dateien werden ausdrücklich gemeldet.
+- Gelöschte Rechnungsnummern gezielt zur Wiederverwendung auswählen, auch wenn sie von der nächsten automatischen Nummer abweichen. Bestehende Rechnungen und der automatische Zähler werden dabei nicht umnummeriert.
+- Popup mit allen zwölf Jahresnummern und ihrem Status: vergeben, außerhalb der App vergeben, gelöscht/gesperrt oder frei.
+
 ### Daten sichern und mitnehmen
 
 Unter **Verwaltung / App-Einstellungen** erstellst du vollständige Sicherungen und exportierst Daten als CSV sowie gespeicherte Dokumente. Eine vollständige Sicherung umfasst alle Profile, die Datenbank, Einstellungen und PDFs. Die Wiederherstellung erfolgt bei beendeter App gemäß [Anleitung](Planung/Installation.md).
