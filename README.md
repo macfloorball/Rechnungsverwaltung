@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.2"><img src="https://img.shields.io/badge/Desktop-1.0.2-173e60?style=flat-square" alt="Desktop-Version 1.0.2"></a>
+  <a href="https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3"><img src="https://img.shields.io/badge/Desktop-1.0.3-173e60?style=flat-square" alt="Desktop-Version 1.0.3"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-Desktop-426b87?style=flat-square" alt="Desktop-App für Windows und Linux">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-3a3a3a?style=flat-square" alt="MIT-Lizenz"></a>
 </p>
@@ -42,24 +42,23 @@ Die fertige Desktop-App benötigt **kein separat installiertes Python, Node.js, 
 
 | System | Download / Installation |
 | --- | --- |
-| **Windows x64** | [Setup-EXE im Desktop-Release 1.0.2](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.2) |
-| **Linux x86_64** | [AppImage im Desktop-Release 1.0.2](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.2) |
+| **Windows x64** | [Setup-EXE im Desktop-Release 1.0.3](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3) |
+| **Linux x86_64** | [AppImage im Desktop-Release 1.0.3](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3) |
 | **Fedora 45 x86_64** | [Signiertes DNF-Repository](https://macfloorball.github.io/Rechnungsverwaltung/rpm/) |
 
 Download, Installation, Start und Updates sind in der **[deutschsprachigen Installationsanleitung](Planung/Installation.md)** beschrieben.
 Der Windows-Installer besitzt derzeit keine Authenticode-Signatur; Windows kann deshalb Warnungen anzeigen.
 
 Version **1.0.3** ist für Windows x64, Linux-AppImage x86_64 und
-Fedora-DNF/RPM **1.0.3-1** vorbereitet. Sie behebt die dauerhaft sichtbare
+Fedora-DNF/RPM **1.0.3-1** veröffentlicht. Sie behebt die dauerhaft sichtbare
 Ladeanzeige, ergänzt die gezielte Wiederverwendung gelöschter Rechnungsnummern
 und zeigt den Status aller zwölf Jahresnummern in einem Popup. Archivierte
 Profile können ausgeblendet oder nach Bestätigung endgültig samt Rechnungen
 und gespeicherten PDFs gelöscht werden.
 
-Die Tabelle verweist bis zum erfolgreichen Abschluss der getrennten Desktop-
-und RPM-Veröffentlichung einschließlich Pages weiterhin auf den verfügbaren
-Stand **1.0.2** beziehungsweise **1.0.2-1**. Eine neue Datenbankmigration
-gegenüber 1.0.2 ist nicht erforderlich.
+Windows-Setup und AppImage stehen im verlinkten Desktop-Release bereit;
+das DNF-Repository wurde einschließlich der signierten Metadaten aktualisiert.
+Gegenüber 1.0.2 ist keine neue Datenbankmigration erforderlich.
 
 > [!IMPORTANT]
 > **Vor einem Update eine vollständige App-Sicherung erstellen.** Version 0.2.0 migriert die Datenbank; bestehende Daten werden dem Standardprofil TTC zugeordnet. Für eine Rückkehr zu einer älteren Version ist eine passende Sicherung erforderlich. Bei Windows 0.1.0/0.1.1 ist einmalig ein vollständiges Setup ab 0.1.2 nötig. Details stehen in der Installationsanleitung.
@@ -95,9 +94,6 @@ Pro Rechnungsprofil sind bis zu **zehn Tätigkeiten** mit eigenen Stundenpreisen
 - Bestätigte Startnummer beim Wechsel von außerhalb der App geschriebenen Rechnungen: beispielsweise mit 11 beginnen und danach automatisch 12 vergeben.
 - Lückenprüfung und ausdrückliche Nummernkorrektur mit neuem PDF aus den gespeicherten Rechnungsangaben.
 - Eigenes Rechnungsarchiv mit Abrechnungsjahr, optionalem Monatsfilter und Suche nach Rechnungsnummer oder historischem Empfänger; gespeicherte PDFs öffnen und herunterladen.
-
-Für Version 1.0.3 vorbereitet (noch nicht als App-Update veröffentlicht):
-
 - Archivierte Profile auf diesem Gerät ausblenden und wieder einblenden oder nach Bestätigung endgültig samt Rechnungen und gespeicherten PDFs löschen. Exporte und Sicherungen bleiben erhalten; nicht entfernbare PDF-Dateien werden ausdrücklich gemeldet.
 - Gelöschte Rechnungsnummern gezielt zur Wiederverwendung auswählen, auch wenn sie von der nächsten automatischen Nummer abweichen. Bestehende Rechnungen und der automatische Zähler werden dabei nicht umnummeriert.
 - Popup mit allen zwölf Jahresnummern und ihrem Status: vergeben, außerhalb der App vergeben, gelöscht/gesperrt oder frei.
@@ -115,7 +111,7 @@ Die App verbindet **Electron**, ein **FastAPI-Backend**, **SQLite** und **Report
 Für den Start aus dem Quellcode werden Python ab 3.10 und die Python-Abhängigkeiten benötigt. Für die Desktop-Entwicklung zusätzlich Node.js ab 22.12.0 und npm.
 
 ```bash
-git clone https://github.com/macfloorball/Rechnungsverwaltung.git
+git clone --branch Entwicklung-App https://github.com/macfloorball/Rechnungsverwaltung.git
 cd Rechnungsverwaltung
 python3 -m venv .venv
 source .venv/bin/activate
@@ -147,7 +143,8 @@ Weitere Startmodi, Pfadkonfiguration, Architektur, Datenbankmigrationen, PDF-Abl
 | --- | --- |
 | Installation, Updates und Fehlerhilfe | [Installationsanleitung](Planung/Installation.md) |
 | Entwicklung und technische Hintergründe | [Technische Dokumentation](Planung/Technische_Dokumentation.md) |
-| Lokale Veröffentlichung | [Release-Anleitung](RELEASE_ANLEITUNG_LOKAL.md) |
+| Desktop-Veröffentlichung | [Release-Anleitung](Planung/Desktop_Release_Einrichtung.md) |
+| DNF-/RPM-Veröffentlichung | [Repository-Anleitung](Planung/Linux_RPM_Repository.md) |
 | Fremdkomponenten und Lizenzhinweise | [Third-Party Notices](THIRD_PARTY_NOTICES.md) |
 | Fehler und Verbesserungsvorschläge | [GitHub Issues](https://github.com/macfloorball/Rechnungsverwaltung/issues) |
 
