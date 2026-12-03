@@ -34,13 +34,13 @@ Keine bestehenden Produktfunktionen oder Migrationen wurden in #87 verändert.
 Die [ADR](Cloud_Architekturentscheidung.md) dokumentiert offene Kosten-, CPU-,
 EU- und Betriebspunkte; dies ist keine Freigabe zur produktiven Cloud-Nutzung.
 
-## Laufender Schritt
+## Erledigt: lokale Sync-Grundlage
 
 [#88](https://github.com/macfloorball/Rechnungsverwaltung/issues/88), Branch
 `88-sub-issue-lokales-sync-datenmodell-stabile-ids-und-outboxinbox`.
 
 Schema 16 mit providerneutralen UUID-Sidecars, atomarem Journal, Tombstones,
-Inbox und Transaktionsgruppen wird implementiert. Die ersten elf gezielten
+Inbox und Transaktionsgruppen ist integriert. Die ersten elf gezielten
 Tests sind durch Implementierungs- und Prüfagent bestanden. Frühe Befunde zu
 SAVEPOINT-Gruppen und historischen Fremdschlüssel-UUIDs sind korrigiert.
 Der getestete erste Implementierungsschritt ist als `160c81e` gesichert.
@@ -54,17 +54,36 @@ behoben. Das unabhängige Review hat keine offenen Blocker; nach der letzten
 Verbindungsänderung wurde der betroffene Transaktionstest erneut unabhängig
 ausgeführt. Dokumentation und Paketmigrationstest sind geprüft.
 
-Noch ausstehend: PR, erfolgreiche Windows-/Linux-CI und verifizierter Merge.
-Keine Abnahme von #88 und keine Cloud-Aktivierung behaupten.
+[PR #102](https://github.com/macfloorball/Rechnungsverwaltung/pull/102) ist nach
+erfolgreicher Windows-/Linux-Regressions-CI und lokaler Worker-CI gemergt.
+Integrationscommit: `7726c07b3f6763e302cebe84c91ee3e7f13d955f`.
+#88 ist nach verifiziertem Merge geschlossen. Keine Cloud-Aktivierung erfolgt.
+
+## Laufender Schritt
+
+[#89](https://github.com/macfloorball/Rechnungsverwaltung/issues/89), Branch
+`89-sub-issue-cloud-api-d1-schema-und-sichere-account-isolation`.
+
+Geplant: versionierte Sync-API mit Session-basiertem Account, atomaren
+Operationsgruppen, Versionsprüfung, Idempotenz und Cursor. Fachhandler, Auth,
+SQL und Dateispeicher bleiben über Backend-Grenzen getrennt. Das bestehende
+Paket unter `cloud/prototype` wird als lokale Referenz weiterentwickelt;
+der Hostguard und die lokalen Bindings bleiben aktiv. Keine Ressourcen anlegen.
+
+Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
+Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
+Standard-Mailversand. Cloudflare ohne R2 ist speicher- und CPU-begrenzt;
+R2 bleibt ohne belegte harte Null-Euro-Grenze gesperrt. Keine Anbieterwahl
+oder dauerhafte Kostenfreiheit zugesagt.
 
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #88 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #89 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   passende Tests und neue Inventardatei nach Schemaänderungen abgleichen.
+   passende Tests und Dokumentation abgleichen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #88 schließen.
+   Merge verifizieren, erst danach #89 schließen.
 4. #89 und #90 mit stabiler HTTPS-API und getrennten Auth-/SQL-/Dateispeicher-
    Adaptern umsetzen. Dann #91, #92, #93, #94 und #95 nach Abhängigkeiten.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
