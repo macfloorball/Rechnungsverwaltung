@@ -1,241 +1,165 @@
-# TTC-Rechnungsverwaltung
+<p align="center">
+  <img src="https://raw.githubusercontent.com/macfloorball/Rechnungsverwaltung/desktop-v1.0.3/electron/assets/app-icon.png" alt="TT Rechnungsverwaltung App-Symbol" width="112">
+</p>
 
-Eine lokale Webanwendung zur Verwaltung von Trainingsterminen und zur
-Erstellung monatlicher Rechnungen für einen Tischtennisverein. Das Projekt
-verbindet eine FastAPI-Schnittstelle mit einer browserbasierten Oberfläche,
-SQLite und PDF-Rechnungserstellung.
+<h1 align="center">TT Rechnungsverwaltung</h1>
 
-> **Portfolio-Hinweis:** Die Anwendung enthält keine Benutzerkonten oder
-> Authentifizierung. Sie ist für den lokalen Betrieb gedacht und sollte nicht
-> ungeschützt über ein Netzwerk oder das Internet erreichbar gemacht werden.
+<p align="center">
+  <strong>Training planen. Stunden erfassen. Monatsrechnungen erstellen.</strong><br>
+  Eine lokale App für die Übungsleitung im Tischtennis – mit Kalender, Wochenplan und PDF-Rechnungen.<br>
+  Deine Daten bleiben auf deinem Rechner.
+</p>
+
+<p align="center">
+  <a href="https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3"><img src="https://img.shields.io/badge/Desktop-1.0.3-173e60?style=flat-square" alt="Desktop-Version 1.0.3"></a>
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-Desktop-426b87?style=flat-square" alt="Desktop-App für Windows und Linux">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-3a3a3a?style=flat-square" alt="MIT-Lizenz"></a>
+</p>
+
+<p align="center">
+  <a href="#download-und-installation"><strong>App herunterladen</strong></a> ·
+  <a href="#funktionen">Funktionen</a> ·
+  <a href="https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Installation.md">Installationsanleitung</a> ·
+  <a href="#entwicklung">Entwicklung</a> ·
+  <a href="https://github.com/macfloorball/Rechnungsverwaltung/issues">Fehler melden</a>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/macfloorball/Rechnungsverwaltung/desktop-v1.0.3/docs/images/kalender.jpg" alt="Monatskalender November 2026 mit Jugend-, Erwachsenen- und Einzeltraining sowie geplanten und durchgeführten Terminen" width="100%">
+  <br>
+  <sub>Historische Oberfläche von Version 0.2.0 im lokalen Webbetrieb; neuere Funktionen sind hier noch nicht abgebildet. Alle Screenshots zeigen ausschließlich fiktive Demodaten.</sub>
+</p>
+
+## Vom Trainingsplan zur Rechnung
+
+| Planen | Abrechnen | Lokal verwalten |
+| --- | --- | --- |
+| Wiederkehrende Termine im Wochenplan anlegen und im Monatskalender anpassen. | Durchgeführte Trainings prüfen, Monatsvorschau erstellen und die endgültige Rechnung als PDF speichern. | Getrennte Rechnungsprofile, vollständige Sicherungen und CSV-/Dokumentenexport nutzen. |
+
+## Download und Installation
+
+Die fertige Desktop-App benötigt **kein separat installiertes Python, Node.js, npm oder Git**.
+
+| System | Download / Installation |
+| --- | --- |
+| **Windows x64** | [Setup-EXE im Desktop-Release 1.0.3](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3) |
+| **Linux x86_64** | [AppImage im Desktop-Release 1.0.3](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3) |
+| **Fedora 45 x86_64** | [Signiertes DNF-Repository](https://macfloorball.github.io/Rechnungsverwaltung/rpm/) |
+
+Download, Installation, Start und Updates sind in der **[deutschsprachigen Installationsanleitung](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Installation.md)** beschrieben.
+Der Windows-Installer besitzt derzeit keine Authenticode-Signatur; Windows kann deshalb Warnungen anzeigen.
+
+Version **1.0.3** ist für Windows x64, Linux-AppImage x86_64 und
+Fedora-DNF/RPM **1.0.3-1** veröffentlicht. Sie behebt die dauerhaft sichtbare
+Ladeanzeige, ergänzt die gezielte Wiederverwendung gelöschter Rechnungsnummern
+und zeigt den Status aller zwölf Jahresnummern in einem Popup. Archivierte
+Profile können ausgeblendet oder nach Bestätigung endgültig samt Rechnungen
+und gespeicherten PDFs gelöscht werden.
+
+Windows-Setup und AppImage stehen im verlinkten Desktop-Release bereit;
+das DNF-Repository wurde einschließlich der signierten Metadaten aktualisiert.
+Gegenüber 1.0.2 ist keine neue Datenbankmigration erforderlich.
+
+> [!IMPORTANT]
+> **Vor einem Update eine vollständige App-Sicherung erstellen.** Version 0.2.0 migriert die Datenbank; bestehende Daten werden dem Standardprofil TTC zugeordnet. Für eine Rückkehr zu einer älteren Version ist eine passende Sicherung erforderlich. Bei Windows 0.1.0/0.1.1 ist einmalig ein vollständiges Setup ab 0.1.2 nötig. Details stehen in der Installationsanleitung.
 
 ## Funktionen
 
-- Tätigkeiten und Stundenpreise verwalten.
-- Wöchentlichen Trainingsplan pflegen und Trainingstermine im Monatskalender
-  planen, bearbeiten, als ausgefallen markieren und einzeln oder gesammelt
-  abschließen.
-- Abrechenbare, durchgeführte Termine für einen Monat prüfen und die
-  gespeicherte Vorschau für diesen Monat aktualisieren. Endgültige Rechnungen
-  werden als PDF erstellt und bleiben unverändert.
-- Rechnungseinstellungen einschließlich Absender, Empfänger, Zahlungsangaben
-  und optionalem Logo verwalten.
-- Gespeicherte Rechnungen und deren unveränderliche Positions- und
-  Einstellungssnapshots anzeigen.
-- SQLite-Datenbank migrieren und mit dem optionalen systemd-Timer sichern.
+### Den Monat im Blick behalten
 
-## Technologien und Architektur
+Im Kalender erfasst und bearbeitest du Termine, wechselst zwischen Monaten und markierst Trainings als durchgeführt oder ausgefallen. Eine Sammelaktion schließt die geplanten Termine eines Monats ab.
 
-- **Backend:** Python, FastAPI und Pydantic für REST-Endpunkte und
-  Eingabevalidierung.
-- **Persistenz:** SQLite mit versionierten Datenbankmigrationen.
-- **Frontend:** HTML, CSS und natives JavaScript mit ES-Modulen.
-- **PDF:** ReportLab zur Erzeugung von Rechnungen.
-- **Tests:** pytest für API, Datenbank, Rechnungen/PDFs und Backups;
-  Kalender- und Abrechnungsabläufe werden teilweise über API-Tests geprüft.
+Die Rechnungsvorschau direkt unter dem Kalender verwendet die durchgeführten, abrechenbaren Termine des ausgewählten Monats. Endgültige Rechnungen werden mit ihren Positionen und Einstellungen gespeichert; ihre PDFs bleiben bei späteren Änderungen erhalten.
 
-Das Frontend wird vom FastAPI-Backend ausgeliefert und kommuniziert mit ihm
-über die API. Es gibt keine separate Frontend-Build-Pipeline.
+### Wiederkehrende Trainings einmal planen
 
-## Voraussetzungen
+Lege für jeden Wochentag Tätigkeiten und Stunden fest. Jeder Eintrag kann **wöchentlich oder alle zwei Wochen** wiederholt werden. Beim 14-tägigen Rhythmus wählst du ausdrücklich den ersten Termin.
 
-- Python 3.10 oder neuer
-- `pip`
+![Historischer Wochenplan aus Version 0.2.0 mit Jugendtraining am Montag, Erwachsenentraining am Mittwoch und zweiwöchentlichem Einzeltraining am Freitag](https://raw.githubusercontent.com/macfloorball/Rechnungsverwaltung/desktop-v1.0.3/docs/images/wochenplan.jpg)
 
-Die folgenden Schritte sind für Linux/macOS geschrieben. Unter Windows kann
-die virtuelle Umgebung mit `.venv\Scripts\activate` aktiviert werden.
+Änderungen am Wochenplan passen zukünftige, unveränderte automatische Termine an. Bearbeitete, abgeschlossene und bereits abrechnungsgebundene Termine bleiben geschützt. Die [technische Beschreibung der Wiederholungsregeln](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Technische_Dokumentation.md#wiederholung-je-wochenplaneintrag) erläutert die Details.
 
-## Installation und Start
+### Eigene Tätigkeiten und Preise verwenden
+
+Pro Rechnungsprofil sind bis zu **zehn Tätigkeiten** mit eigenen Stundenpreisen möglich. Nicht mehr benötigte Tätigkeiten lassen sich deaktivieren und bleiben für bestehende Daten erhalten.
+
+![Historische Tätigkeitsverwaltung aus Version 0.2.0 mit Stundenpreisen von 25, 30 und 40 Euro](https://raw.githubusercontent.com/macfloorball/Rechnungsverwaltung/desktop-v1.0.3/docs/images/taetigkeiten.jpg)
+
+### Rechnungen passend zum Auftraggeber erstellen
+
+- **Getrennte Rechnungsprofile** für verschiedene Vereine und Auftraggeber, mit bestätigtem Löschen einschließlich Datenübersicht; fertige Rechnungen bleiben im Archiv gelöschter Profile erhalten.
+- Eigene Absender-, Empfänger-, Steuer- und Zahlungsangaben sowie ein optionales Logo.
+- Lokale Unterschriften je Profil: PNG-Import oder Zeichnen, Position und Größe in der PDF-Vorschau bearbeiten; unabhängige Unterschriftenstände je Rechnung.
+- Jährliche Rechnungsnummern 01–12 je Profil, automatisch oder manuell mit optionalem Präfix.
+- Bestätigte Startnummer beim Wechsel von außerhalb der App geschriebenen Rechnungen: beispielsweise mit 11 beginnen und danach automatisch 12 vergeben.
+- Lückenprüfung und ausdrückliche Nummernkorrektur mit neuem PDF aus den gespeicherten Rechnungsangaben.
+- Eigenes Rechnungsarchiv mit Abrechnungsjahr, optionalem Monatsfilter und Suche nach Rechnungsnummer oder historischem Empfänger; gespeicherte PDFs öffnen und herunterladen.
+- Archivierte Profile auf diesem Gerät ausblenden und wieder einblenden oder nach Bestätigung endgültig samt Rechnungen und gespeicherten PDFs löschen. Exporte und Sicherungen bleiben erhalten; nicht entfernbare PDF-Dateien werden ausdrücklich gemeldet.
+- Gelöschte Rechnungsnummern gezielt zur Wiederverwendung auswählen, auch wenn sie von der nächsten automatischen Nummer abweichen. Bestehende Rechnungen und der automatische Zähler werden dabei nicht umnummeriert.
+- Popup mit allen zwölf Jahresnummern und ihrem Status: vergeben, außerhalb der App vergeben, gelöscht/gesperrt oder frei.
+
+### Daten sichern und mitnehmen
+
+Unter **Verwaltung / App-Einstellungen** erstellst du vollständige Sicherungen und exportierst Daten als CSV sowie gespeicherte Dokumente. Eine vollständige Sicherung umfasst alle Profile, die Datenbank, Einstellungen und PDFs. Die Wiederherstellung erfolgt bei beendeter App gemäß [Anleitung](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Installation.md).
+
+Änderungen an Formularen bleiben beim Wechsel der Ansicht erhalten. Dauerhaft gespeichert werden sie über den jeweiligen Speichern-Button.
+
+## Entwicklung
+
+Der aktuelle Desktop-Quellcode liegt auf **[Entwicklung-App](https://github.com/macfloorball/Rechnungsverwaltung/tree/Entwicklung-App)**. Diese Startseite beschreibt die veröffentlichten Desktop-Pakete. Der Code auf `main` ist der ältere Webstand; seine [historische README](https://github.com/macfloorball/Rechnungsverwaltung/blob/aadea6c62dc69b513da6454866b6ba518bd77f3f/README.md) bleibt über den damaligen Commit verfügbar.
+
+Die App verbindet **Electron**, ein **FastAPI-Backend**, **SQLite** und **ReportLab** mit einer Oberfläche aus HTML, CSS und JavaScript. Das Frontend wird lokal vom Backend ausgeliefert.
+
+Für den Start aus dem Quellcode werden Python ab 3.10 und die Python-Abhängigkeiten benötigt. Für die Desktop-Entwicklung zusätzlich Node.js ab 22.12.0 und npm.
 
 ```bash
-git clone https://github.com/macfloorball/Rechnungsverwaltung.git
+git clone --branch Entwicklung-App https://github.com/macfloorball/Rechnungsverwaltung.git
 cd Rechnungsverwaltung
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m uvicorn backend.main:app --reload --host 127.0.0.1
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Die Oberfläche ist anschließend unter <http://127.0.0.1:8000> erreichbar.
-Der Entwicklungsserver bindet hier ausdrücklich an die Loopback-Adresse.
-Ein einfacher Health-Check ist:
+Unter Windows aktivierst du die Umgebung mit `.venv\Scripts\activate`. Die Weboberfläche erreichst du anschließend unter **http://127.0.0.1:8000**.
+
+Für die Desktop-Entwicklung mit aktivierter Python-Umgebung:
 
 ```bash
-curl http://127.0.0.1:8000/api/health
+npm ci
+npm run desktop:dev
 ```
 
-Die Anwendung legt die lokale Datenbank unter `data/ttc.db` an. Erstellte
-Rechnungs-PDFs werden unter `rechnungen/` gespeichert.
-
-## Tests
-
-Mit aktivierter virtueller Umgebung:
+Prüfungen:
 
 ```bash
 python -m pytest
+npm run desktop:check
 ```
 
-Die Tests verwenden temporäre Datenbanken und Dateien; die lokale
-Produktivdatenbank wird dafür nicht benötigt.
+Weitere Startmodi, Pfadkonfiguration, Architektur, Datenbankmigrationen, PDF-Abläufe und Releaseprozesse stehen in der [ausführlichen technischen Dokumentation](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Technische_Dokumentation.md). Die bisherigen technischen README-Inhalte bleiben dort erhalten.
 
-## Optionale Datenbanksicherung
+## Dokumentation und Hilfe
 
-Auf einem Linux-System mit systemd kann der wöchentliche Benutzer-Timer einmalig
-eingerichtet werden:
+| Thema | Dokument |
+| --- | --- |
+| Installation, Updates und Fehlerhilfe | [Installationsanleitung](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Installation.md) |
+| Entwicklung und technische Hintergründe | [Technische Dokumentation](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Technische_Dokumentation.md) |
+| Desktop-Veröffentlichung | [Release-Anleitung](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Desktop_Release_Einrichtung.md) |
+| DNF-/RPM-Veröffentlichung | [Repository-Anleitung](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/Planung/Linux_RPM_Repository.md) |
+| Fremdkomponenten und Lizenzhinweise | [Third-Party Notices](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/THIRD_PARTY_NOTICES.md) |
+| Fehler und Verbesserungsvorschläge | [GitHub Issues](https://github.com/macfloorball/Rechnungsverwaltung/issues) |
 
-```bash
-./.venv/bin/python scripts/install_backup_timer.py
-```
+## Datenschutz und lokaler Betrieb
 
-Eine Sicherung lässt sich auch manuell erstellen:
+Die Anwendung ist für den lokalen Betrieb gedacht und besitzt keine Benutzerkonten oder Anmeldung. Den Webserver nur an die lokale Loopback-Adresse binden und nicht ungeschützt im Netzwerk oder Internet bereitstellen. Datenbank, Rechnungen und Sicherungen können personenbezogene und finanzielle Angaben enthalten und gehören nicht ins Repository.
 
-```bash
-./.venv/bin/python scripts/backup_database.py
-```
+## Lizenz
 
-Der Backup-Prozess prüft die Sicherung auf SQLite-Konsistenz und setzt für
-Backup-Ordner und -Dateien restriktive Rechte. Die PDF-Dateien im Ordner
-`rechnungen/` werden von diesem Backup-Skript nicht mitgesichert.
+Der eigene Projektcode steht unter der **[MIT-Lizenz](LICENSE)**. Fremdkomponenten behalten ihre jeweiligen Lizenzen; die Hinweise dazu stehen in [THIRD_PARTY_NOTICES.md](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/THIRD_PARTY_NOTICES.md).
 
-## Projektstruktur
+### Jahresübersicht
 
-```text
-backend/       FastAPI-Anwendung, Datenbank, Modelle und Rechnungslogik
-frontend/      HTML-Oberfläche, Stylesheets und JavaScript-Module
-scripts/       Datenbank-Backup und systemd-Timer
-tests/         Automatisierte Tests
-data/          Lokale Laufzeitdatenbank (nicht versioniert)
-rechnungen/    Generierte Rechnungs-PDFs (nicht versioniert)
-requirements.txt
-TTC_Rechnungsverwaltung_Umsetzungsplan.md
-```
+Der Tab „Jahresübersicht“ zeigt für das aktive Profil alle zwölf Monatsbeträge und die Jahressumme des ausgewählten Abrechnungsjahres. Grundlage sind ausschließlich die gespeicherten Gesamtbeträge endgültiger Rechnungen; Vorschauen und noch nicht abgerechnete Trainings zählen nicht dazu. Die Zuordnung folgt dem Abrechnungsmonat, unabhängig vom Rechnungsdatum. Historische Abrechnungsjahre sind über die Jahresauswahl erreichbar.
 
-## Datenschutz und Sicherheit
-
-Die Datenbank und Rechnungen können personenbezogene, steuerliche und
-Bankinformationen enthalten. Sie sind Laufzeitdaten und gehören nicht in Git,
-Screenshots oder öffentliche Beispiele. Die Regeln in `.gitignore` schützen
-nicht vor bereits versionierten Dateien; vor einer Veröffentlichung ist daher
-zusätzlich der Git-Index zu prüfen.
-
-Die Anwendung stellt derzeit keine Anmeldung oder Rollen-/Rechteverwaltung
-bereit. Den Server nur lokal betreiben und nicht ungeschützt an eine
-Netzwerkschnittstelle oder einen öffentlich erreichbaren Proxy binden. Die
-Anwendung erzwingt momentan keine restriktiven Dateirechte für die Laufzeit-
-Datenbank und die erzeugten PDFs; diese Dateien sollten auf gemeinsam
-genutzten Systemen zusätzlich auf Betriebssystemebene geschützt werden.
-
-Die Abhängigkeiten sind in `requirements.txt` aufgeführt; derzeit gibt es
-keine Lockdatei mit festgeschriebenen Paketversionen.
-
----
-
-# TTC Invoice Management
-
-A local web application for managing training sessions and creating monthly
-invoices for a table-tennis club. It combines a FastAPI backend, a browser-based
-interface, SQLite persistence, and PDF invoice generation.
-
-> **Portfolio note:** The application does not currently provide user accounts
-> or authentication. It is intended for local use and must not be exposed to a
-> network or the Internet without additional access controls.
-
-## Features
-
-- Manage activity types and hourly rates.
-- Maintain a weekly training plan and plan, edit, cancel, and complete
-  sessions individually or in bulk in a monthly calendar.
-- Review completed billable sessions for a month and refresh its saved
-  preview. Final invoices are generated as PDFs and remain unchanged.
-- Manage invoice settings, including issuer, recipient, payment details, and
-  an optional logo.
-- Browse saved invoices with immutable line-item and settings snapshots.
-- Apply versioned SQLite migrations and create optional systemd backups.
-
-## Technology and architecture
-
-- **Backend:** Python, FastAPI, and Pydantic for REST endpoints and validation.
-- **Persistence:** SQLite with versioned database migrations.
-- **Frontend:** HTML, CSS, and native JavaScript ES modules.
-- **PDF:** ReportLab.
-- **Tests:** pytest for the API, database, invoices/PDFs, and backups; some
-  calendar and billing flows are covered by API tests.
-
-The FastAPI backend serves the frontend, which communicates with it through the
-API. There is no separate frontend build pipeline.
-
-## Requirements
-
-- Python 3.10 or newer
-- `pip`
-
-The commands below are for Linux/macOS. On Windows, activate the virtual
-environment with `.venv\Scripts\activate`.
-
-## Install and run
-
-```bash
-git clone https://github.com/macfloorball/Rechnungsverwaltung.git
-cd Rechnungsverwaltung
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m uvicorn backend.main:app --reload --host 127.0.0.1
-```
-
-Open <http://127.0.0.1:8000>. The development server is explicitly bound to
-the loopback interface. A health check is available at:
-
-```bash
-curl http://127.0.0.1:8000/api/health
-```
-
-The application creates its local database at `data/ttc.db` and stores
-generated invoice PDFs in `rechnungen/`.
-
-## Tests
-
-With the virtual environment activated, run:
-
-```bash
-python -m pytest
-```
-
-Tests use temporary databases and files; they do not require the local
-application database.
-
-## Optional database backups
-
-On Linux with systemd, install the weekly user timer once:
-
-```bash
-./.venv/bin/python scripts/install_backup_timer.py
-```
-
-Create a backup manually with:
-
-```bash
-./.venv/bin/python scripts/backup_database.py
-```
-
-The backup process checks SQLite integrity and applies restrictive permissions
-to the backup directory and files. It does not include PDF files from
-`rechnungen/`.
-
-## Privacy and security
-
-The database and invoices may contain personal, tax, and banking information.
-They are runtime data and must not be committed to Git or included in
-screenshots or public examples. `.gitignore` does not untrack files that are
-already committed, so check the Git index separately before publishing.
-
-The application currently has no login or role-based access control. Keep the
-server local and do not expose it unprotected through a network interface or
-public proxy. The application does not currently enforce restrictive
-permissions on its runtime database or generated PDFs; protect these files at
-the operating-system level, especially on shared machines.
-
-Dependencies are listed in `requirements.txt`; package versions are not
-currently pinned in a lockfile.
+PDF und CSV exportieren dieselbe Auswertung für das ausgewählte Profil und Jahr. CSV verwendet UTF-8 mit BOM, Semikolon und deutsche Dezimalbeträge für Excel/LibreOffice. „Abgerechneter Betrag“ beschreibt keine tatsächlichen Zahlungseingänge.
