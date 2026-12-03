@@ -1,0 +1,90 @@
+# Lokaler Cloud-Prototyp (#87)
+
+Dieser getrennte Machbarkeitsprototyp verbindet Worker, native lokale D1-Bindung,
+Better Auth und lokalen privaten R2-Speicher. Er liest keine Desktop-Daten und
+wird nicht in die Desktop-App eingebunden. Ausschließlich synthetische Testdaten
+verwenden. Keine Cloud-Ressourcen, Zahlungsprofile oder Deployments sind nötig.
+
+## Reproduzieren
+
+Voraussetzung: Node.js 24 mit npm. Im Verzeichnis `cloud/prototype`:
+
+```bash
+npm ci
+npm test
+npm run build:local
+```
+
+`npm test` führt die Tests mit Cloudflares offiziellem Vitest-Plugin im lokalen
+workerd aus. D1 und R2 sind echte lokale Bindings, keine selbst geschriebenen
+Mocks. Es ist kein Cloud-Deployment und kein Nachweis der Produktionslimits.
+Der Testlauf benötigt einen lokalen Loopback-Port. `build:local` erstellt über
+Wranglers `--dry-run` ausschließlich ein Bundle unter `dist/`.
+
+Für eine manuelle lokale Sitzung einmalig ein nicht versioniertes Secret erzeugen:
+
+```bash
+node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(".dev.vars", "BETTER_AUTH_SECRET=" + randomBytes(32).toString("hex") + "\n", { mode: 0o600, flag: "wx" });'
+npm run migrate:local
+npm run dev
+```
+
+Die Basisadresse ist `http://localhost:8787`; schreibende Anfragen müssen genau
+diesen `Origin` senden. Testidentitäten verwenden ausschließlich `example.invalid`.
+Das Vitest-Secret ist ein öffentlicher Testwert und wird nur als lokale
+Testbindung injiziert; der Worker besitzt keinen eingebauten Secret-Fallback.
+
+Die Wrangler-Konfiguration enthält nur lokale Bindings (`remote: false`), eine
+ungültige Remote-Datenbank-ID, keine Route, kein `workers.dev` und keine Preview-URL.
+Zusätzlich verweigert der Worker Anfragen an öffentliche Hostnamen. Das ersetzt
+keine Produktionssicherheit. Es gibt bewusst kein Deployment-Skript und keine CI
+mit Cloud-Zugang. Nicht mit `--remote` ausführen oder Cloud-Ressourcen anlegen.
+
+## Umfang und Grenzen
+
+| Schnittstelle | Lokaler Zweck |
+| --- | --- |
+| `GET /health` | Prototypstatus ohne Daten |
+| `/api/auth/*` | Better-Auth-Registrierung, Login, Session und Logout |
+| `GET /api/v1/me` | Identität ausschließlich aus validierter Session |
+| `POST /api/v1/files` | Synthetisches PDF bis 1 MiB mit SHA-256 speichern |
+| `GET /api/v1/files/:id` | Datei nach Session- und Eigentumsprüfung laden |
+
+Die vier Auth-Tabellen in `migrations/0001_auth_and_files.sql` bilden das
+verwendete Better-Auth-Kernschema ab; `prototype_files` verbindet Session-Eigentümer
+und zufälligen R2-Key. Diese Migration gehört ausschließlich zur Prototyp-D1 und
+darf niemals auf die Desktop-SQLite-Datenbank angewendet werden.
+
+Die Integration prüft Registrierung und Login zweier Accounts, D1-Sessions,
+anonymen und accountfremden Zugriff, manipulierte Account-ID im Querystring,
+direkten Objektpfad, Dateibytes und Prüfsumme, Origin, Größenlimit, PDF-Kennung
+und serverseitigen Sitzungswiderruf. Öffentliche Hostnamen werden abgewiesen.
+Die PDF-Prüfung prüft nur MIME-Type und `%PDF-`-Kennung; sie ist keine vollständige
+Inhaltsvalidierung oder Malwareprüfung.
+
+Registrierung ist **nur in diesem lokalen Prototyp** offen. Einladungsschutz,
+Passwortreset, vollständiges Rate-Limiting, accountbezogene Löschung, Datei-Deduplizierung,
+Wiederaufnahme abgebrochener Uploads und produktive Quoten fehlen ausdrücklich.
+Die Cleanup-Behandlung für fehlgeschlagene Metadaten verhindert keinen verwaisten
+Upload nach Prozessabsturz; #92 muss den Statusautomaten liefern. Der Prototyp
+ist weder Cloud-MVP noch Freigabe zur Verarbeitung echter Rechnungsdaten.
+
+## Tatsächlicher Nachweis
+
+Am 03.12.2026 unter Linux mit Node **24.22.3** ausgeführt: `npm test` erfolgreich,
+**2 Tests bestanden**. Verwendet wurden Better Auth **1.7.29**, Wrangler **4.171.0**,
+`@cloudflare/vitest-plugin` **1.10.3** und Vitest **5.1.2**; das Lockfile fixiert
+auch transitive Abhängigkeiten. Die Tests laufen mit normalen Better-Auth-
+Passworthash-Parametern; Passwortprüfungen und Auth werden nicht gemockt.
+`npm run build:local` wurde ebenfalls erfolgreich ausgeführt: Wrangler meldete
+1800,47 KiB Bundlegröße (gzip 328,32 KiB) und beendete den Dry-run ohne Deployment.
+
+Ein lokaler Lauf beweist weder das 10-ms-CPU-Budget von Workers Free noch
+Kostenfreiheit, EU-Verarbeitung oder Wiederherstellbarkeit eines Cloud-Accounts.
+Die [Architekturentscheidung](../../Planung/Cloud_Architekturentscheidung.md)
+hält diese offenen Voraussetzungen getrennt fest.
+
+Sandbox-Hinweis: In der Entwicklungsumgebung musste nur für den lokalen Testport
+die Ausführung außerhalb der Dateisandbox zugelassen werden. Wrangler-Log- und
+Konfigurationspfade wurden für den lokalen Bundlelauf über `WRANGLER_LOG_PATH`
+und `XDG_CONFIG_HOME` nach `/tmp` gelegt; es wurden keine Zugangsdaten verwendet.

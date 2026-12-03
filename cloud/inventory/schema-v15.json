@@ -1,0 +1,1666 @@
+{
+  "schema_version": 15,
+  "migrations": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "tables": {
+    "activity_types": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "hourly_rate_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "is_active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_activity_types_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_activity_profile_name",
+          "unique": 1,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "invoice_counters": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "year",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "next_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "minimum_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "start_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_invoice_counters_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "invoice_items": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "invoice_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "training_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "training_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "hours",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "unit_rate_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "amount_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "trainings",
+          "from": "training_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "SET NULL",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "invoices",
+          "from": "invoice_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "CASCADE",
+          "match": "NONE"
+        },
+        {
+          "id": 2,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_invoice_items_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_invoice_items_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "idx_invoice_items_invoice",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "invoice_number_legacy_floors": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "minimum_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": []
+    },
+    "invoice_number_retired": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "year",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "serial",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_invoice_number_retired_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "invoices": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "year",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "month",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "is_preview",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "invoice_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "invoice_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "total_amount_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "pdf_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "invoice_snapshot_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "logo_snapshot",
+          "type": "BLOB",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "logo_media_type",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_invoices_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_invoices_unique_preview_period",
+          "unique": 1,
+          "origin": "c",
+          "partial": 1
+        },
+        {
+          "seq": 2,
+          "name": "idx_invoices_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "idx_invoices_year_month",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "organizations": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "address",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "street",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "postal_code",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "city",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "recipient_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "recipient_street",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "recipient_postal_code",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "recipient_city",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "recipient_email",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "issuer_first_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "issuer_last_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "email",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "phone",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "iban",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "bic",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "account_holder",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "bank_name",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "tax_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "vat_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "additional_tax_info",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "logo_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "logo_data",
+          "type": "BLOB",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 24,
+          "name": "logo_media_type",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 25,
+          "name": "logo_enabled",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 26,
+          "name": "invoice_number_prefix",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'RE'",
+          "pk": 0
+        },
+        {
+          "cid": 27,
+          "name": "next_invoice_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 28,
+          "name": "payment_due_days",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "14",
+          "pk": 0
+        },
+        {
+          "cid": 29,
+          "name": "invoice_text",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 30,
+          "name": "payment_notice",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 31,
+          "name": "standard_service_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 32,
+          "name": "invoice_footer",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 33,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        },
+        {
+          "cid": 34,
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        },
+        {
+          "cid": 35,
+          "name": "profile_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'TTC'",
+          "pk": 0
+        },
+        {
+          "cid": 36,
+          "name": "tax_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 37,
+          "name": "recipient_salutation",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 38,
+          "name": "recipient_contact_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 39,
+          "name": "signature_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 40,
+          "name": "is_archived",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "profile_identifiers": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "schema_migrations": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "applied_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "trainings": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "training_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "activity_type_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hours",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "status",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'planned'",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "note",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "unit_rate_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "weekly_plan_generated",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "weekly_plan_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "weekly_plan_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "manually_modified",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "weekly_plan",
+          "from": "weekly_plan_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "SET NULL",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "activity_types",
+          "from": "activity_type_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "RESTRICT",
+          "match": "NONE"
+        },
+        {
+          "id": 2,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_trainings_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_trainings_plan_occurrence",
+          "unique": 1,
+          "origin": "c",
+          "partial": 1
+        },
+        {
+          "seq": 2,
+          "name": "idx_trainings_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "idx_trainings_date",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "weekly_plan": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "weekday",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "activity_type_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hours",
+          "type": "REAL",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "is_active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "repeat_weeks",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "start_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "activity_types",
+          "from": "activity_type_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "RESTRICT",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_weekly_plan_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_weekly_plan_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "idx_weekly_plan_weekday",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "weekly_plan_months": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "month_start",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_weekly_plan_months_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "type": "index",
+      "name": "idx_activity_profile_name",
+      "tbl_name": "activity_types",
+      "sql": "CREATE UNIQUE INDEX idx_activity_profile_name ON activity_types(organization_id, name)"
+    },
+    {
+      "type": "index",
+      "name": "idx_activity_types_profile",
+      "tbl_name": "activity_types",
+      "sql": "CREATE INDEX idx_activity_types_profile ON activity_types(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoice_items_invoice",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE INDEX idx_invoice_items_invoice\n                ON invoice_items (invoice_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoice_items_organization",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE INDEX idx_invoice_items_organization ON invoice_items (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoice_items_profile",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE INDEX idx_invoice_items_profile ON invoice_items(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_organization",
+      "tbl_name": "invoices",
+      "sql": "CREATE INDEX idx_invoices_organization ON invoices (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_profile",
+      "tbl_name": "invoices",
+      "sql": "CREATE INDEX idx_invoices_profile ON invoices(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_unique_preview_period",
+      "tbl_name": "invoices",
+      "sql": "CREATE UNIQUE INDEX idx_invoices_unique_preview_period ON invoices(organization_id, year, month) WHERE is_preview=1"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_year_month",
+      "tbl_name": "invoices",
+      "sql": "CREATE INDEX idx_invoices_year_month\n                ON invoices (year, month)"
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_date",
+      "tbl_name": "trainings",
+      "sql": "CREATE INDEX idx_trainings_date\n                ON trainings (training_date)"
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_organization",
+      "tbl_name": "trainings",
+      "sql": "CREATE INDEX idx_trainings_organization ON trainings (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_plan_occurrence",
+      "tbl_name": "trainings",
+      "sql": "CREATE UNIQUE INDEX idx_trainings_plan_occurrence\n            ON trainings (weekly_plan_id, weekly_plan_date)\n            WHERE weekly_plan_id IS NOT NULL AND weekly_plan_date IS NOT NULL\n            "
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_profile",
+      "tbl_name": "trainings",
+      "sql": "CREATE INDEX idx_trainings_profile ON trainings(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_weekly_plan_organization",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE INDEX idx_weekly_plan_organization ON weekly_plan (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_weekly_plan_profile",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE INDEX idx_weekly_plan_profile ON weekly_plan(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_weekly_plan_weekday",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE INDEX idx_weekly_plan_weekday\n                ON weekly_plan (weekday)"
+    },
+    {
+      "type": "table",
+      "name": "activity_types",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TABLE \"activity_types\" (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                name TEXT NOT NULL ,\n                hourly_rate_cents INTEGER NOT NULL CHECK (hourly_rate_cents >= 0),\n                is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))\n            )"
+    },
+    {
+      "type": "table",
+      "name": "invoice_counters",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TABLE invoice_counters (\n            organization_id INTEGER NOT NULL REFERENCES organizations(id),\n            year INTEGER NOT NULL CHECK(year BETWEEN 1 AND 9999),\n            next_number INTEGER NOT NULL CHECK(next_number > 0),\n            minimum_number INTEGER NOT NULL CHECK(minimum_number > 0), start_number INTEGER NOT NULL DEFAULT 1 CHECK(start_number BETWEEN 1 AND 12),\n            PRIMARY KEY(organization_id, year))"
+    },
+    {
+      "type": "table",
+      "name": "invoice_items",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TABLE invoice_items (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                invoice_id INTEGER NOT NULL\n                    REFERENCES invoices (id) ON DELETE CASCADE,\n                training_id INTEGER\n                    REFERENCES trainings (id) ON DELETE SET NULL,\n                description TEXT NOT NULL,\n                training_date TEXT NOT NULL,\n                hours REAL CHECK (hours IS NULL OR hours > 0),\n                unit_rate_cents INTEGER NOT NULL CHECK (unit_rate_cents >= 0),\n                amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0)\n            )"
+    },
+    {
+      "type": "table",
+      "name": "invoice_number_legacy_floors",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TABLE invoice_number_legacy_floors (\n            organization_id INTEGER PRIMARY KEY REFERENCES organizations(id),\n            minimum_number INTEGER NOT NULL CHECK(minimum_number > 0))"
+    },
+    {
+      "type": "table",
+      "name": "invoice_number_retired",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TABLE invoice_number_retired (organization_id INTEGER NOT NULL REFERENCES organizations(id), year INTEGER NOT NULL CHECK(year BETWEEN 1 AND 9999), serial INTEGER NOT NULL CHECK(serial BETWEEN 1 AND 12), PRIMARY KEY(organization_id, year, serial))"
+    },
+    {
+      "type": "table",
+      "name": "invoices",
+      "tbl_name": "invoices",
+      "sql": "CREATE TABLE invoices (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                year INTEGER NOT NULL CHECK (year BETWEEN 1 AND 9999),\n                month INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),\n                is_preview INTEGER NOT NULL DEFAULT 0\n                    CHECK (is_preview IN (0, 1)),\n                invoice_date TEXT NOT NULL,\n                invoice_number TEXT,\n                total_amount_cents INTEGER NOT NULL\n                    CHECK (total_amount_cents >= 0),\n                pdf_path TEXT,\n                invoice_snapshot_json TEXT,\n                logo_snapshot BLOB,\n                logo_media_type TEXT,\n                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+    },
+    {
+      "type": "table",
+      "name": "organizations",
+      "tbl_name": "organizations",
+      "sql": "CREATE TABLE organizations (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL DEFAULT '',\n                address TEXT NOT NULL DEFAULT '',\n                street TEXT NOT NULL DEFAULT '',\n                postal_code TEXT NOT NULL DEFAULT '',\n                city TEXT NOT NULL DEFAULT '',\n                recipient_name TEXT NOT NULL DEFAULT '',\n                recipient_street TEXT NOT NULL DEFAULT '',\n                recipient_postal_code TEXT NOT NULL DEFAULT '',\n                recipient_city TEXT NOT NULL DEFAULT '',\n                recipient_email TEXT NOT NULL DEFAULT '',\n                issuer_first_name TEXT NOT NULL DEFAULT '',\n                issuer_last_name TEXT NOT NULL DEFAULT '',\n                email TEXT NOT NULL DEFAULT '',\n                phone TEXT,\n                iban TEXT NOT NULL DEFAULT '',\n                bic TEXT,\n                account_holder TEXT NOT NULL DEFAULT '',\n                bank_name TEXT,\n                tax_number TEXT,\n                vat_id TEXT,\n                additional_tax_info TEXT,\n                logo_path TEXT,\n                logo_data BLOB,\n                logo_media_type TEXT,\n                logo_enabled INTEGER NOT NULL DEFAULT 0\n                    CHECK (logo_enabled IN (0, 1)),\n                invoice_number_prefix TEXT NOT NULL DEFAULT 'RE',\n                next_invoice_number INTEGER NOT NULL DEFAULT 1\n                    CHECK (next_invoice_number > 0),\n                payment_due_days INTEGER NOT NULL DEFAULT 14\n                    CHECK (payment_due_days >= 0),\n                invoice_text TEXT NOT NULL DEFAULT '',\n                payment_notice TEXT NOT NULL DEFAULT '',\n                standard_service_description TEXT NOT NULL DEFAULT '',\n                invoice_footer TEXT NOT NULL DEFAULT '',\n                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            , profile_name TEXT NOT NULL DEFAULT 'TTC' CHECK(length(trim(profile_name)) BETWEEN 1 AND 100), tax_id TEXT, recipient_salutation TEXT NOT NULL DEFAULT '', recipient_contact_name TEXT NOT NULL DEFAULT '', signature_json TEXT, is_archived INTEGER NOT NULL DEFAULT 0 CHECK(is_archived IN (0,1)))"
+    },
+    {
+      "type": "table",
+      "name": "profile_identifiers",
+      "tbl_name": "profile_identifiers",
+      "sql": "CREATE TABLE profile_identifiers (id INTEGER PRIMARY KEY AUTOINCREMENT)"
+    },
+    {
+      "type": "table",
+      "name": "schema_migrations",
+      "tbl_name": "schema_migrations",
+      "sql": "CREATE TABLE schema_migrations (\n                version INTEGER PRIMARY KEY,\n                applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+    },
+    {
+      "type": "table",
+      "name": "trainings",
+      "tbl_name": "trainings",
+      "sql": "CREATE TABLE trainings (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                training_date TEXT NOT NULL,\n                activity_type_id INTEGER NOT NULL\n                    REFERENCES activity_types (id) ON DELETE RESTRICT,\n                hours REAL CHECK (hours IS NULL OR hours > 0),\n                status TEXT NOT NULL DEFAULT 'planned'\n                    CHECK (status IN ('planned', 'completed', 'cancelled')),\n                note TEXT,\n                unit_rate_cents INTEGER NOT NULL CHECK (unit_rate_cents >= 0),\n                weekly_plan_generated INTEGER NOT NULL DEFAULT 0\n                    CHECK (weekly_plan_generated IN (0, 1))\n            , weekly_plan_id INTEGER REFERENCES weekly_plan (id) ON DELETE SET NULL, weekly_plan_date TEXT, manually_modified INTEGER CHECK(manually_modified IN (0, 1)))"
+    },
+    {
+      "type": "table",
+      "name": "weekly_plan",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TABLE weekly_plan (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                weekday INTEGER NOT NULL CHECK (weekday BETWEEN 0 AND 6),\n                activity_type_id INTEGER NOT NULL\n                    REFERENCES activity_types (id) ON DELETE RESTRICT,\n                hours REAL NOT NULL CHECK (hours > 0),\n                is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))\n            , repeat_weeks INTEGER NOT NULL DEFAULT 1 CHECK(repeat_weeks IN (1, 2)), start_date TEXT)"
+    },
+    {
+      "type": "table",
+      "name": "weekly_plan_months",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TABLE weekly_plan_months (\n            organization_id INTEGER NOT NULL REFERENCES organizations(id),\n            month_start TEXT NOT NULL, PRIMARY KEY(organization_id, month_start))"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_activity_types_delete",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER archive_activity_types_delete BEFORE DELETE ON activity_types WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_activity_types_insert",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER archive_activity_types_insert BEFORE INSERT ON activity_types WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_activity_types_update",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER archive_activity_types_update BEFORE UPDATE ON activity_types WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_counters_delete",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER archive_invoice_counters_delete BEFORE DELETE ON invoice_counters WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_counters_insert",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER archive_invoice_counters_insert BEFORE INSERT ON invoice_counters WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_counters_update",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER archive_invoice_counters_update BEFORE UPDATE ON invoice_counters WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_items_delete",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER archive_invoice_items_delete BEFORE DELETE ON invoice_items WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_items_insert",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER archive_invoice_items_insert BEFORE INSERT ON invoice_items WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_items_update",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER archive_invoice_items_update BEFORE UPDATE ON invoice_items WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_legacy_floors_delete",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER archive_invoice_number_legacy_floors_delete BEFORE DELETE ON invoice_number_legacy_floors WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_legacy_floors_insert",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER archive_invoice_number_legacy_floors_insert BEFORE INSERT ON invoice_number_legacy_floors WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_legacy_floors_update",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER archive_invoice_number_legacy_floors_update BEFORE UPDATE ON invoice_number_legacy_floors WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_retired_delete",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER archive_invoice_number_retired_delete BEFORE DELETE ON invoice_number_retired WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_retired_insert",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER archive_invoice_number_retired_insert BEFORE INSERT ON invoice_number_retired WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_retired_update",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER archive_invoice_number_retired_update BEFORE UPDATE ON invoice_number_retired WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoices_delete",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER archive_invoices_delete BEFORE DELETE ON invoices WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoices_insert",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER archive_invoices_insert BEFORE INSERT ON invoices WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoices_update",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER archive_invoices_update BEFORE UPDATE ON invoices WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_organization_immutable",
+      "tbl_name": "organizations",
+      "sql": "CREATE TRIGGER archive_organization_immutable BEFORE UPDATE ON organizations WHEN OLD.is_archived=1 BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_trainings_delete",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER archive_trainings_delete BEFORE DELETE ON trainings WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_trainings_insert",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER archive_trainings_insert BEFORE INSERT ON trainings WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_trainings_update",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER archive_trainings_update BEFORE UPDATE ON trainings WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_delete",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER archive_weekly_plan_delete BEFORE DELETE ON weekly_plan WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_insert",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER archive_weekly_plan_insert BEFORE INSERT ON weekly_plan WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_months_delete",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER archive_weekly_plan_months_delete BEFORE DELETE ON weekly_plan_months WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_months_insert",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER archive_weekly_plan_months_insert BEFORE INSERT ON weekly_plan_months WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_months_update",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER archive_weekly_plan_months_update BEFORE UPDATE ON weekly_plan_months WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_update",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER archive_weekly_plan_update BEFORE UPDATE ON weekly_plan WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_activity_types_immutable",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER profile_activity_types_immutable BEFORE UPDATE OF organization_id ON activity_types WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_activity_types_insert",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER profile_activity_types_insert BEFORE INSERT ON activity_types WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_activity_types_update",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER profile_activity_types_update BEFORE UPDATE ON activity_types WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoice_items_immutable",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER profile_invoice_items_immutable BEFORE UPDATE OF organization_id ON invoice_items WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoice_items_insert",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER profile_invoice_items_insert BEFORE INSERT ON invoice_items WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.invoice_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM invoices WHERE id=NEW.invoice_id AND organization_id=NEW.organization_id)) OR (NEW.training_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM trainings WHERE id=NEW.training_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoice_items_update",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER profile_invoice_items_update BEFORE UPDATE ON invoice_items WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.invoice_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM invoices WHERE id=NEW.invoice_id AND organization_id=NEW.organization_id)) OR (NEW.training_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM trainings WHERE id=NEW.training_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoices_immutable",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER profile_invoices_immutable BEFORE UPDATE OF organization_id ON invoices WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoices_insert",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER profile_invoices_insert BEFORE INSERT ON invoices WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoices_update",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER profile_invoices_update BEFORE UPDATE ON invoices WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_trainings_immutable",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER profile_trainings_immutable BEFORE UPDATE OF organization_id ON trainings WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_trainings_insert",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER profile_trainings_insert BEFORE INSERT ON trainings WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) OR (NEW.weekly_plan_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM weekly_plan WHERE id=NEW.weekly_plan_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_trainings_update",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER profile_trainings_update BEFORE UPDATE ON trainings WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) OR (NEW.weekly_plan_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM weekly_plan WHERE id=NEW.weekly_plan_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_weekly_plan_immutable",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER profile_weekly_plan_immutable BEFORE UPDATE OF organization_id ON weekly_plan WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_weekly_plan_insert",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER profile_weekly_plan_insert BEFORE INSERT ON weekly_plan WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_weekly_plan_update",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER profile_weekly_plan_update BEFORE UPDATE ON weekly_plan WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "training_manual_change",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER training_manual_change AFTER UPDATE ON trainings\n            WHEN NEW.training_date IS NOT OLD.training_date OR NEW.activity_type_id IS NOT OLD.activity_type_id OR NEW.hours IS NOT OLD.hours OR NEW.status IS NOT OLD.status OR NEW.note IS NOT OLD.note OR NEW.unit_rate_cents IS NOT OLD.unit_rate_cents OR NEW.weekly_plan_id IS NOT OLD.weekly_plan_id OR NEW.weekly_plan_date IS NOT OLD.weekly_plan_date OR NEW.weekly_plan_generated IS NOT OLD.weekly_plan_generated OR NEW.organization_id IS NOT OLD.organization_id OR NEW.manually_modified IS NOT OLD.manually_modified\n            BEGIN UPDATE trainings SET manually_modified = 1 WHERE id = NEW.id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_invoice_items_assign_organization",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER trg_invoice_items_assign_organization\n                AFTER INSERT ON invoice_items\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE invoice_items\n                    SET organization_id = COALESCE((SELECT organization_id FROM invoices WHERE invoices.id = NEW.invoice_id), 1)\n                    WHERE id = NEW.id;\n                END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_invoices_assign_organization",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER trg_invoices_assign_organization\n                AFTER INSERT ON invoices\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE invoices\n                    SET organization_id = 1\n                    WHERE id = NEW.id;\n                END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_trainings_assign_organization",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER trg_trainings_assign_organization\n                AFTER INSERT ON trainings\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE trainings\n                    SET organization_id = 1\n                    WHERE id = NEW.id;\n                END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_weekly_plan_assign_organization",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER trg_weekly_plan_assign_organization\n                AFTER INSERT ON weekly_plan\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE weekly_plan\n                    SET organization_id = 1\n                    WHERE id = NEW.id;\n                END"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+import { env, exports } from "cloudflare:workers";
+import { applyD1Migrations } from "cloudflare:test";
+import { beforeAll, expect, test } from "vitest";
+
+const base = "http://localhost:8787";
+const pdf = new TextEncoder().encode("%PDF-1.7\nSynthetic prototype bytes only\n%%EOF\n");
+const send = (path, { cookie, method = "GET", body, origin = base, headers = {} } = {}) =>
+  exports.default.fetch(`${base}${path}`, {
+    method,
+    headers: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}), ...headers },
+    body,
+  });
+const post = (path, body, cookie) => send(path, {
+  method: "POST", cookie, body: JSON.stringify(body), headers: { "Content-Type": "application/json" },
+});
+const cookieOf = response => response.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
+
+beforeAll(async () => { await applyD1Migrations(env.DB, env.TEST_MIGRATIONS); });
+
+test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accounts", async () => {
+  const users = [];
+  for (const name of ["Alice", "Bob"]) {
+    const email = `${name.toLowerCase()}@example.invalid`;
+    const password = `SyntheticPasswordFor${name}87!`;
+    const signup = await post("/api/auth/sign-up/email", { name, email, password });
+    expect(signup.status, await signup.clone().text()).toBe(200);
+    const login = await post("/api/auth/sign-in/email", { email, password });
+    expect(login.status, await login.clone().text()).toBe(200);
+    const cookie = cookieOf(login);
+    expect(cookie).toContain("session_token=");
+    users.push({ cookie, id: (await login.json()).user.id });
+  }
+  const [alice, bob] = users;
+  expect(alice.id).not.toBe(bob.id);
+  expect((await send("/api/v1/me")).status).toBe(401);
+  expect((await (await send("/api/v1/me", { cookie: alice.cookie })).json()).id).toBe(alice.id);
+
+  const upload = await send("/api/v1/files", {
+    cookie: alice.cookie, method: "POST", body: pdf, headers: { "Content-Type": "application/pdf" },
+  });
+  expect(upload.status, await upload.clone().text()).toBe(201);
+  const file = await upload.json();
+  const expectedHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", pdf)),
+    value => value.toString(16).padStart(2, "0")).join("");
+  expect(file.sha256).toBe(expectedHash);
+  const download = await send(`/api/v1/files/${file.id}`, { cookie: alice.cookie });
+  expect(download.status).toBe(200);
+  expect(new Uint8Array(await download.arrayBuffer())).toEqual(pdf);
+  expect(download.headers.get("X-Content-SHA256")).toBe(expectedHash);
+  expect((await send(`/api/v1/files/${file.id}`, { cookie: bob.cookie })).status).toBe(404);
+  expect((await send(`/api/v1/files/${file.id}?user_id=${alice.id}`, { cookie: bob.cookie })).status).toBe(404);
+  expect((await send(`/api/v1/files/${file.id}`)).status).toBe(401);
+  const row = await env.DB.prepare("SELECT object_key FROM prototype_files WHERE id = ?").bind(file.id).first();
+  expect(row.object_key.startsWith(`${alice.id}/`)).toBe(true);
+  expect((await send(`/${row.object_key}`, { cookie: bob.cookie })).status).toBe(404);
+  expect((await send("/api/v1/files", { cookie: alice.cookie, method: "POST", origin: "https://evil.invalid", body: pdf })).status).toBe(403);
+  expect((await send("/api/v1/files", {
+    cookie: alice.cookie, method: "POST", body: "not a PDF", headers: { "Content-Type": "application/pdf" },
+  })).status).toBe(415);
+  expect((await send("/api/v1/files", {
+    cookie: alice.cookie, method: "POST", body: new Uint8Array(1048577), headers: { "Content-Type": "application/pdf" },
+  })).status).toBe(413);
+  const logout = await post("/api/auth/sign-out", {}, alice.cookie);
+  expect(logout.status).toBe(200);
+  expect((await send("/api/v1/me", { cookie: alice.cookie })).status).toBe(401);
+  expect((await send(`/api/v1/files/${file.id}`, { cookie: alice.cookie })).status).toBe(401);
+  expect((await send("/api/v1/me", { cookie: bob.cookie })).status).toBe(200);
+});
+
+test("prototype refuses public hostnames", async () => {
+  const response = await exports.default.fetch("https://prototype.example.invalid/health");
+  expect(response.status).toBe(503);
+});
