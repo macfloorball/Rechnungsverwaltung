@@ -216,10 +216,15 @@
             </div>
             <div class="organization-logo-actions">
             <button class="secondary-button" type="button" id="counter-load">Nummernkreis laden</button>
+            <button class="secondary-button" type="button" id="counter-overview" disabled>Vergebene Nummern anzeigen</button>
+            </div>
+            <label>Nummer zur Wiederverwendung <select id="counter-release-number" disabled aria-describedby="counter-release-status"></select></label>
+            <p id="counter-release-status" role="status"></p>
+            <div class="organization-logo-actions">
             <button class="primary-button" type="submit" id="counter-save" disabled>Wiederverwendung ausdrücklich freigeben</button>
             </div>
             <p id="counter-message" role="status"></p>
-            <label><input id="counter-confirm-reuse" type="checkbox"> Ich bestätige ausdrücklich die Wiederverwendung der angezeigten gelöschten oder früher gesperrten nächsten Nummer.</label>
+            <label><input id="counter-confirm-reuse" type="checkbox" disabled> Ich bestätige ausdrücklich die Wiederverwendung der ausgewählten gelöschten oder früher gesperrten Nummer.</label>
             <fieldset class="organization-settings-group invoice-start-settings">
               <legend>Startnummer für außerhalb der App geschriebene Rechnungen</legend>
               <p id="counter-start-hint">Wenn du für das gewählte Jahr bereits Rechnungen außerhalb der App geschrieben hast, lege hier vor der ersten App-Rechnung die nächste Nummer fest. Beispiel: Startnummer 11 → erste App-Rechnung 11, danach automatisch 12. Der Jahresbereich bleibt 01–12.</p>
@@ -541,6 +546,12 @@
       </div>
     </dialog>
 
+    <dialog id="counter-overview-dialog" aria-labelledby="counter-overview-title">
+      <h2 id="counter-overview-title">Rechnungsnummern</h2>
+      <p>Die Übersicht gilt für das aktive Profil und das geladene Rechnungsjahr. Vergebene Nummern können nicht erneut freigegeben werden.</p>
+      <ul id="counter-overview-records"></ul>
+      <form method="dialog"><button class="secondary-button" autofocus>Schließen</button></form>
+    </dialog>
     <dialog id="archive-delete-dialog" aria-labelledby="archive-delete-title">
       <form id="archive-delete-form">
         <h2 id="archive-delete-title">Archiviertes Profil endgültig löschen?</h2>

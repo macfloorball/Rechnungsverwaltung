@@ -389,6 +389,12 @@ export function initializeSettings() {
   const counterNext = document.querySelector("#counter-next");
   const counterSave = document.querySelector("#counter-save");
   const counterMessage = document.querySelector("#counter-message");
+  const counterRelease = document.querySelector("#counter-release-number");
+  const counterReleaseStatus = document.querySelector("#counter-release-status");
+  const counterConfirm = document.querySelector("#counter-confirm-reuse");
+  const counterOverview = document.querySelector("#counter-overview");
+  const counterDialog = document.querySelector("#counter-overview-dialog");
+  let counterState = null;
   const counterStart = document.querySelector("#counter-start");
   const counterExternal = document.querySelector("#counter-confirm-external");
   const counterStartSave = document.querySelector("#counter-start-save");
@@ -399,12 +405,42 @@ export function initializeSettings() {
   counterYear.value = new Date().getFullYear();
   let loadedYear = null;
   let counterVersion = 0;
-  counterYear.addEventListener("input", () => { loadedYear = null; counterSave.disabled = true; disableStartNumber(); });
+  counterYear.addEventListener("input", () => {
+    ++counterVersion;
+    loadedYear = null; counterState = null;
+    counterSave.disabled = counterRelease.disabled = counterConfirm.disabled = counterOverview.disabled = true;
+    counterReleaseStatus.textContent = "Bitte den Nummernkreis für dieses Jahr neu laden.";
+    disableStartNumber();
+  });
+  counterRelease.addEventListener("change", () => { counterConfirm.checked = false; });
+  counterOverview.addEventListener("click", async () => {
+    await loadCounter();
+    if (!counterState || loadedYear !== Number(counterYear.value)) return;
+    document.querySelector("#counter-overview-title").textContent = `Rechnungsnummern ${loadedYear}`;
+    const rows = [];
+    for (let serial = 1; serial <= 12; serial++) {
+      const records = counterState.records.filter(record => record.serial === serial);
+      let status = "Frei";
+      if (records.length) status = `Vergeben: ${records.map(record => record.invoice_number).join(", ")}`;
+      else if (serial < counterState.start_number) status = "Außerhalb der App vergeben";
+      else if (counterState.retired_numbers.includes(serial)) status = "Gelöscht / gesperrt – ausdrückliche Freigabe erforderlich";
+      else if (serial === counterState.next_number && counterState.release_required) status = "Früher gesperrt – ausdrückliche Freigabe erforderlich";
+      else if (serial === counterState.next_number) status = "Frei – nächste automatische Nummer";
+      rows.push(element("li", `${loadedYear}-${String(serial).padStart(2, "0")}: ${status}`));
+    }
+    for (const record of counterState.records.filter(record => !record.serial)) {
+      rows.push(element("li", `Ungültige Bestandsnummer: ${record.invoice_number || "ohne Nummer"} (Rechnung ${record.id})`));
+    }
+    document.querySelector("#counter-overview-records").replaceChildren(...rows);
+    counterDialog.showModal();
+  });
+  counterDialog.addEventListener("close", () => counterOverview.focus());
   async function loadCounter() {
     if (!counterYear.reportValidity()) return;
     const year = Number(counterYear.value);
     const version = ++counterVersion;
-    counterSave.disabled = true;
+    loadedYear = null; counterState = null;
+    counterSave.disabled = counterRelease.disabled = counterConfirm.disabled = counterOverview.disabled = true;
     disableStartNumber();
     document.querySelector("#counter-confirm-reuse").checked = false;
     try {
@@ -413,14 +449,26 @@ export function initializeSettings() {
       counterNext.value = data.next_number;
       counterNext.min = data.minimum_number;
       loadedYear = year;
-      counterSave.disabled = !data.release_required || data.next_number > 12 || data.gaps.length > 0 || data.records.some(record => !record.serial) || data.issues.some(issue => issue.startsWith("Doppelte"));
+      counterState = data;
+      counterOverview.disabled = false;
+      counterRelease.replaceChildren(...data.releasable_numbers.map(serial => {
+        const option = element("option", `${year}-${String(serial).padStart(2, "0")}`);
+        option.value = serial;
+        return option;
+      }));
+      counterSave.disabled = counterRelease.disabled = counterConfirm.disabled = !data.releasable_numbers.length || data.records.some(record => !record.serial) || data.issues.some(issue => issue.startsWith("Doppelte"));
+      counterReleaseStatus.textContent = !data.releasable_numbers.length
+        ? "Keine gelöschte oder gesperrte Nummer muss freigegeben werden. Freie Nummern können direkt verwendet werden; bereits vergebene Nummern bleiben gesperrt."
+        : counterSave.disabled
+          ? "Bitte zuerst ungültige oder doppelte Bestandsnummern korrigieren."
+          : "Wähle die gelöschte Nummer, die du erneut verwenden möchtest. Andere Nummern und vorhandene Rechnungen bleiben unverändert.";
       counterMessage.textContent = data.message;
       counterStart.value = data.start_number;
       counterExternal.checked = false;
       counterStart.disabled = counterExternal.disabled = counterStartSave.disabled = !data.start_number_editable;
       counterStartStatus.textContent = data.start_number_editable
         ? "Die Startnummer gilt nur für dieses Profil und das oben geladene Rechnungsjahr."
-        : `Bestätigte Startnummer: ${String(data.start_number).padStart(2, "0")}. Eine Änderung ist nur vor der ersten endgültigen Rechnung ohne gesperrte Wiederverwendung möglich.`;
+        : `Bestätigte Startnummer: ${String(data.start_number).padStart(2, "0")}. Eine Änderung ist nur vor der ersten endgültigen Rechnung ohne gesperrte Wiederverwendung möglich.${data.retired_numbers.length ? " Für gelöschte Nummern oben die gezielte Wiederverwendung freigeben." : ""}`;
       const records = document.querySelector("#counter-records");
       records.replaceChildren(...data.records.map(record => {
         const row = element("li");
@@ -436,25 +484,28 @@ export function initializeSettings() {
   counterForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!counterForm.reportValidity() || loadedYear !== Number(counterYear.value)) return;
+    if (counterSave.disabled || !counterState?.releasable_numbers.includes(Number(counterRelease.value))) return;
     const year = loadedYear;
     if (!document.querySelector("#counter-confirm-reuse").checked) {
       counterMessage.textContent = "Bitte die Wiederverwendung ausdrücklich bestätigen.";
       return;
     }
+    const releasedNumber = `${year}-${String(counterRelease.value).padStart(2, "0")}`;
+    const selectedNumber = Number(counterRelease.value);
     const unlock = lockForm(counterForm);
     let releaseError = null;
     try {
       await requestJson(`/api/organization/invoice-counter/${year}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ next_number: Number(counterNext.value), confirm_reuse: true }),
+        body: JSON.stringify({ next_number: selectedNumber, confirm_reuse: true }),
       });
-      await loadCounter();
       document.dispatchEvent(new Event("invoice-numbering-changed"));
     } catch (error) { releaseError = error.message; }
     finally {
       unlock();
       await loadCounter();
       if (releaseError) counterMessage.textContent = releaseError;
+      else counterReleaseStatus.textContent = `${releasedNumber} wurde zur Wiederverwendung freigegeben. Du kannst diese Nummer jetzt manuell in der Rechnungsvorschau verwenden.`;
     }
   });
   counterStartSave.addEventListener("click", async () => {

@@ -57,6 +57,8 @@ def numbering_state(connection, identifier, year):
     previous_next = counter[0] if counter else (legacy[0] if legacy else 1)
     retired = [row[0] for row in connection.execute("SELECT serial FROM invoice_number_retired WHERE organization_id=? AND year=? ORDER BY serial", (identifier, year))]
     release_required = previous_next > next_number or next_number in retired
+    releasable = sorted({number for number in retired if number >= start_number and number not in serials}
+                        | ({next_number} if release_required and next_number <= 12 else set()))
     if release_required:
         issues.append("Eine gelöschte oder früher gesperrte Nummer würde wiederverwendet. Bitte die Wiederverwendung ausdrücklich freigeben.")
     if next_number > 12:
@@ -72,6 +74,7 @@ def numbering_state(connection, identifier, year):
             "invoice_number": f"{year:04d}-{next_number:02d}" if not issues else None,
             "issues": issues, "gaps": gaps, "records": records,
             "release_required": release_required, "retired_numbers": retired,
+            "releasable_numbers": releasable,
             "automatic_allowed": not issues, "message": message}
 
 
@@ -93,8 +96,8 @@ def select_number(connection, identifier, year, manual=None, exclude_id=None):
                 collision = row[2] == manual
             if collision:
                 raise NumberingError("Diese laufende Rechnungsnummer ist in diesem Profil und Jahr bereits vergeben (auch mit anderem Präfix).")
-        if exclude_id is None and (serial in state["retired_numbers"] or serial < state["next_number"] and state["release_required"]):
-            raise NumberingError("Diese Nummer wurde bereits verwendet. Bitte die Wiederverwendung im Nummernkreis ausdrücklich freigeben.")
+        if exclude_id is None and (serial in state["retired_numbers"] or serial == state["next_number"] and state["release_required"]):
+            raise NumberingError(f"Die Nummer {year:04d}-{serial:02d} wurde bereits verwendet. Bitte diese Nummer unter Rechnung konfigurieren → Nummernkreis zur Wiederverwendung auswählen und ausdrücklich freigeben.")
         return manual, serial
     if not state["automatic_allowed"]:
         raise NumberingError(state["message"])

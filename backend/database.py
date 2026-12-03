@@ -909,14 +909,16 @@ def set_invoice_counter(year, next_number, database_path=None, *, confirm_reuse=
         connection.execute("BEGIN IMMEDIATE")
         identifier = profile_id(database_path)
         state = numbering_state(connection, identifier, year)
-        if next_number != state["next_number"]:
+        if next_number != state["next_number"] and next_number not in state["releasable_numbers"]:
             raise ValueError("Die nächste Nummer folgt dem Rechnungsbestand. Bitte vorhandene Rechnungen ausdrücklich korrigieren; ein freier Zählersprung ist nicht zulässig.")
-        if state["release_required"] and not confirm_reuse:
+        if (state["release_required"] or next_number in state["retired_numbers"]) and not confirm_reuse:
             raise ValueError("Bitte die Wiederverwendung gelöschter oder früher gesperrter Nummern ausdrücklich bestätigen.")
-        if any("Ungültige" in issue or "Doppelte" in issue or "Lücken" in issue for issue in state["issues"]):
+        if any("Ungültige" in issue or "Doppelte" in issue for issue in state["issues"]):
             raise ValueError(state["message"])
         connection.execute("DELETE FROM invoice_number_retired WHERE organization_id=? AND year=? AND serial=?", (identifier, year, next_number))
-        remember_next(connection, identifier, year, next_number)
+        # Releasing a specific deleted number must not move the automatic counter.
+        if next_number == state["next_number"]:
+            remember_next(connection, identifier, year, next_number)
     return get_invoice_counter(year, database_path)
 
 
