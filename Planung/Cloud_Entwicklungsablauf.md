@@ -63,6 +63,12 @@ Tests nach erfolgreichem Lauf nur bei Änderungen oder neuen Befunden wiederhole
   legt sie bei Bedarf mit Anleitung selbst an. Bei Kosten oder nicht zuverlässig
   begrenzbarer Abrechnung vorab rückfragen; keine zahlungspflichtige Alternative
   eigenständig aktivieren.
+- Die Auswahl des produktiven Anbieters wird auf Nutzerwunsch bis nach der
+  lokalen Implementierung vertagt. Cloudflare dient vorerst nur als lokal
+  getestete Referenz. Die Desktop-HTTPS-API bleibt stabil; Authentifizierung,
+  strukturierter Speicher und Dateispeicher bekommen getrennte Backend-Grenzen.
+  Ein Anbieterwechsel kann dennoch Adapter-, Migrations- und Betriebsarbeit
+  erfordern und ist vor Echtdaten erneut abzunehmen.
 - Cloudflare-Zugänge, Secrets, EU-Jurisdiktion, Abrechnung und unabhängige
   Wiederherstellung vor echtem Betrieb prüfen. Lokale Tests bestätigen keine
   produktive Datenhaltung oder Einhaltung eines CPU-Kontingents.
