@@ -1,0 +1,2210 @@
+{
+  "schema_version": 16,
+  "migrations": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "tables": {
+    "activity_types": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "hourly_rate_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "is_active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_activity_types_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_activity_profile_name",
+          "unique": 1,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "invoice_counters": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "year",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "next_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "minimum_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "start_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_invoice_counters_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "invoice_items": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "invoice_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "training_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "training_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "hours",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "unit_rate_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "amount_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "trainings",
+          "from": "training_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "SET NULL",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "invoices",
+          "from": "invoice_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "CASCADE",
+          "match": "NONE"
+        },
+        {
+          "id": 2,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_invoice_items_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_invoice_items_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "idx_invoice_items_invoice",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "invoice_number_legacy_floors": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "minimum_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": []
+    },
+    "invoice_number_retired": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "year",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        },
+        {
+          "cid": 2,
+          "name": "serial",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 3
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_invoice_number_retired_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "invoices": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "year",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "month",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "is_preview",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "invoice_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "invoice_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "total_amount_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "pdf_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "invoice_snapshot_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "logo_snapshot",
+          "type": "BLOB",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "logo_media_type",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_invoices_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_invoices_unique_preview_period",
+          "unique": 1,
+          "origin": "c",
+          "partial": 1
+        },
+        {
+          "seq": 2,
+          "name": "idx_invoices_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "idx_invoices_year_month",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "organizations": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "address",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "street",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "postal_code",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "city",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "recipient_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "recipient_street",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "recipient_postal_code",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "recipient_city",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "recipient_email",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "issuer_first_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "issuer_last_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "email",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "phone",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "iban",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "bic",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "account_holder",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "bank_name",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "tax_number",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "vat_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "additional_tax_info",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "logo_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "logo_data",
+          "type": "BLOB",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 24,
+          "name": "logo_media_type",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 25,
+          "name": "logo_enabled",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 26,
+          "name": "invoice_number_prefix",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'RE'",
+          "pk": 0
+        },
+        {
+          "cid": 27,
+          "name": "next_invoice_number",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 28,
+          "name": "payment_due_days",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "14",
+          "pk": 0
+        },
+        {
+          "cid": 29,
+          "name": "invoice_text",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 30,
+          "name": "payment_notice",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 31,
+          "name": "standard_service_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 32,
+          "name": "invoice_footer",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 33,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        },
+        {
+          "cid": 34,
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        },
+        {
+          "cid": 35,
+          "name": "profile_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'TTC'",
+          "pk": 0
+        },
+        {
+          "cid": 36,
+          "name": "tax_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 37,
+          "name": "recipient_salutation",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 38,
+          "name": "recipient_contact_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "''",
+          "pk": 0
+        },
+        {
+          "cid": 39,
+          "name": "signature_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 40,
+          "name": "is_archived",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "profile_identifiers": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "schema_migrations": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "version",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "applied_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "sync_entities": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "entity_uuid",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "entity_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "local_key",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "generation",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "server_version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "tombstone",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "deleted_at",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sync_entities_live",
+          "unique": 1,
+          "origin": "c",
+          "partial": 1
+        },
+        {
+          "seq": 1,
+          "name": "sqlite_autoindex_sync_entities_2",
+          "unique": 1,
+          "origin": "u",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "sqlite_autoindex_sync_entities_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "sync_inbox": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "operation_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "content_hash",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "entity_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "entity_uuid",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "payload_schema",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "payload_json",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "status",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "received_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_sync_inbox_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "sync_outbox": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "operation_id",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "transaction_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "entity_uuid",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "entity_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "operation",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "base_version",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "revision",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "payload_schema",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "payload_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "status",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'pending'",
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "acknowledged_version",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "sync_entities",
+          "from": "entity_uuid",
+          "to": "entity_uuid",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sync_outbox_pending",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "sqlite_autoindex_sync_outbox_2",
+          "unique": 1,
+          "origin": "u",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "sqlite_autoindex_sync_outbox_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "sync_settings": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "mode",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": []
+    },
+    "trainings": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "training_date",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "activity_type_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hours",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "status",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": "'planned'",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "note",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "unit_rate_cents",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "weekly_plan_generated",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "weekly_plan_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "weekly_plan_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "manually_modified",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "weekly_plan",
+          "from": "weekly_plan_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "SET NULL",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "activity_types",
+          "from": "activity_type_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "RESTRICT",
+          "match": "NONE"
+        },
+        {
+          "id": 2,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_trainings_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_trainings_plan_occurrence",
+          "unique": 1,
+          "origin": "c",
+          "partial": 1
+        },
+        {
+          "seq": 2,
+          "name": "idx_trainings_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "idx_trainings_date",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "weekly_plan": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "weekday",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "activity_type_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hours",
+          "type": "REAL",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "is_active",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "repeat_weeks",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": "1",
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "start_date",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "activity_types",
+          "from": "activity_type_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "RESTRICT",
+          "match": "NONE"
+        },
+        {
+          "id": 1,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_weekly_plan_profile",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_weekly_plan_organization",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "idx_weekly_plan_weekday",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "weekly_plan_months": {
+      "columns": [
+        {
+          "cid": 0,
+          "name": "organization_id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "month_start",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 2
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "organizations",
+          "from": "organization_id",
+          "to": "id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_weekly_plan_months_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "type": "index",
+      "name": "idx_activity_profile_name",
+      "tbl_name": "activity_types",
+      "sql": "CREATE UNIQUE INDEX idx_activity_profile_name ON activity_types(organization_id, name)"
+    },
+    {
+      "type": "index",
+      "name": "idx_activity_types_profile",
+      "tbl_name": "activity_types",
+      "sql": "CREATE INDEX idx_activity_types_profile ON activity_types(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoice_items_invoice",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE INDEX idx_invoice_items_invoice\n                ON invoice_items (invoice_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoice_items_organization",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE INDEX idx_invoice_items_organization ON invoice_items (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoice_items_profile",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE INDEX idx_invoice_items_profile ON invoice_items(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_organization",
+      "tbl_name": "invoices",
+      "sql": "CREATE INDEX idx_invoices_organization ON invoices (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_profile",
+      "tbl_name": "invoices",
+      "sql": "CREATE INDEX idx_invoices_profile ON invoices(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_unique_preview_period",
+      "tbl_name": "invoices",
+      "sql": "CREATE UNIQUE INDEX idx_invoices_unique_preview_period ON invoices(organization_id, year, month) WHERE is_preview=1"
+    },
+    {
+      "type": "index",
+      "name": "idx_invoices_year_month",
+      "tbl_name": "invoices",
+      "sql": "CREATE INDEX idx_invoices_year_month\n                ON invoices (year, month)"
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_date",
+      "tbl_name": "trainings",
+      "sql": "CREATE INDEX idx_trainings_date\n                ON trainings (training_date)"
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_organization",
+      "tbl_name": "trainings",
+      "sql": "CREATE INDEX idx_trainings_organization ON trainings (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_plan_occurrence",
+      "tbl_name": "trainings",
+      "sql": "CREATE UNIQUE INDEX idx_trainings_plan_occurrence\n            ON trainings (weekly_plan_id, weekly_plan_date)\n            WHERE weekly_plan_id IS NOT NULL AND weekly_plan_date IS NOT NULL\n            "
+    },
+    {
+      "type": "index",
+      "name": "idx_trainings_profile",
+      "tbl_name": "trainings",
+      "sql": "CREATE INDEX idx_trainings_profile ON trainings(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_weekly_plan_organization",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE INDEX idx_weekly_plan_organization ON weekly_plan (organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_weekly_plan_profile",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE INDEX idx_weekly_plan_profile ON weekly_plan(organization_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_weekly_plan_weekday",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE INDEX idx_weekly_plan_weekday\n                ON weekly_plan (weekday)"
+    },
+    {
+      "type": "index",
+      "name": "sync_entities_live",
+      "tbl_name": "sync_entities",
+      "sql": "CREATE UNIQUE INDEX sync_entities_live ON sync_entities(entity_type,local_key) WHERE tombstone=0"
+    },
+    {
+      "type": "index",
+      "name": "sync_outbox_pending",
+      "tbl_name": "sync_outbox",
+      "sql": "CREATE INDEX sync_outbox_pending ON sync_outbox(status,created_at)"
+    },
+    {
+      "type": "table",
+      "name": "activity_types",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TABLE \"activity_types\" (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                name TEXT NOT NULL ,\n                hourly_rate_cents INTEGER NOT NULL CHECK (hourly_rate_cents >= 0),\n                is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))\n            )"
+    },
+    {
+      "type": "table",
+      "name": "invoice_counters",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TABLE invoice_counters (\n            organization_id INTEGER NOT NULL REFERENCES organizations(id),\n            year INTEGER NOT NULL CHECK(year BETWEEN 1 AND 9999),\n            next_number INTEGER NOT NULL CHECK(next_number > 0),\n            minimum_number INTEGER NOT NULL CHECK(minimum_number > 0), start_number INTEGER NOT NULL DEFAULT 1 CHECK(start_number BETWEEN 1 AND 12),\n            PRIMARY KEY(organization_id, year))"
+    },
+    {
+      "type": "table",
+      "name": "invoice_items",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TABLE invoice_items (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                invoice_id INTEGER NOT NULL\n                    REFERENCES invoices (id) ON DELETE CASCADE,\n                training_id INTEGER\n                    REFERENCES trainings (id) ON DELETE SET NULL,\n                description TEXT NOT NULL,\n                training_date TEXT NOT NULL,\n                hours REAL CHECK (hours IS NULL OR hours > 0),\n                unit_rate_cents INTEGER NOT NULL CHECK (unit_rate_cents >= 0),\n                amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0)\n            )"
+    },
+    {
+      "type": "table",
+      "name": "invoice_number_legacy_floors",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TABLE invoice_number_legacy_floors (\n            organization_id INTEGER PRIMARY KEY REFERENCES organizations(id),\n            minimum_number INTEGER NOT NULL CHECK(minimum_number > 0))"
+    },
+    {
+      "type": "table",
+      "name": "invoice_number_retired",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TABLE invoice_number_retired (organization_id INTEGER NOT NULL REFERENCES organizations(id), year INTEGER NOT NULL CHECK(year BETWEEN 1 AND 9999), serial INTEGER NOT NULL CHECK(serial BETWEEN 1 AND 12), PRIMARY KEY(organization_id, year, serial))"
+    },
+    {
+      "type": "table",
+      "name": "invoices",
+      "tbl_name": "invoices",
+      "sql": "CREATE TABLE invoices (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                year INTEGER NOT NULL CHECK (year BETWEEN 1 AND 9999),\n                month INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),\n                is_preview INTEGER NOT NULL DEFAULT 0\n                    CHECK (is_preview IN (0, 1)),\n                invoice_date TEXT NOT NULL,\n                invoice_number TEXT,\n                total_amount_cents INTEGER NOT NULL\n                    CHECK (total_amount_cents >= 0),\n                pdf_path TEXT,\n                invoice_snapshot_json TEXT,\n                logo_snapshot BLOB,\n                logo_media_type TEXT,\n                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+    },
+    {
+      "type": "table",
+      "name": "organizations",
+      "tbl_name": "organizations",
+      "sql": "CREATE TABLE organizations (\n                id INTEGER PRIMARY KEY,\n                name TEXT NOT NULL DEFAULT '',\n                address TEXT NOT NULL DEFAULT '',\n                street TEXT NOT NULL DEFAULT '',\n                postal_code TEXT NOT NULL DEFAULT '',\n                city TEXT NOT NULL DEFAULT '',\n                recipient_name TEXT NOT NULL DEFAULT '',\n                recipient_street TEXT NOT NULL DEFAULT '',\n                recipient_postal_code TEXT NOT NULL DEFAULT '',\n                recipient_city TEXT NOT NULL DEFAULT '',\n                recipient_email TEXT NOT NULL DEFAULT '',\n                issuer_first_name TEXT NOT NULL DEFAULT '',\n                issuer_last_name TEXT NOT NULL DEFAULT '',\n                email TEXT NOT NULL DEFAULT '',\n                phone TEXT,\n                iban TEXT NOT NULL DEFAULT '',\n                bic TEXT,\n                account_holder TEXT NOT NULL DEFAULT '',\n                bank_name TEXT,\n                tax_number TEXT,\n                vat_id TEXT,\n                additional_tax_info TEXT,\n                logo_path TEXT,\n                logo_data BLOB,\n                logo_media_type TEXT,\n                logo_enabled INTEGER NOT NULL DEFAULT 0\n                    CHECK (logo_enabled IN (0, 1)),\n                invoice_number_prefix TEXT NOT NULL DEFAULT 'RE',\n                next_invoice_number INTEGER NOT NULL DEFAULT 1\n                    CHECK (next_invoice_number > 0),\n                payment_due_days INTEGER NOT NULL DEFAULT 14\n                    CHECK (payment_due_days >= 0),\n                invoice_text TEXT NOT NULL DEFAULT '',\n                payment_notice TEXT NOT NULL DEFAULT '',\n                standard_service_description TEXT NOT NULL DEFAULT '',\n                invoice_footer TEXT NOT NULL DEFAULT '',\n                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            , profile_name TEXT NOT NULL DEFAULT 'TTC' CHECK(length(trim(profile_name)) BETWEEN 1 AND 100), tax_id TEXT, recipient_salutation TEXT NOT NULL DEFAULT '', recipient_contact_name TEXT NOT NULL DEFAULT '', signature_json TEXT, is_archived INTEGER NOT NULL DEFAULT 0 CHECK(is_archived IN (0,1)))"
+    },
+    {
+      "type": "table",
+      "name": "profile_identifiers",
+      "tbl_name": "profile_identifiers",
+      "sql": "CREATE TABLE profile_identifiers (id INTEGER PRIMARY KEY AUTOINCREMENT)"
+    },
+    {
+      "type": "table",
+      "name": "schema_migrations",
+      "tbl_name": "schema_migrations",
+      "sql": "CREATE TABLE schema_migrations (\n                version INTEGER PRIMARY KEY,\n                applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+    },
+    {
+      "type": "table",
+      "name": "sync_entities",
+      "tbl_name": "sync_entities",
+      "sql": "CREATE TABLE sync_entities(\n                entity_uuid TEXT PRIMARY KEY, entity_type TEXT NOT NULL, local_key TEXT NOT NULL,\n                generation INTEGER NOT NULL CHECK(generation>0),\n                revision INTEGER NOT NULL DEFAULT 0 CHECK(revision>=0),\n                server_version INTEGER NOT NULL DEFAULT 0 CHECK(server_version>=0),\n                tombstone INTEGER NOT NULL DEFAULT 0 CHECK(tombstone IN(0,1)), deleted_at TEXT,\n                UNIQUE(entity_type,local_key,generation))"
+    },
+    {
+      "type": "table",
+      "name": "sync_inbox",
+      "tbl_name": "sync_inbox",
+      "sql": "CREATE TABLE sync_inbox(\n                operation_id TEXT PRIMARY KEY, content_hash TEXT NOT NULL, entity_type TEXT NOT NULL,\n                entity_uuid TEXT NOT NULL, payload_schema INTEGER NOT NULL CHECK(payload_schema=1),\n                payload_json TEXT NOT NULL,\n                status TEXT NOT NULL CHECK(status IN('pending','quarantined','applied')),\n                received_at TEXT NOT NULL DEFAULT(strftime('%Y-%m-%dT%H:%M:%fZ','now')))"
+    },
+    {
+      "type": "table",
+      "name": "sync_outbox",
+      "tbl_name": "sync_outbox",
+      "sql": "CREATE TABLE sync_outbox(\n                operation_id TEXT PRIMARY KEY, transaction_id TEXT NOT NULL,\n                entity_uuid TEXT NOT NULL REFERENCES sync_entities(entity_uuid), entity_type TEXT NOT NULL,\n                operation TEXT NOT NULL CHECK(operation IN('upsert','delete')),\n                base_version INTEGER NOT NULL, revision INTEGER NOT NULL,\n                payload_schema INTEGER NOT NULL CHECK(payload_schema=1), payload_json TEXT,\n                created_at TEXT NOT NULL DEFAULT(strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n                status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','acknowledged')),\n                acknowledged_version INTEGER,\n                UNIQUE(transaction_id,entity_uuid))"
+    },
+    {
+      "type": "table",
+      "name": "sync_settings",
+      "tbl_name": "sync_settings",
+      "sql": "CREATE TABLE sync_settings(id INTEGER PRIMARY KEY CHECK(id=1),\n                mode TEXT NOT NULL CHECK(mode IN ('never_enabled','enabled','paused')))"
+    },
+    {
+      "type": "table",
+      "name": "trainings",
+      "tbl_name": "trainings",
+      "sql": "CREATE TABLE trainings (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                training_date TEXT NOT NULL,\n                activity_type_id INTEGER NOT NULL\n                    REFERENCES activity_types (id) ON DELETE RESTRICT,\n                hours REAL CHECK (hours IS NULL OR hours > 0),\n                status TEXT NOT NULL DEFAULT 'planned'\n                    CHECK (status IN ('planned', 'completed', 'cancelled')),\n                note TEXT,\n                unit_rate_cents INTEGER NOT NULL CHECK (unit_rate_cents >= 0),\n                weekly_plan_generated INTEGER NOT NULL DEFAULT 0\n                    CHECK (weekly_plan_generated IN (0, 1))\n            , weekly_plan_id INTEGER REFERENCES weekly_plan (id) ON DELETE SET NULL, weekly_plan_date TEXT, manually_modified INTEGER CHECK(manually_modified IN (0, 1)))"
+    },
+    {
+      "type": "table",
+      "name": "weekly_plan",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TABLE weekly_plan (\n                id INTEGER PRIMARY KEY,\n                organization_id INTEGER NOT NULL DEFAULT 1\n                    REFERENCES organizations (id),\n                weekday INTEGER NOT NULL CHECK (weekday BETWEEN 0 AND 6),\n                activity_type_id INTEGER NOT NULL\n                    REFERENCES activity_types (id) ON DELETE RESTRICT,\n                hours REAL NOT NULL CHECK (hours > 0),\n                is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))\n            , repeat_weeks INTEGER NOT NULL DEFAULT 1 CHECK(repeat_weeks IN (1, 2)), start_date TEXT)"
+    },
+    {
+      "type": "table",
+      "name": "weekly_plan_months",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TABLE weekly_plan_months (\n            organization_id INTEGER NOT NULL REFERENCES organizations(id),\n            month_start TEXT NOT NULL, PRIMARY KEY(organization_id, month_start))"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_activity_types_delete",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER archive_activity_types_delete BEFORE DELETE ON activity_types WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_activity_types_insert",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER archive_activity_types_insert BEFORE INSERT ON activity_types WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_activity_types_update",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER archive_activity_types_update BEFORE UPDATE ON activity_types WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_counters_delete",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER archive_invoice_counters_delete BEFORE DELETE ON invoice_counters WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_counters_insert",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER archive_invoice_counters_insert BEFORE INSERT ON invoice_counters WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_counters_update",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER archive_invoice_counters_update BEFORE UPDATE ON invoice_counters WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_items_delete",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER archive_invoice_items_delete BEFORE DELETE ON invoice_items WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_items_insert",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER archive_invoice_items_insert BEFORE INSERT ON invoice_items WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_items_update",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER archive_invoice_items_update BEFORE UPDATE ON invoice_items WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_legacy_floors_delete",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER archive_invoice_number_legacy_floors_delete BEFORE DELETE ON invoice_number_legacy_floors WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_legacy_floors_insert",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER archive_invoice_number_legacy_floors_insert BEFORE INSERT ON invoice_number_legacy_floors WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_legacy_floors_update",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER archive_invoice_number_legacy_floors_update BEFORE UPDATE ON invoice_number_legacy_floors WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_retired_delete",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER archive_invoice_number_retired_delete BEFORE DELETE ON invoice_number_retired WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_retired_insert",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER archive_invoice_number_retired_insert BEFORE INSERT ON invoice_number_retired WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoice_number_retired_update",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER archive_invoice_number_retired_update BEFORE UPDATE ON invoice_number_retired WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoices_delete",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER archive_invoices_delete BEFORE DELETE ON invoices WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoices_insert",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER archive_invoices_insert BEFORE INSERT ON invoices WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_invoices_update",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER archive_invoices_update BEFORE UPDATE ON invoices WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_organization_immutable",
+      "tbl_name": "organizations",
+      "sql": "CREATE TRIGGER archive_organization_immutable BEFORE UPDATE ON organizations WHEN OLD.is_archived=1 BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_trainings_delete",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER archive_trainings_delete BEFORE DELETE ON trainings WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_trainings_insert",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER archive_trainings_insert BEFORE INSERT ON trainings WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_trainings_update",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER archive_trainings_update BEFORE UPDATE ON trainings WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_delete",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER archive_weekly_plan_delete BEFORE DELETE ON weekly_plan WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_insert",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER archive_weekly_plan_insert BEFORE INSERT ON weekly_plan WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_months_delete",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER archive_weekly_plan_months_delete BEFORE DELETE ON weekly_plan_months WHEN EXISTS(SELECT 1 FROM organizations WHERE id=OLD.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_months_insert",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER archive_weekly_plan_months_insert BEFORE INSERT ON weekly_plan_months WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_months_update",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER archive_weekly_plan_months_update BEFORE UPDATE ON weekly_plan_months WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "archive_weekly_plan_update",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER archive_weekly_plan_update BEFORE UPDATE ON weekly_plan WHEN EXISTS(SELECT 1 FROM organizations WHERE id=NEW.organization_id AND is_archived=1) BEGIN SELECT RAISE(ABORT, 'Archivierte Profile sind schreibgeschützt'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_activity_types_immutable",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER profile_activity_types_immutable BEFORE UPDATE OF organization_id ON activity_types WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_activity_types_insert",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER profile_activity_types_insert BEFORE INSERT ON activity_types WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_activity_types_update",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER profile_activity_types_update BEFORE UPDATE ON activity_types WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoice_items_immutable",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER profile_invoice_items_immutable BEFORE UPDATE OF organization_id ON invoice_items WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoice_items_insert",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER profile_invoice_items_insert BEFORE INSERT ON invoice_items WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.invoice_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM invoices WHERE id=NEW.invoice_id AND organization_id=NEW.organization_id)) OR (NEW.training_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM trainings WHERE id=NEW.training_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoice_items_update",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER profile_invoice_items_update BEFORE UPDATE ON invoice_items WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.invoice_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM invoices WHERE id=NEW.invoice_id AND organization_id=NEW.organization_id)) OR (NEW.training_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM trainings WHERE id=NEW.training_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoices_immutable",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER profile_invoices_immutable BEFORE UPDATE OF organization_id ON invoices WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoices_insert",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER profile_invoices_insert BEFORE INSERT ON invoices WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_invoices_update",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER profile_invoices_update BEFORE UPDATE ON invoices WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_trainings_immutable",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER profile_trainings_immutable BEFORE UPDATE OF organization_id ON trainings WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_trainings_insert",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER profile_trainings_insert BEFORE INSERT ON trainings WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) OR (NEW.weekly_plan_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM weekly_plan WHERE id=NEW.weekly_plan_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_trainings_update",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER profile_trainings_update BEFORE UPDATE ON trainings WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) OR (NEW.weekly_plan_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM weekly_plan WHERE id=NEW.weekly_plan_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_weekly_plan_immutable",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER profile_weekly_plan_immutable BEFORE UPDATE OF organization_id ON weekly_plan WHEN NEW.organization_id != OLD.organization_id BEGIN SELECT RAISE(ABORT, 'Profilzuordnung ist unveränderlich'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_weekly_plan_insert",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER profile_weekly_plan_insert BEFORE INSERT ON weekly_plan WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "profile_weekly_plan_update",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER profile_weekly_plan_update BEFORE UPDATE ON weekly_plan WHEN NEW.organization_id IS NULL OR NOT EXISTS (SELECT 1 FROM organizations WHERE id=NEW.organization_id) OR (NEW.activity_type_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM activity_types WHERE id=NEW.activity_type_id AND organization_id=NEW.organization_id)) BEGIN SELECT RAISE(ABORT, 'Ungültige Profilbeziehung'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_activity_types_delete",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER sync_activity_types_delete AFTER DELETE ON \"activity_types\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='activity_types' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='activity_types' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_activity_types_insert",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER sync_activity_types_insert AFTER INSERT ON \"activity_types\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'activity_types',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='activity_types' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'name',json_object('type',typeof(r.\"name\"),'value',CASE WHEN typeof(r.\"name\")='blob' THEN hex(r.\"name\") ELSE r.\"name\" END),'hourly_rate_cents',json_object('type',typeof(r.\"hourly_rate_cents\"),'value',CASE WHEN typeof(r.\"hourly_rate_cents\")='blob' THEN hex(r.\"hourly_rate_cents\") ELSE r.\"hourly_rate_cents\" END),'is_active',json_object('type',typeof(r.\"is_active\"),'value',CASE WHEN typeof(r.\"is_active\")='blob' THEN hex(r.\"is_active\") ELSE r.\"is_active\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"activity_types\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='activity_types' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_activity_types_update",
+      "tbl_name": "activity_types",
+      "sql": "CREATE TRIGGER sync_activity_types_update AFTER UPDATE ON \"activity_types\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND entity_type='activity_types' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND e.entity_type='activity_types' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'activity_types',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='activity_types' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'name',json_object('type',typeof(r.\"name\"),'value',CASE WHEN typeof(r.\"name\")='blob' THEN hex(r.\"name\") ELSE r.\"name\" END),'hourly_rate_cents',json_object('type',typeof(r.\"hourly_rate_cents\"),'value',CASE WHEN typeof(r.\"hourly_rate_cents\")='blob' THEN hex(r.\"hourly_rate_cents\") ELSE r.\"hourly_rate_cents\" END),'is_active',json_object('type',typeof(r.\"is_active\"),'value',CASE WHEN typeof(r.\"is_active\")='blob' THEN hex(r.\"is_active\") ELSE r.\"is_active\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"activity_types\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='activity_types' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_counters_delete",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER sync_invoice_counters_delete AFTER DELETE ON \"invoice_counters\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='invoice_counters' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='invoice_counters' AND e.local_key=json_array(OLD.\"organization_id\",OLD.\"year\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_counters' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_counters_insert",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER sync_invoice_counters_insert AFTER INSERT ON \"invoice_counters\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_counters',json_array(NEW.\"organization_id\",NEW.\"year\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_counters' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_counters' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_counters' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'year',json_object('type',typeof(r.\"year\"),'value',CASE WHEN typeof(r.\"year\")='blob' THEN hex(r.\"year\") ELSE r.\"year\" END),'next_number',json_object('type',typeof(r.\"next_number\"),'value',CASE WHEN typeof(r.\"next_number\")='blob' THEN hex(r.\"next_number\") ELSE r.\"next_number\" END),'minimum_number',json_object('type',typeof(r.\"minimum_number\"),'value',CASE WHEN typeof(r.\"minimum_number\")='blob' THEN hex(r.\"minimum_number\") ELSE r.\"minimum_number\" END),'start_number',json_object('type',typeof(r.\"start_number\"),'value',CASE WHEN typeof(r.\"start_number\")='blob' THEN hex(r.\"start_number\") ELSE r.\"start_number\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_counters\" r WHERE r.\"organization_id\"=NEW.\"organization_id\" AND r.\"year\"=NEW.\"year\") FROM sync_entities e\n      WHERE e.entity_type='invoice_counters' AND e.local_key=json_array(NEW.\"organization_id\",NEW.\"year\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_counters_update",
+      "tbl_name": "invoice_counters",
+      "sql": "CREATE TRIGGER sync_invoice_counters_update AFTER UPDATE ON \"invoice_counters\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"organization_id\",OLD.\"year\")!=json_array(NEW.\"organization_id\",NEW.\"year\") AND entity_type='invoice_counters' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"organization_id\",OLD.\"year\")!=json_array(NEW.\"organization_id\",NEW.\"year\") AND e.entity_type='invoice_counters' AND e.local_key=json_array(OLD.\"organization_id\",OLD.\"year\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_counters' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_counters',json_array(NEW.\"organization_id\",NEW.\"year\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_counters' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_counters' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_counters' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'year',json_object('type',typeof(r.\"year\"),'value',CASE WHEN typeof(r.\"year\")='blob' THEN hex(r.\"year\") ELSE r.\"year\" END),'next_number',json_object('type',typeof(r.\"next_number\"),'value',CASE WHEN typeof(r.\"next_number\")='blob' THEN hex(r.\"next_number\") ELSE r.\"next_number\" END),'minimum_number',json_object('type',typeof(r.\"minimum_number\"),'value',CASE WHEN typeof(r.\"minimum_number\")='blob' THEN hex(r.\"minimum_number\") ELSE r.\"minimum_number\" END),'start_number',json_object('type',typeof(r.\"start_number\"),'value',CASE WHEN typeof(r.\"start_number\")='blob' THEN hex(r.\"start_number\") ELSE r.\"start_number\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_counters\" r WHERE r.\"organization_id\"=NEW.\"organization_id\" AND r.\"year\"=NEW.\"year\") FROM sync_entities e\n      WHERE e.entity_type='invoice_counters' AND e.local_key=json_array(NEW.\"organization_id\",NEW.\"year\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_items_delete",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER sync_invoice_items_delete AFTER DELETE ON \"invoice_items\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='invoice_items' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='invoice_items' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_items' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_items_insert",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER sync_invoice_items_insert AFTER INSERT ON \"invoice_items\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_items',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_items' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_items' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_items' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'invoice_id',json_object('type',typeof(r.\"invoice_id\"),'value',CASE WHEN typeof(r.\"invoice_id\")='blob' THEN hex(r.\"invoice_id\") ELSE r.\"invoice_id\" END),'training_id',json_object('type',typeof(r.\"training_id\"),'value',CASE WHEN typeof(r.\"training_id\")='blob' THEN hex(r.\"training_id\") ELSE r.\"training_id\" END),'description',json_object('type',typeof(r.\"description\"),'value',CASE WHEN typeof(r.\"description\")='blob' THEN hex(r.\"description\") ELSE r.\"description\" END),'training_date',json_object('type',typeof(r.\"training_date\"),'value',CASE WHEN typeof(r.\"training_date\")='blob' THEN hex(r.\"training_date\") ELSE r.\"training_date\" END),'hours',json_object('type',typeof(r.\"hours\"),'value',CASE WHEN typeof(r.\"hours\")='blob' THEN hex(r.\"hours\") ELSE r.\"hours\" END),'unit_rate_cents',json_object('type',typeof(r.\"unit_rate_cents\"),'value',CASE WHEN typeof(r.\"unit_rate_cents\")='blob' THEN hex(r.\"unit_rate_cents\") ELSE r.\"unit_rate_cents\" END),'amount_cents',json_object('type',typeof(r.\"amount_cents\"),'value',CASE WHEN typeof(r.\"amount_cents\")='blob' THEN hex(r.\"amount_cents\") ELSE r.\"amount_cents\" END)),'references',json_object('training_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(r.\"training_id\") AND tombstone=0),'invoice_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(r.\"invoice_id\") AND tombstone=0),'organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_items\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='invoice_items' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_items_update",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER sync_invoice_items_update AFTER UPDATE ON \"invoice_items\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND entity_type='invoice_items' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND e.entity_type='invoice_items' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_items' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_items',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_items' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_items' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_items' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'invoice_id',json_object('type',typeof(r.\"invoice_id\"),'value',CASE WHEN typeof(r.\"invoice_id\")='blob' THEN hex(r.\"invoice_id\") ELSE r.\"invoice_id\" END),'training_id',json_object('type',typeof(r.\"training_id\"),'value',CASE WHEN typeof(r.\"training_id\")='blob' THEN hex(r.\"training_id\") ELSE r.\"training_id\" END),'description',json_object('type',typeof(r.\"description\"),'value',CASE WHEN typeof(r.\"description\")='blob' THEN hex(r.\"description\") ELSE r.\"description\" END),'training_date',json_object('type',typeof(r.\"training_date\"),'value',CASE WHEN typeof(r.\"training_date\")='blob' THEN hex(r.\"training_date\") ELSE r.\"training_date\" END),'hours',json_object('type',typeof(r.\"hours\"),'value',CASE WHEN typeof(r.\"hours\")='blob' THEN hex(r.\"hours\") ELSE r.\"hours\" END),'unit_rate_cents',json_object('type',typeof(r.\"unit_rate_cents\"),'value',CASE WHEN typeof(r.\"unit_rate_cents\")='blob' THEN hex(r.\"unit_rate_cents\") ELSE r.\"unit_rate_cents\" END),'amount_cents',json_object('type',typeof(r.\"amount_cents\"),'value',CASE WHEN typeof(r.\"amount_cents\")='blob' THEN hex(r.\"amount_cents\") ELSE r.\"amount_cents\" END)),'references',json_object('training_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(r.\"training_id\") AND tombstone=0),'invoice_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(r.\"invoice_id\") AND tombstone=0),'organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_items\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='invoice_items' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_number_legacy_floors_delete",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER sync_invoice_number_legacy_floors_delete AFTER DELETE ON \"invoice_number_legacy_floors\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(OLD.\"organization_id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='invoice_number_legacy_floors' AND e.local_key=json_array(OLD.\"organization_id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(OLD.\"organization_id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_number_legacy_floors_insert",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER sync_invoice_number_legacy_floors_insert AFTER INSERT ON \"invoice_number_legacy_floors\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_number_legacy_floors',json_array(NEW.\"organization_id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(NEW.\"organization_id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(NEW.\"organization_id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(NEW.\"organization_id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'minimum_number',json_object('type',typeof(r.\"minimum_number\"),'value',CASE WHEN typeof(r.\"minimum_number\")='blob' THEN hex(r.\"minimum_number\") ELSE r.\"minimum_number\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_number_legacy_floors\" r WHERE r.\"organization_id\"=NEW.\"organization_id\") FROM sync_entities e\n      WHERE e.entity_type='invoice_number_legacy_floors' AND e.local_key=json_array(NEW.\"organization_id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_number_legacy_floors_update",
+      "tbl_name": "invoice_number_legacy_floors",
+      "sql": "CREATE TRIGGER sync_invoice_number_legacy_floors_update AFTER UPDATE ON \"invoice_number_legacy_floors\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"organization_id\")!=json_array(NEW.\"organization_id\") AND entity_type='invoice_number_legacy_floors' AND local_key=json_array(OLD.\"organization_id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"organization_id\")!=json_array(NEW.\"organization_id\") AND e.entity_type='invoice_number_legacy_floors' AND e.local_key=json_array(OLD.\"organization_id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(OLD.\"organization_id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_number_legacy_floors',json_array(NEW.\"organization_id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(NEW.\"organization_id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(NEW.\"organization_id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_number_legacy_floors' AND local_key=json_array(NEW.\"organization_id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'minimum_number',json_object('type',typeof(r.\"minimum_number\"),'value',CASE WHEN typeof(r.\"minimum_number\")='blob' THEN hex(r.\"minimum_number\") ELSE r.\"minimum_number\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_number_legacy_floors\" r WHERE r.\"organization_id\"=NEW.\"organization_id\") FROM sync_entities e\n      WHERE e.entity_type='invoice_number_legacy_floors' AND e.local_key=json_array(NEW.\"organization_id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_number_retired_delete",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER sync_invoice_number_retired_delete AFTER DELETE ON \"invoice_number_retired\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='invoice_number_retired' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='invoice_number_retired' AND e.local_key=json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_number_retired' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_number_retired_insert",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER sync_invoice_number_retired_insert AFTER INSERT ON \"invoice_number_retired\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_number_retired',json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_number_retired' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_number_retired' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_number_retired' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'year',json_object('type',typeof(r.\"year\"),'value',CASE WHEN typeof(r.\"year\")='blob' THEN hex(r.\"year\") ELSE r.\"year\" END),'serial',json_object('type',typeof(r.\"serial\"),'value',CASE WHEN typeof(r.\"serial\")='blob' THEN hex(r.\"serial\") ELSE r.\"serial\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_number_retired\" r WHERE r.\"organization_id\"=NEW.\"organization_id\" AND r.\"year\"=NEW.\"year\" AND r.\"serial\"=NEW.\"serial\") FROM sync_entities e\n      WHERE e.entity_type='invoice_number_retired' AND e.local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoice_number_retired_update",
+      "tbl_name": "invoice_number_retired",
+      "sql": "CREATE TRIGGER sync_invoice_number_retired_update AFTER UPDATE ON \"invoice_number_retired\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\")!=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND entity_type='invoice_number_retired' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\")!=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND e.entity_type='invoice_number_retired' AND e.local_key=json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoice_number_retired' AND local_key=json_array(OLD.\"organization_id\",OLD.\"year\",OLD.\"serial\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoice_number_retired',json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoice_number_retired' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoice_number_retired' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoice_number_retired' AND local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'year',json_object('type',typeof(r.\"year\"),'value',CASE WHEN typeof(r.\"year\")='blob' THEN hex(r.\"year\") ELSE r.\"year\" END),'serial',json_object('type',typeof(r.\"serial\"),'value',CASE WHEN typeof(r.\"serial\")='blob' THEN hex(r.\"serial\") ELSE r.\"serial\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoice_number_retired\" r WHERE r.\"organization_id\"=NEW.\"organization_id\" AND r.\"year\"=NEW.\"year\" AND r.\"serial\"=NEW.\"serial\") FROM sync_entities e\n      WHERE e.entity_type='invoice_number_retired' AND e.local_key=json_array(NEW.\"organization_id\",NEW.\"year\",NEW.\"serial\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoices_delete",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER sync_invoices_delete AFTER DELETE ON \"invoices\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='invoices' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='invoices' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoices_insert",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER sync_invoices_insert AFTER INSERT ON \"invoices\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoices',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoices' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'year',json_object('type',typeof(r.\"year\"),'value',CASE WHEN typeof(r.\"year\")='blob' THEN hex(r.\"year\") ELSE r.\"year\" END),'month',json_object('type',typeof(r.\"month\"),'value',CASE WHEN typeof(r.\"month\")='blob' THEN hex(r.\"month\") ELSE r.\"month\" END),'is_preview',json_object('type',typeof(r.\"is_preview\"),'value',CASE WHEN typeof(r.\"is_preview\")='blob' THEN hex(r.\"is_preview\") ELSE r.\"is_preview\" END),'invoice_date',json_object('type',typeof(r.\"invoice_date\"),'value',CASE WHEN typeof(r.\"invoice_date\")='blob' THEN hex(r.\"invoice_date\") ELSE r.\"invoice_date\" END),'invoice_number',json_object('type',typeof(r.\"invoice_number\"),'value',CASE WHEN typeof(r.\"invoice_number\")='blob' THEN hex(r.\"invoice_number\") ELSE r.\"invoice_number\" END),'total_amount_cents',json_object('type',typeof(r.\"total_amount_cents\"),'value',CASE WHEN typeof(r.\"total_amount_cents\")='blob' THEN hex(r.\"total_amount_cents\") ELSE r.\"total_amount_cents\" END),'pdf_path',json_object('type',typeof(r.\"pdf_path\"),'value',CASE WHEN typeof(r.\"pdf_path\")='blob' THEN hex(r.\"pdf_path\") ELSE r.\"pdf_path\" END),'invoice_snapshot_json',json_object('type',typeof(r.\"invoice_snapshot_json\"),'value',CASE WHEN typeof(r.\"invoice_snapshot_json\")='blob' THEN hex(r.\"invoice_snapshot_json\") ELSE r.\"invoice_snapshot_json\" END),'logo_snapshot',json_object('type',typeof(r.\"logo_snapshot\"),'value',CASE WHEN typeof(r.\"logo_snapshot\")='blob' THEN hex(r.\"logo_snapshot\") ELSE r.\"logo_snapshot\" END),'logo_media_type',json_object('type',typeof(r.\"logo_media_type\"),'value',CASE WHEN typeof(r.\"logo_media_type\")='blob' THEN hex(r.\"logo_media_type\") ELSE r.\"logo_media_type\" END),'created_at',json_object('type',typeof(r.\"created_at\"),'value',CASE WHEN typeof(r.\"created_at\")='blob' THEN hex(r.\"created_at\") ELSE r.\"created_at\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoices\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='invoices' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_invoices_update",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER sync_invoices_update AFTER UPDATE ON \"invoices\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND entity_type='invoices' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND e.entity_type='invoices' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'invoices',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='invoices' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='invoices' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'year',json_object('type',typeof(r.\"year\"),'value',CASE WHEN typeof(r.\"year\")='blob' THEN hex(r.\"year\") ELSE r.\"year\" END),'month',json_object('type',typeof(r.\"month\"),'value',CASE WHEN typeof(r.\"month\")='blob' THEN hex(r.\"month\") ELSE r.\"month\" END),'is_preview',json_object('type',typeof(r.\"is_preview\"),'value',CASE WHEN typeof(r.\"is_preview\")='blob' THEN hex(r.\"is_preview\") ELSE r.\"is_preview\" END),'invoice_date',json_object('type',typeof(r.\"invoice_date\"),'value',CASE WHEN typeof(r.\"invoice_date\")='blob' THEN hex(r.\"invoice_date\") ELSE r.\"invoice_date\" END),'invoice_number',json_object('type',typeof(r.\"invoice_number\"),'value',CASE WHEN typeof(r.\"invoice_number\")='blob' THEN hex(r.\"invoice_number\") ELSE r.\"invoice_number\" END),'total_amount_cents',json_object('type',typeof(r.\"total_amount_cents\"),'value',CASE WHEN typeof(r.\"total_amount_cents\")='blob' THEN hex(r.\"total_amount_cents\") ELSE r.\"total_amount_cents\" END),'pdf_path',json_object('type',typeof(r.\"pdf_path\"),'value',CASE WHEN typeof(r.\"pdf_path\")='blob' THEN hex(r.\"pdf_path\") ELSE r.\"pdf_path\" END),'invoice_snapshot_json',json_object('type',typeof(r.\"invoice_snapshot_json\"),'value',CASE WHEN typeof(r.\"invoice_snapshot_json\")='blob' THEN hex(r.\"invoice_snapshot_json\") ELSE r.\"invoice_snapshot_json\" END),'logo_snapshot',json_object('type',typeof(r.\"logo_snapshot\"),'value',CASE WHEN typeof(r.\"logo_snapshot\")='blob' THEN hex(r.\"logo_snapshot\") ELSE r.\"logo_snapshot\" END),'logo_media_type',json_object('type',typeof(r.\"logo_media_type\"),'value',CASE WHEN typeof(r.\"logo_media_type\")='blob' THEN hex(r.\"logo_media_type\") ELSE r.\"logo_media_type\" END),'created_at',json_object('type',typeof(r.\"created_at\"),'value',CASE WHEN typeof(r.\"created_at\")='blob' THEN hex(r.\"created_at\") ELSE r.\"created_at\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"invoices\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='invoices' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_organizations_delete",
+      "tbl_name": "organizations",
+      "sql": "CREATE TRIGGER sync_organizations_delete AFTER DELETE ON \"organizations\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='organizations' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='organizations' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_organizations_insert",
+      "tbl_name": "organizations",
+      "sql": "CREATE TRIGGER sync_organizations_insert AFTER INSERT ON \"organizations\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'organizations',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='organizations' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'name',json_object('type',typeof(r.\"name\"),'value',CASE WHEN typeof(r.\"name\")='blob' THEN hex(r.\"name\") ELSE r.\"name\" END),'address',json_object('type',typeof(r.\"address\"),'value',CASE WHEN typeof(r.\"address\")='blob' THEN hex(r.\"address\") ELSE r.\"address\" END),'street',json_object('type',typeof(r.\"street\"),'value',CASE WHEN typeof(r.\"street\")='blob' THEN hex(r.\"street\") ELSE r.\"street\" END),'postal_code',json_object('type',typeof(r.\"postal_code\"),'value',CASE WHEN typeof(r.\"postal_code\")='blob' THEN hex(r.\"postal_code\") ELSE r.\"postal_code\" END),'city',json_object('type',typeof(r.\"city\"),'value',CASE WHEN typeof(r.\"city\")='blob' THEN hex(r.\"city\") ELSE r.\"city\" END),'recipient_name',json_object('type',typeof(r.\"recipient_name\"),'value',CASE WHEN typeof(r.\"recipient_name\")='blob' THEN hex(r.\"recipient_name\") ELSE r.\"recipient_name\" END),'recipient_street',json_object('type',typeof(r.\"recipient_street\"),'value',CASE WHEN typeof(r.\"recipient_street\")='blob' THEN hex(r.\"recipient_street\") ELSE r.\"recipient_street\" END),'recipient_postal_code',json_object('type',typeof(r.\"recipient_postal_code\"),'value',CASE WHEN typeof(r.\"recipient_postal_code\")='blob' THEN hex(r.\"recipient_postal_code\") ELSE r.\"recipient_postal_code\" END),'recipient_city',json_object('type',typeof(r.\"recipient_city\"),'value',CASE WHEN typeof(r.\"recipient_city\")='blob' THEN hex(r.\"recipient_city\") ELSE r.\"recipient_city\" END),'recipient_email',json_object('type',typeof(r.\"recipient_email\"),'value',CASE WHEN typeof(r.\"recipient_email\")='blob' THEN hex(r.\"recipient_email\") ELSE r.\"recipient_email\" END),'issuer_first_name',json_object('type',typeof(r.\"issuer_first_name\"),'value',CASE WHEN typeof(r.\"issuer_first_name\")='blob' THEN hex(r.\"issuer_first_name\") ELSE r.\"issuer_first_name\" END),'issuer_last_name',json_object('type',typeof(r.\"issuer_last_name\"),'value',CASE WHEN typeof(r.\"issuer_last_name\")='blob' THEN hex(r.\"issuer_last_name\") ELSE r.\"issuer_last_name\" END),'email',json_object('type',typeof(r.\"email\"),'value',CASE WHEN typeof(r.\"email\")='blob' THEN hex(r.\"email\") ELSE r.\"email\" END),'phone',json_object('type',typeof(r.\"phone\"),'value',CASE WHEN typeof(r.\"phone\")='blob' THEN hex(r.\"phone\") ELSE r.\"phone\" END),'iban',json_object('type',typeof(r.\"iban\"),'value',CASE WHEN typeof(r.\"iban\")='blob' THEN hex(r.\"iban\") ELSE r.\"iban\" END),'bic',json_object('type',typeof(r.\"bic\"),'value',CASE WHEN typeof(r.\"bic\")='blob' THEN hex(r.\"bic\") ELSE r.\"bic\" END),'account_holder',json_object('type',typeof(r.\"account_holder\"),'value',CASE WHEN typeof(r.\"account_holder\")='blob' THEN hex(r.\"account_holder\") ELSE r.\"account_holder\" END),'bank_name',json_object('type',typeof(r.\"bank_name\"),'value',CASE WHEN typeof(r.\"bank_name\")='blob' THEN hex(r.\"bank_name\") ELSE r.\"bank_name\" END),'tax_number',json_object('type',typeof(r.\"tax_number\"),'value',CASE WHEN typeof(r.\"tax_number\")='blob' THEN hex(r.\"tax_number\") ELSE r.\"tax_number\" END),'vat_id',json_object('type',typeof(r.\"vat_id\"),'value',CASE WHEN typeof(r.\"vat_id\")='blob' THEN hex(r.\"vat_id\") ELSE r.\"vat_id\" END),'additional_tax_info',json_object('type',typeof(r.\"additional_tax_info\"),'value',CASE WHEN typeof(r.\"additional_tax_info\")='blob' THEN hex(r.\"additional_tax_info\") ELSE r.\"additional_tax_info\" END),'logo_path',json_object('type',typeof(r.\"logo_path\"),'value',CASE WHEN typeof(r.\"logo_path\")='blob' THEN hex(r.\"logo_path\") ELSE r.\"logo_path\" END),'logo_data',json_object('type',typeof(r.\"logo_data\"),'value',CASE WHEN typeof(r.\"logo_data\")='blob' THEN hex(r.\"logo_data\") ELSE r.\"logo_data\" END),'logo_media_type',json_object('type',typeof(r.\"logo_media_type\"),'value',CASE WHEN typeof(r.\"logo_media_type\")='blob' THEN hex(r.\"logo_media_type\") ELSE r.\"logo_media_type\" END),'logo_enabled',json_object('type',typeof(r.\"logo_enabled\"),'value',CASE WHEN typeof(r.\"logo_enabled\")='blob' THEN hex(r.\"logo_enabled\") ELSE r.\"logo_enabled\" END),'invoice_number_prefix',json_object('type',typeof(r.\"invoice_number_prefix\"),'value',CASE WHEN typeof(r.\"invoice_number_prefix\")='blob' THEN hex(r.\"invoice_number_prefix\") ELSE r.\"invoice_number_prefix\" END),'next_invoice_number',json_object('type',typeof(r.\"next_invoice_number\"),'value',CASE WHEN typeof(r.\"next_invoice_number\")='blob' THEN hex(r.\"next_invoice_number\") ELSE r.\"next_invoice_number\" END),'payment_due_days',json_object('type',typeof(r.\"payment_due_days\"),'value',CASE WHEN typeof(r.\"payment_due_days\")='blob' THEN hex(r.\"payment_due_days\") ELSE r.\"payment_due_days\" END),'invoice_text',json_object('type',typeof(r.\"invoice_text\"),'value',CASE WHEN typeof(r.\"invoice_text\")='blob' THEN hex(r.\"invoice_text\") ELSE r.\"invoice_text\" END),'payment_notice',json_object('type',typeof(r.\"payment_notice\"),'value',CASE WHEN typeof(r.\"payment_notice\")='blob' THEN hex(r.\"payment_notice\") ELSE r.\"payment_notice\" END),'standard_service_description',json_object('type',typeof(r.\"standard_service_description\"),'value',CASE WHEN typeof(r.\"standard_service_description\")='blob' THEN hex(r.\"standard_service_description\") ELSE r.\"standard_service_description\" END),'invoice_footer',json_object('type',typeof(r.\"invoice_footer\"),'value',CASE WHEN typeof(r.\"invoice_footer\")='blob' THEN hex(r.\"invoice_footer\") ELSE r.\"invoice_footer\" END),'created_at',json_object('type',typeof(r.\"created_at\"),'value',CASE WHEN typeof(r.\"created_at\")='blob' THEN hex(r.\"created_at\") ELSE r.\"created_at\" END),'updated_at',json_object('type',typeof(r.\"updated_at\"),'value',CASE WHEN typeof(r.\"updated_at\")='blob' THEN hex(r.\"updated_at\") ELSE r.\"updated_at\" END),'profile_name',json_object('type',typeof(r.\"profile_name\"),'value',CASE WHEN typeof(r.\"profile_name\")='blob' THEN hex(r.\"profile_name\") ELSE r.\"profile_name\" END),'tax_id',json_object('type',typeof(r.\"tax_id\"),'value',CASE WHEN typeof(r.\"tax_id\")='blob' THEN hex(r.\"tax_id\") ELSE r.\"tax_id\" END),'recipient_salutation',json_object('type',typeof(r.\"recipient_salutation\"),'value',CASE WHEN typeof(r.\"recipient_salutation\")='blob' THEN hex(r.\"recipient_salutation\") ELSE r.\"recipient_salutation\" END),'recipient_contact_name',json_object('type',typeof(r.\"recipient_contact_name\"),'value',CASE WHEN typeof(r.\"recipient_contact_name\")='blob' THEN hex(r.\"recipient_contact_name\") ELSE r.\"recipient_contact_name\" END),'signature_json',json_object('type',typeof(r.\"signature_json\"),'value',CASE WHEN typeof(r.\"signature_json\")='blob' THEN hex(r.\"signature_json\") ELSE r.\"signature_json\" END),'is_archived',json_object('type',typeof(r.\"is_archived\"),'value',CASE WHEN typeof(r.\"is_archived\")='blob' THEN hex(r.\"is_archived\") ELSE r.\"is_archived\" END)),'references',json_object()) FROM \"organizations\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='organizations' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_organizations_update",
+      "tbl_name": "organizations",
+      "sql": "CREATE TRIGGER sync_organizations_update AFTER UPDATE ON \"organizations\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND entity_type='organizations' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND e.entity_type='organizations' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'organizations',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='organizations' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'name',json_object('type',typeof(r.\"name\"),'value',CASE WHEN typeof(r.\"name\")='blob' THEN hex(r.\"name\") ELSE r.\"name\" END),'address',json_object('type',typeof(r.\"address\"),'value',CASE WHEN typeof(r.\"address\")='blob' THEN hex(r.\"address\") ELSE r.\"address\" END),'street',json_object('type',typeof(r.\"street\"),'value',CASE WHEN typeof(r.\"street\")='blob' THEN hex(r.\"street\") ELSE r.\"street\" END),'postal_code',json_object('type',typeof(r.\"postal_code\"),'value',CASE WHEN typeof(r.\"postal_code\")='blob' THEN hex(r.\"postal_code\") ELSE r.\"postal_code\" END),'city',json_object('type',typeof(r.\"city\"),'value',CASE WHEN typeof(r.\"city\")='blob' THEN hex(r.\"city\") ELSE r.\"city\" END),'recipient_name',json_object('type',typeof(r.\"recipient_name\"),'value',CASE WHEN typeof(r.\"recipient_name\")='blob' THEN hex(r.\"recipient_name\") ELSE r.\"recipient_name\" END),'recipient_street',json_object('type',typeof(r.\"recipient_street\"),'value',CASE WHEN typeof(r.\"recipient_street\")='blob' THEN hex(r.\"recipient_street\") ELSE r.\"recipient_street\" END),'recipient_postal_code',json_object('type',typeof(r.\"recipient_postal_code\"),'value',CASE WHEN typeof(r.\"recipient_postal_code\")='blob' THEN hex(r.\"recipient_postal_code\") ELSE r.\"recipient_postal_code\" END),'recipient_city',json_object('type',typeof(r.\"recipient_city\"),'value',CASE WHEN typeof(r.\"recipient_city\")='blob' THEN hex(r.\"recipient_city\") ELSE r.\"recipient_city\" END),'recipient_email',json_object('type',typeof(r.\"recipient_email\"),'value',CASE WHEN typeof(r.\"recipient_email\")='blob' THEN hex(r.\"recipient_email\") ELSE r.\"recipient_email\" END),'issuer_first_name',json_object('type',typeof(r.\"issuer_first_name\"),'value',CASE WHEN typeof(r.\"issuer_first_name\")='blob' THEN hex(r.\"issuer_first_name\") ELSE r.\"issuer_first_name\" END),'issuer_last_name',json_object('type',typeof(r.\"issuer_last_name\"),'value',CASE WHEN typeof(r.\"issuer_last_name\")='blob' THEN hex(r.\"issuer_last_name\") ELSE r.\"issuer_last_name\" END),'email',json_object('type',typeof(r.\"email\"),'value',CASE WHEN typeof(r.\"email\")='blob' THEN hex(r.\"email\") ELSE r.\"email\" END),'phone',json_object('type',typeof(r.\"phone\"),'value',CASE WHEN typeof(r.\"phone\")='blob' THEN hex(r.\"phone\") ELSE r.\"phone\" END),'iban',json_object('type',typeof(r.\"iban\"),'value',CASE WHEN typeof(r.\"iban\")='blob' THEN hex(r.\"iban\") ELSE r.\"iban\" END),'bic',json_object('type',typeof(r.\"bic\"),'value',CASE WHEN typeof(r.\"bic\")='blob' THEN hex(r.\"bic\") ELSE r.\"bic\" END),'account_holder',json_object('type',typeof(r.\"account_holder\"),'value',CASE WHEN typeof(r.\"account_holder\")='blob' THEN hex(r.\"account_holder\") ELSE r.\"account_holder\" END),'bank_name',json_object('type',typeof(r.\"bank_name\"),'value',CASE WHEN typeof(r.\"bank_name\")='blob' THEN hex(r.\"bank_name\") ELSE r.\"bank_name\" END),'tax_number',json_object('type',typeof(r.\"tax_number\"),'value',CASE WHEN typeof(r.\"tax_number\")='blob' THEN hex(r.\"tax_number\") ELSE r.\"tax_number\" END),'vat_id',json_object('type',typeof(r.\"vat_id\"),'value',CASE WHEN typeof(r.\"vat_id\")='blob' THEN hex(r.\"vat_id\") ELSE r.\"vat_id\" END),'additional_tax_info',json_object('type',typeof(r.\"additional_tax_info\"),'value',CASE WHEN typeof(r.\"additional_tax_info\")='blob' THEN hex(r.\"additional_tax_info\") ELSE r.\"additional_tax_info\" END),'logo_path',json_object('type',typeof(r.\"logo_path\"),'value',CASE WHEN typeof(r.\"logo_path\")='blob' THEN hex(r.\"logo_path\") ELSE r.\"logo_path\" END),'logo_data',json_object('type',typeof(r.\"logo_data\"),'value',CASE WHEN typeof(r.\"logo_data\")='blob' THEN hex(r.\"logo_data\") ELSE r.\"logo_data\" END),'logo_media_type',json_object('type',typeof(r.\"logo_media_type\"),'value',CASE WHEN typeof(r.\"logo_media_type\")='blob' THEN hex(r.\"logo_media_type\") ELSE r.\"logo_media_type\" END),'logo_enabled',json_object('type',typeof(r.\"logo_enabled\"),'value',CASE WHEN typeof(r.\"logo_enabled\")='blob' THEN hex(r.\"logo_enabled\") ELSE r.\"logo_enabled\" END),'invoice_number_prefix',json_object('type',typeof(r.\"invoice_number_prefix\"),'value',CASE WHEN typeof(r.\"invoice_number_prefix\")='blob' THEN hex(r.\"invoice_number_prefix\") ELSE r.\"invoice_number_prefix\" END),'next_invoice_number',json_object('type',typeof(r.\"next_invoice_number\"),'value',CASE WHEN typeof(r.\"next_invoice_number\")='blob' THEN hex(r.\"next_invoice_number\") ELSE r.\"next_invoice_number\" END),'payment_due_days',json_object('type',typeof(r.\"payment_due_days\"),'value',CASE WHEN typeof(r.\"payment_due_days\")='blob' THEN hex(r.\"payment_due_days\") ELSE r.\"payment_due_days\" END),'invoice_text',json_object('type',typeof(r.\"invoice_text\"),'value',CASE WHEN typeof(r.\"invoice_text\")='blob' THEN hex(r.\"invoice_text\") ELSE r.\"invoice_text\" END),'payment_notice',json_object('type',typeof(r.\"payment_notice\"),'value',CASE WHEN typeof(r.\"payment_notice\")='blob' THEN hex(r.\"payment_notice\") ELSE r.\"payment_notice\" END),'standard_service_description',json_object('type',typeof(r.\"standard_service_description\"),'value',CASE WHEN typeof(r.\"standard_service_description\")='blob' THEN hex(r.\"standard_service_description\") ELSE r.\"standard_service_description\" END),'invoice_footer',json_object('type',typeof(r.\"invoice_footer\"),'value',CASE WHEN typeof(r.\"invoice_footer\")='blob' THEN hex(r.\"invoice_footer\") ELSE r.\"invoice_footer\" END),'created_at',json_object('type',typeof(r.\"created_at\"),'value',CASE WHEN typeof(r.\"created_at\")='blob' THEN hex(r.\"created_at\") ELSE r.\"created_at\" END),'updated_at',json_object('type',typeof(r.\"updated_at\"),'value',CASE WHEN typeof(r.\"updated_at\")='blob' THEN hex(r.\"updated_at\") ELSE r.\"updated_at\" END),'profile_name',json_object('type',typeof(r.\"profile_name\"),'value',CASE WHEN typeof(r.\"profile_name\")='blob' THEN hex(r.\"profile_name\") ELSE r.\"profile_name\" END),'tax_id',json_object('type',typeof(r.\"tax_id\"),'value',CASE WHEN typeof(r.\"tax_id\")='blob' THEN hex(r.\"tax_id\") ELSE r.\"tax_id\" END),'recipient_salutation',json_object('type',typeof(r.\"recipient_salutation\"),'value',CASE WHEN typeof(r.\"recipient_salutation\")='blob' THEN hex(r.\"recipient_salutation\") ELSE r.\"recipient_salutation\" END),'recipient_contact_name',json_object('type',typeof(r.\"recipient_contact_name\"),'value',CASE WHEN typeof(r.\"recipient_contact_name\")='blob' THEN hex(r.\"recipient_contact_name\") ELSE r.\"recipient_contact_name\" END),'signature_json',json_object('type',typeof(r.\"signature_json\"),'value',CASE WHEN typeof(r.\"signature_json\")='blob' THEN hex(r.\"signature_json\") ELSE r.\"signature_json\" END),'is_archived',json_object('type',typeof(r.\"is_archived\"),'value',CASE WHEN typeof(r.\"is_archived\")='blob' THEN hex(r.\"is_archived\") ELSE r.\"is_archived\" END)),'references',json_object()) FROM \"organizations\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='organizations' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_trainings_delete",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER sync_trainings_delete AFTER DELETE ON \"trainings\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='trainings' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='trainings' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_trainings_insert",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER sync_trainings_insert AFTER INSERT ON \"trainings\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'trainings',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='trainings' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'training_date',json_object('type',typeof(r.\"training_date\"),'value',CASE WHEN typeof(r.\"training_date\")='blob' THEN hex(r.\"training_date\") ELSE r.\"training_date\" END),'activity_type_id',json_object('type',typeof(r.\"activity_type_id\"),'value',CASE WHEN typeof(r.\"activity_type_id\")='blob' THEN hex(r.\"activity_type_id\") ELSE r.\"activity_type_id\" END),'hours',json_object('type',typeof(r.\"hours\"),'value',CASE WHEN typeof(r.\"hours\")='blob' THEN hex(r.\"hours\") ELSE r.\"hours\" END),'status',json_object('type',typeof(r.\"status\"),'value',CASE WHEN typeof(r.\"status\")='blob' THEN hex(r.\"status\") ELSE r.\"status\" END),'note',json_object('type',typeof(r.\"note\"),'value',CASE WHEN typeof(r.\"note\")='blob' THEN hex(r.\"note\") ELSE r.\"note\" END),'unit_rate_cents',json_object('type',typeof(r.\"unit_rate_cents\"),'value',CASE WHEN typeof(r.\"unit_rate_cents\")='blob' THEN hex(r.\"unit_rate_cents\") ELSE r.\"unit_rate_cents\" END),'weekly_plan_generated',json_object('type',typeof(r.\"weekly_plan_generated\"),'value',CASE WHEN typeof(r.\"weekly_plan_generated\")='blob' THEN hex(r.\"weekly_plan_generated\") ELSE r.\"weekly_plan_generated\" END),'weekly_plan_id',json_object('type',typeof(r.\"weekly_plan_id\"),'value',CASE WHEN typeof(r.\"weekly_plan_id\")='blob' THEN hex(r.\"weekly_plan_id\") ELSE r.\"weekly_plan_id\" END),'weekly_plan_date',json_object('type',typeof(r.\"weekly_plan_date\"),'value',CASE WHEN typeof(r.\"weekly_plan_date\")='blob' THEN hex(r.\"weekly_plan_date\") ELSE r.\"weekly_plan_date\" END),'manually_modified',json_object('type',typeof(r.\"manually_modified\"),'value',CASE WHEN typeof(r.\"manually_modified\")='blob' THEN hex(r.\"manually_modified\") ELSE r.\"manually_modified\" END)),'references',json_object('weekly_plan_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(r.\"weekly_plan_id\") AND tombstone=0),'activity_type_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(r.\"activity_type_id\") AND tombstone=0),'organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"trainings\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='trainings' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_trainings_update",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER sync_trainings_update AFTER UPDATE ON \"trainings\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND entity_type='trainings' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND e.entity_type='trainings' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'trainings',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='trainings' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='trainings' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'training_date',json_object('type',typeof(r.\"training_date\"),'value',CASE WHEN typeof(r.\"training_date\")='blob' THEN hex(r.\"training_date\") ELSE r.\"training_date\" END),'activity_type_id',json_object('type',typeof(r.\"activity_type_id\"),'value',CASE WHEN typeof(r.\"activity_type_id\")='blob' THEN hex(r.\"activity_type_id\") ELSE r.\"activity_type_id\" END),'hours',json_object('type',typeof(r.\"hours\"),'value',CASE WHEN typeof(r.\"hours\")='blob' THEN hex(r.\"hours\") ELSE r.\"hours\" END),'status',json_object('type',typeof(r.\"status\"),'value',CASE WHEN typeof(r.\"status\")='blob' THEN hex(r.\"status\") ELSE r.\"status\" END),'note',json_object('type',typeof(r.\"note\"),'value',CASE WHEN typeof(r.\"note\")='blob' THEN hex(r.\"note\") ELSE r.\"note\" END),'unit_rate_cents',json_object('type',typeof(r.\"unit_rate_cents\"),'value',CASE WHEN typeof(r.\"unit_rate_cents\")='blob' THEN hex(r.\"unit_rate_cents\") ELSE r.\"unit_rate_cents\" END),'weekly_plan_generated',json_object('type',typeof(r.\"weekly_plan_generated\"),'value',CASE WHEN typeof(r.\"weekly_plan_generated\")='blob' THEN hex(r.\"weekly_plan_generated\") ELSE r.\"weekly_plan_generated\" END),'weekly_plan_id',json_object('type',typeof(r.\"weekly_plan_id\"),'value',CASE WHEN typeof(r.\"weekly_plan_id\")='blob' THEN hex(r.\"weekly_plan_id\") ELSE r.\"weekly_plan_id\" END),'weekly_plan_date',json_object('type',typeof(r.\"weekly_plan_date\"),'value',CASE WHEN typeof(r.\"weekly_plan_date\")='blob' THEN hex(r.\"weekly_plan_date\") ELSE r.\"weekly_plan_date\" END),'manually_modified',json_object('type',typeof(r.\"manually_modified\"),'value',CASE WHEN typeof(r.\"manually_modified\")='blob' THEN hex(r.\"manually_modified\") ELSE r.\"manually_modified\" END)),'references',json_object('weekly_plan_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(r.\"weekly_plan_id\") AND tombstone=0),'activity_type_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(r.\"activity_type_id\") AND tombstone=0),'organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"trainings\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='trainings' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_weekly_plan_delete",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER sync_weekly_plan_delete AFTER DELETE ON \"weekly_plan\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='weekly_plan' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='weekly_plan' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_weekly_plan_insert",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER sync_weekly_plan_insert AFTER INSERT ON \"weekly_plan\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'weekly_plan',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='weekly_plan' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'weekday',json_object('type',typeof(r.\"weekday\"),'value',CASE WHEN typeof(r.\"weekday\")='blob' THEN hex(r.\"weekday\") ELSE r.\"weekday\" END),'activity_type_id',json_object('type',typeof(r.\"activity_type_id\"),'value',CASE WHEN typeof(r.\"activity_type_id\")='blob' THEN hex(r.\"activity_type_id\") ELSE r.\"activity_type_id\" END),'hours',json_object('type',typeof(r.\"hours\"),'value',CASE WHEN typeof(r.\"hours\")='blob' THEN hex(r.\"hours\") ELSE r.\"hours\" END),'is_active',json_object('type',typeof(r.\"is_active\"),'value',CASE WHEN typeof(r.\"is_active\")='blob' THEN hex(r.\"is_active\") ELSE r.\"is_active\" END),'repeat_weeks',json_object('type',typeof(r.\"repeat_weeks\"),'value',CASE WHEN typeof(r.\"repeat_weeks\")='blob' THEN hex(r.\"repeat_weeks\") ELSE r.\"repeat_weeks\" END),'start_date',json_object('type',typeof(r.\"start_date\"),'value',CASE WHEN typeof(r.\"start_date\")='blob' THEN hex(r.\"start_date\") ELSE r.\"start_date\" END)),'references',json_object('activity_type_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(r.\"activity_type_id\") AND tombstone=0),'organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"weekly_plan\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='weekly_plan' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_weekly_plan_months_delete",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER sync_weekly_plan_months_delete AFTER DELETE ON \"weekly_plan_months\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE entity_type='weekly_plan_months' AND local_key=json_array(OLD.\"organization_id\",OLD.\"month_start\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE e.entity_type='weekly_plan_months' AND e.local_key=json_array(OLD.\"organization_id\",OLD.\"month_start\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='weekly_plan_months' AND local_key=json_array(OLD.\"organization_id\",OLD.\"month_start\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_weekly_plan_months_insert",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER sync_weekly_plan_months_insert AFTER INSERT ON \"weekly_plan_months\" BEGIN INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'weekly_plan_months',json_array(NEW.\"organization_id\",NEW.\"month_start\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='weekly_plan_months' AND local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='weekly_plan_months' AND local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='weekly_plan_months' AND local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'month_start',json_object('type',typeof(r.\"month_start\"),'value',CASE WHEN typeof(r.\"month_start\")='blob' THEN hex(r.\"month_start\") ELSE r.\"month_start\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"weekly_plan_months\" r WHERE r.\"organization_id\"=NEW.\"organization_id\" AND r.\"month_start\"=NEW.\"month_start\") FROM sync_entities e\n      WHERE e.entity_type='weekly_plan_months' AND e.local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_weekly_plan_months_update",
+      "tbl_name": "weekly_plan_months",
+      "sql": "CREATE TRIGGER sync_weekly_plan_months_update AFTER UPDATE ON \"weekly_plan_months\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"organization_id\",OLD.\"month_start\")!=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND entity_type='weekly_plan_months' AND local_key=json_array(OLD.\"organization_id\",OLD.\"month_start\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"organization_id\",OLD.\"month_start\")!=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND e.entity_type='weekly_plan_months' AND e.local_key=json_array(OLD.\"organization_id\",OLD.\"month_start\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='weekly_plan_months' AND local_key=json_array(OLD.\"organization_id\",OLD.\"month_start\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'weekly_plan_months',json_array(NEW.\"organization_id\",NEW.\"month_start\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='weekly_plan_months' AND local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='weekly_plan_months' AND local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='weekly_plan_months' AND local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'month_start',json_object('type',typeof(r.\"month_start\"),'value',CASE WHEN typeof(r.\"month_start\")='blob' THEN hex(r.\"month_start\") ELSE r.\"month_start\" END)),'references',json_object('organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"weekly_plan_months\" r WHERE r.\"organization_id\"=NEW.\"organization_id\" AND r.\"month_start\"=NEW.\"month_start\") FROM sync_entities e\n      WHERE e.entity_type='weekly_plan_months' AND e.local_key=json_array(NEW.\"organization_id\",NEW.\"month_start\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "sync_weekly_plan_update",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER sync_weekly_plan_update AFTER UPDATE ON \"weekly_plan\" BEGIN UPDATE sync_entities SET revision=revision+1, tombstone=1,\n          deleted_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')\n          WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND entity_type='weekly_plan' AND local_key=json_array(OLD.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'delete',\n        e.server_version,e.revision,1,NULL FROM sync_entities e\n      WHERE json_array(OLD.\"id\")!=json_array(NEW.\"id\") AND e.entity_type='weekly_plan' AND e.local_key=json_array(OLD.\"id\") AND e.tombstone=1 AND e.generation=(SELECT max(generation) FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(OLD.\"id\")) AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n    INSERT INTO sync_entities(entity_uuid,entity_type,local_key,generation)\n          SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),'weekly_plan',json_array(NEW.\"id\"),\n            COALESCE((SELECT max(generation)+1 FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(NEW.\"id\")),1)\n          WHERE NOT EXISTS(SELECT 1 FROM sync_entities WHERE entity_type='weekly_plan' AND local_key=json_array(NEW.\"id\") AND tombstone=0);\n          UPDATE sync_entities SET revision=revision+1 WHERE entity_type='weekly_plan' AND local_key=json_array(NEW.\"id\") AND tombstone=0;\n      INSERT INTO sync_outbox(operation_id,transaction_id,entity_uuid,entity_type,operation,\n        base_version,revision,payload_schema,payload_json)\n      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' ||\nsubstr(hex(randomblob(2)),2) || '-' || substr('89ab',(random() & 3)+1,1) ||\nsubstr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),sync_transaction_id(),e.entity_uuid,e.entity_type,'upsert',\n        e.server_version,e.revision,1,(SELECT json_object('row',json_object('id',json_object('type',typeof(r.\"id\"),'value',CASE WHEN typeof(r.\"id\")='blob' THEN hex(r.\"id\") ELSE r.\"id\" END),'organization_id',json_object('type',typeof(r.\"organization_id\"),'value',CASE WHEN typeof(r.\"organization_id\")='blob' THEN hex(r.\"organization_id\") ELSE r.\"organization_id\" END),'weekday',json_object('type',typeof(r.\"weekday\"),'value',CASE WHEN typeof(r.\"weekday\")='blob' THEN hex(r.\"weekday\") ELSE r.\"weekday\" END),'activity_type_id',json_object('type',typeof(r.\"activity_type_id\"),'value',CASE WHEN typeof(r.\"activity_type_id\")='blob' THEN hex(r.\"activity_type_id\") ELSE r.\"activity_type_id\" END),'hours',json_object('type',typeof(r.\"hours\"),'value',CASE WHEN typeof(r.\"hours\")='blob' THEN hex(r.\"hours\") ELSE r.\"hours\" END),'is_active',json_object('type',typeof(r.\"is_active\"),'value',CASE WHEN typeof(r.\"is_active\")='blob' THEN hex(r.\"is_active\") ELSE r.\"is_active\" END),'repeat_weeks',json_object('type',typeof(r.\"repeat_weeks\"),'value',CASE WHEN typeof(r.\"repeat_weeks\")='blob' THEN hex(r.\"repeat_weeks\") ELSE r.\"repeat_weeks\" END),'start_date',json_object('type',typeof(r.\"start_date\"),'value',CASE WHEN typeof(r.\"start_date\")='blob' THEN hex(r.\"start_date\") ELSE r.\"start_date\" END)),'references',json_object('activity_type_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='activity_types' AND local_key=json_array(r.\"activity_type_id\") AND tombstone=0),'organization_id',(SELECT entity_uuid FROM sync_entities WHERE entity_type='organizations' AND local_key=json_array(r.\"organization_id\") AND tombstone=0))) FROM \"weekly_plan\" r WHERE r.\"id\"=NEW.\"id\") FROM sync_entities e\n      WHERE e.entity_type='weekly_plan' AND e.local_key=json_array(NEW.\"id\") AND e.tombstone=0 AND (SELECT mode FROM sync_settings WHERE id=1) IN ('enabled','paused')\n        AND sync_is_remote()=0\n      ON CONFLICT(transaction_id,entity_uuid) DO UPDATE SET\n        operation=excluded.operation,revision=excluded.revision,payload_json=excluded.payload_json;\n     END"
+    },
+    {
+      "type": "trigger",
+      "name": "training_manual_change",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER training_manual_change AFTER UPDATE ON trainings\n            WHEN NEW.training_date IS NOT OLD.training_date OR NEW.activity_type_id IS NOT OLD.activity_type_id OR NEW.hours IS NOT OLD.hours OR NEW.status IS NOT OLD.status OR NEW.note IS NOT OLD.note OR NEW.unit_rate_cents IS NOT OLD.unit_rate_cents OR NEW.weekly_plan_id IS NOT OLD.weekly_plan_id OR NEW.weekly_plan_date IS NOT OLD.weekly_plan_date OR NEW.weekly_plan_generated IS NOT OLD.weekly_plan_generated OR NEW.organization_id IS NOT OLD.organization_id OR NEW.manually_modified IS NOT OLD.manually_modified\n            BEGIN UPDATE trainings SET manually_modified = 1 WHERE id = NEW.id; END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_invoice_items_assign_organization",
+      "tbl_name": "invoice_items",
+      "sql": "CREATE TRIGGER trg_invoice_items_assign_organization\n                AFTER INSERT ON invoice_items\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE invoice_items\n                    SET organization_id = COALESCE((SELECT organization_id FROM invoices WHERE invoices.id = NEW.invoice_id), 1)\n                    WHERE id = NEW.id;\n                END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_invoices_assign_organization",
+      "tbl_name": "invoices",
+      "sql": "CREATE TRIGGER trg_invoices_assign_organization\n                AFTER INSERT ON invoices\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE invoices\n                    SET organization_id = 1\n                    WHERE id = NEW.id;\n                END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_trainings_assign_organization",
+      "tbl_name": "trainings",
+      "sql": "CREATE TRIGGER trg_trainings_assign_organization\n                AFTER INSERT ON trainings\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE trainings\n                    SET organization_id = 1\n                    WHERE id = NEW.id;\n                END"
+    },
+    {
+      "type": "trigger",
+      "name": "trg_weekly_plan_assign_organization",
+      "tbl_name": "weekly_plan",
+      "sql": "CREATE TRIGGER trg_weekly_plan_assign_organization\n                AFTER INSERT ON weekly_plan\n                WHEN NEW.organization_id IS NULL\n                BEGIN\n                    UPDATE weekly_plan\n                    SET organization_id = 1\n                    WHERE id = NEW.id;\n                END"
+    }
+  ]
+}
