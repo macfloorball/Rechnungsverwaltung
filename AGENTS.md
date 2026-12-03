@@ -5,6 +5,13 @@ Nutzer nachfragen. Unklarheiten, die die Umsetzung beeinflussen, durch konkrete
 Rückfragen klären, statt stillschweigend Annahmen zu treffen. Unabhängige,
 bereits autorisierte Arbeit währenddessen fortsetzen.
 
+# Branches nach dem Merge aufräumen
+
+Nach einem verifizierten Merge einen Branch lokal und auf dem Remote löschen,
+wenn er nicht mehr benötigt wird. Vorher prüfen, dass keine ungemergten Commits,
+ungesicherten Änderungen oder aktiven Worktrees darauf angewiesen sind.
+Weiterhin benötigte Integrations- und Entwicklungsbranches behalten.
+
 # Regeln für Releases
 
 Vor jedem Release (Desktop und RPM) muss `README.md` mit dem vorgesehenen
