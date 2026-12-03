@@ -1284,7 +1284,19 @@ def test_inactive_activities_do_not_generate_or_accept_new_appointments(client, 
     assert all(not day["trainings"] for day in client.get("/api/calendar/2032/2").json()["days"])
 
 
-def test_settings_weekly_plan_and_calendar(client: TestClient) -> None:
+@pytest.fixture
+def november_2026(monkeypatch: pytest.MonkeyPatch):
+    class FrozenDate(date):
+        @classmethod
+        def today(cls) -> date:
+            return cls(2026, 11, 8)
+
+    # Calendar reads and weekly-plan writes must use the same test month.
+    monkeypatch.setattr("backend.main.date", FrozenDate)
+    monkeypatch.setattr("backend.database.date", FrozenDate)
+
+
+def test_settings_weekly_plan_and_calendar(client: TestClient, november_2026) -> None:
     response = client.put(
         "/api/settings",
         json={
@@ -1365,14 +1377,8 @@ def test_settings_weekly_plan_and_calendar(client: TestClient) -> None:
 
 def test_weekly_plan_persists_current_and_following_month_without_overwrites(
     client: TestClient,
-    monkeypatch: pytest.MonkeyPatch,
+    november_2026,
 ) -> None:
-    class FrozenDate(date):
-        @classmethod
-        def today(cls) -> date:
-            return cls(2026, 11, 8)
-
-    monkeypatch.setattr("backend.main.date", FrozenDate)
     settings = client.put(
         "/api/settings",
         json={"activities": [{"name": "Training", "hourly_rate_cents": 2000}]},
