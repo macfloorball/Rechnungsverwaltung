@@ -1,0 +1,19 @@
+{
+  "name": "ttc-cloud-prototype",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev --local --ip 127.0.0.1",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "build:local": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": { "better-auth": "1.7.29" },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}
