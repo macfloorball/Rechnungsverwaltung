@@ -10,6 +10,7 @@ from backend.database import (
     TABLE_COLUMNS, get_schema_version, initialize_database, validate_profile_relationships,
 )
 from backend.paths import get_database_path
+from backend.sync_journal import validate as validate_sync_journal
 
 LEGACY_COLUMNS = {
     "activity_types": {"id", "name", "hourly_rate_cents", "is_active"},
@@ -24,6 +25,8 @@ def validate_database(connection: sqlite3.Connection, *, current: bool = False) 
     if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
         raise sqlite3.DatabaseError("Integritätsprüfung der Importdaten fehlgeschlagen")
     get_schema_version(connection)
+    if get_schema_version(connection) >= 16:
+        validate_sync_journal(connection)
     required = {table: fields | {"id"} for table, fields in TABLE_COLUMNS.items()} if current else LEGACY_COLUMNS
     for table, fields in required.items():
         columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
