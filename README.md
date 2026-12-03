@@ -111,7 +111,7 @@ Die App verbindet **Electron**, ein **FastAPI-Backend**, **SQLite** und **Report
 Für den Start aus dem Quellcode werden Python ab 3.10 und die Python-Abhängigkeiten benötigt. Für die Desktop-Entwicklung zusätzlich Node.js ab 22.12.0 und npm.
 
 ```bash
-git clone https://github.com/macfloorball/Rechnungsverwaltung.git
+git clone --branch Entwicklung-App https://github.com/macfloorball/Rechnungsverwaltung.git
 cd Rechnungsverwaltung
 python3 -m venv .venv
 source .venv/bin/activate
@@ -143,7 +143,8 @@ Weitere Startmodi, Pfadkonfiguration, Architektur, Datenbankmigrationen, PDF-Abl
 | --- | --- |
 | Installation, Updates und Fehlerhilfe | [Installationsanleitung](Planung/Installation.md) |
 | Entwicklung und technische Hintergründe | [Technische Dokumentation](Planung/Technische_Dokumentation.md) |
-| Lokale Veröffentlichung | [Release-Anleitung](RELEASE_ANLEITUNG_LOKAL.md) |
+| Desktop-Veröffentlichung | [Release-Anleitung](Planung/Desktop_Release_Einrichtung.md) |
+| DNF-/RPM-Veröffentlichung | [Repository-Anleitung](Planung/Linux_RPM_Repository.md) |
 | Fremdkomponenten und Lizenzhinweise | [Third-Party Notices](THIRD_PARTY_NOTICES.md) |
 | Fehler und Verbesserungsvorschläge | [GitHub Issues](https://github.com/macfloorball/Rechnungsverwaltung/issues) |
 
