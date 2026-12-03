@@ -48,7 +48,7 @@ async function run(){
   const archivedURL=new URL(`/api/archived-profiles/1/invoices/${invoices[0].id}/pdf`,origin).href;
   assert.deepEqual(Buffer.from(await(await fetch(archivedURL)).arrayBuffer()),await fs.readFile(path.join(process.env.TTC_TEST_OUTPUT,'archived.pdf')));
   await js('document.querySelector("[data-view-link=management]").click();document.querySelector("#reload-archived-profiles").click()');
-  await until(()=>js('document.querySelectorAll("#archived-profiles-list button").length === 1'),'archive list');
+  await until(()=>js('document.querySelectorAll("#archived-profiles-list [data-archived-profile]").length === 1'),'archive list');
   await js('document.querySelector("#archived-profiles-list button").click()');
   await until(()=>js('!!document.querySelector("#archived-profile-invoices a[target=_blank]")'),'archive invoices');
   assert.equal(await js('document.querySelectorAll("#archived-profile-invoices button").length'),0);
@@ -56,6 +56,39 @@ async function run(){
   await until(()=>handoffs.length===1,'safe archived PDF handoff');assert.equal(handoffs[0],archivedURL);
   await js('document.querySelector("#archived-profiles-title").scrollIntoView({block:"center"})');await pause();
   await fs.writeFile(path.join(process.env.TTC_TEST_OUTPUT,'profile_archive.png'),(await contents.capturePage()).toPNG());
+  if(process.env.TTC_TEST_ARCHIVE_PURGE==='1') {
+    await js(`document.querySelector('[data-hide-archived-profile="1"]').click()`);
+    await until(()=>js(`!document.querySelector('[data-archived-profile="1"]') && !document.querySelector('#reload-archived-profiles').disabled`),'profile hidden');
+    assert.equal((await api('/api/archived-profiles')).length,1);
+    const refreshed=new Promise(resolve=>contents.once('did-finish-load',resolve));contents.reload();await refreshed;
+    await until(()=>js(`!document.querySelector('#reload-archived-profiles').disabled`),'hidden state restored');
+    assert.equal(await js(`!!document.querySelector('[data-archived-profile="1"]')`),false);
+    await js(`document.querySelector('[data-view-link=management]').click();document.querySelector('#show-hidden-archived-profiles').click()`);
+    await until(()=>js(`!!document.querySelector('[data-hide-archived-profile="1"]')`),'show hidden profiles');
+    await js(`document.querySelector('[data-hide-archived-profile="1"]').click()`);
+    await until(()=>js(`document.querySelector('[data-hide-archived-profile="1"]')?.textContent==='Ausblenden'`),'profile unhidden');
+    await js(`document.querySelector('[data-delete-archived-profile="1"]').click()`);
+    await until(()=>js(`document.querySelector('#archive-delete-dialog').open`),'permanent delete summary');
+    assert.match(await js(`document.querySelector('#archive-delete-summary').textContent`),/1 Rechnung.*1 zugehörige PDF/);
+    assert.equal(await js(`document.activeElement.id`),'cancel-archive-delete');
+    await fs.writeFile(path.join(process.env.TTC_TEST_OUTPUT,'archive-delete-dialog.png'),(await contents.capturePage()).toPNG());
+    await js(`document.querySelector('#cancel-archive-delete').click()`);
+    assert.equal((await api('/api/archived-profiles')).length,1);
+    await until(()=>js(`!document.querySelector('#archive-delete-dialog').open`),'delete cancelled');
+    await js(`document.querySelector('[data-delete-archived-profile="1"]').click()`);
+    await until(()=>js(`document.querySelector('#archive-delete-dialog').open`),'delete reopened');
+    await js(`document.querySelector('#archive-delete-form').requestSubmit()`);
+    assert.equal((await api('/api/archived-profiles')).length,1,'confirmation checkbox is required');
+    await js(`window.archiveFetch=window.fetch;window.fetch=(url,options)=>options?.method==='DELETE' && String(url).includes('/api/archived-profiles/') ? Promise.resolve(new Response(JSON.stringify({detail:'Testfehler Archiv löschen'}),{status:503,headers:{'Content-Type':'application/json'}})) : window.archiveFetch(url,options);document.querySelector('#archive-delete-confirm').checked=true;document.querySelector('#archive-delete-form').requestSubmit()`);
+    await until(()=>js(`!document.querySelector('#archive-delete-error').hidden && !document.querySelector('#confirm-archive-delete').disabled`),'delete failure retry available');
+    assert.equal((await api('/api/archived-profiles')).length,1);
+    await js(`window.fetch=window.archiveFetch;document.querySelector('#archive-delete-form').requestSubmit()`);
+    await until(()=>js(`!document.querySelector('#archive-delete-dialog').open && document.querySelector('#archived-profiles-message').textContent.includes('endgültig gelöscht')`),'archive permanently deleted');
+    assert.deepEqual(await api('/api/archived-profiles'),[]);
+    assert.deepEqual((await api('/api/profiles')).map(p=>p.id),[2]);
+    assert.equal((await fetch(archivedURL)).status,404);
+    await assert.rejects(fs.access(path.join(process.env.TTC_DOCUMENT_DIRECTORY || path.join(process.env.TTC_DATA_DIRECTORY,'documents'),invoices[0].pdf_path)));
+  }
   console.log(process.env.TTC_TEST_RESUME==='1'?'PROFILE_ARCHIVE_RESTART_OK':'PROFILE_ARCHIVE_OK');
 }
 run().then(()=>app.quit()).catch(error=>{console.error(error);app.exit(1);});
