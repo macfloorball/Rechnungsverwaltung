@@ -47,11 +47,14 @@ Der getestete erste Implementierungsschritt ist als `160c81e` gesichert.
 Ein zusätzliches Schema-Inventar 16 wurde aus einer frischen temporären
 Datenbank erzeugt und bytegleich reproduziert; Schema 15 bleibt historisch.
 
-Noch ausstehend: vollständige Regression einschließlich gezielter Anpassungen
-direkter SQLite-Testwriter, Dokumentation, finales Review, PR/CI und Merge.
-Erster Gesamtregressionslauf: 544 bestanden, 42 übersprungen, 17 fehlgeschlagen.
-Der Implementierungsagent ordnet die Fehler direkten Testverbindungen und
-historischen Schema-Fixtures zu; Anpassungen und erneute Prüfung stehen aus.
+Implementierung und gezielte Testanpassungen sind als `160c81e` und `b06b87c`
+gesichert. Der abschließende Gesamtregressionslauf besteht mit **561 bestandenen
+und 42 übersprungenen Tests**, ohne Fehler. Die 17 Fehler des ersten Laufs sind
+behoben. Das unabhängige Review hat keine offenen Blocker; nach der letzten
+Verbindungsänderung wurde der betroffene Transaktionstest erneut unabhängig
+ausgeführt. Dokumentation und Paketmigrationstest sind geprüft.
+
+Noch ausstehend: PR, erfolgreiche Windows-/Linux-CI und verifizierter Merge.
 Keine Abnahme von #88 und keine Cloud-Aktivierung behaupten.
 
 ## Nächster Schritt bei Fortsetzung
