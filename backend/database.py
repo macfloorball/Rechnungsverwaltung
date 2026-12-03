@@ -12,6 +12,7 @@ from typing import Any
 
 from backend.paths import PROJECT_ROOT, get_database_path
 from backend.storage_errors import DatabaseAccessError, error_code
+from backend.sync_journal import SyncConnection, migrate as migrate_sync_journal, validate as validate_sync_journal
 
 # Compatibility constant; runtime defaults are resolved inside get_connection.
 DATABASE_PATH = PROJECT_ROOT / "data" / "ttc.db"
@@ -148,7 +149,7 @@ def get_connection(
         if create:
             database_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         uri = database_path.resolve().as_uri() + ("?mode=rwc" if create else "?mode=rw")
-        connection = sqlite3.connect(uri, uri=True, timeout=5)
+        connection = sqlite3.connect(uri, uri=True, timeout=5, factory=SyncConnection)
         connection.create_function("current_profile", 0, lambda: requested_profile)
         connection.execute("PRAGMA foreign_keys = ON")
         with connection:
@@ -164,7 +165,7 @@ def get_connection(
             connection.close()
 
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 
 
 def get_schema_version(connection: sqlite3.Connection) -> int:
@@ -221,6 +222,7 @@ def initialize_database(database_path: Path | None = None) -> None:
             if connection.execute("PRAGMA foreign_key_check").fetchall():
                 raise DatabaseAccessError("corrupt")
             validate_profile_relationships(connection)
+            validate_sync_journal(connection)
             # A normal restart/update validates only; never recreate or reseed data.
             return
         if existed and version < SCHEMA_VERSION:
@@ -377,6 +379,7 @@ def initialize_database(database_path: Path | None = None) -> None:
             _migrate_signatures,
             _migrate_profile_archive,
             _migrate_invoice_start_number,
+            migrate_sync_journal,
         ):
             migration(connection)
         if connection.execute("PRAGMA foreign_key_check").fetchall():

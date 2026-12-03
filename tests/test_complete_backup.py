@@ -1,3 +1,4 @@
+from backend.sync_journal import SyncConnection
 import json
 import sqlite3
 import zipfile
@@ -32,7 +33,7 @@ def test_complete_backup(inventory):
 
 def test_missing_pdf_publishes_nothing(inventory):
     database, documents, destination = inventory
-    with sqlite3.connect(database) as db:
+    with sqlite3.connect(database, factory=SyncConnection) as db:
         db.execute("INSERT INTO invoices (organization_id, year, month, invoice_date, pdf_path, total_amount_cents) VALUES (1, 2026, 1, '2026-01-01', 'missing.pdf', 0)")
     with pytest.raises(ValueError, match='fehlt'):
         create_backup(*inventory)
@@ -121,13 +122,13 @@ def test_online_backup_preserves_wal_and_blocks_concurrent_writes(inventory, mon
     def copy_under_lock(source, target, *args):
         if args:
             return original_copy(source, target, *args)
-        with sqlite3.connect(database, timeout=0.01) as writer:
+        with sqlite3.connect(database, timeout=0.01, factory=SyncConnection) as writer:
             with pytest.raises(sqlite3.OperationalError, match='locked'):
                 writer.execute('BEGIN IMMEDIATE')
             attempts.append(True)
         return original_copy(source, target)
     monkeypatch.setattr(service.shutil, 'copyfileobj', copy_under_lock)
-    with sqlite3.connect(database) as live:
+    with sqlite3.connect(database, factory=SyncConnection) as live:
         live.execute('PRAGMA journal_mode=WAL')
         live.execute("UPDATE organizations SET name='WAL bestätigt' WHERE id=1")
         live.commit()
@@ -137,7 +138,7 @@ def test_online_backup_preserves_wal_and_blocks_concurrent_writes(inventory, mon
     with zipfile.ZipFile(archive_path) as archive:
         restored = destination / 'checked.db'
         restored.write_bytes(archive.read('database/ttc.db'))
-    with sqlite3.connect(restored) as copy:
+    with sqlite3.connect(restored, factory=SyncConnection) as copy:
         assert copy.execute('SELECT name FROM organizations WHERE id=1').fetchone() == ('WAL bestätigt',)
         assert copy.execute('PRAGMA integrity_check').fetchone() == ('ok',)
 
@@ -208,7 +209,7 @@ def test_invalid_restore_never_publishes_target(inventory, tmp_path, damage):
 def test_restore_saves_current_state_first(inventory, tmp_path):
     from backend.backup_restore import restore_backup
     archive = create_backup(*inventory)
-    with sqlite3.connect(inventory[0]) as connection:
+    with sqlite3.connect(inventory[0], factory=SyncConnection) as connection:
         connection.execute("UPDATE organizations SET name='Aktueller Bestand' WHERE id=1")
     (inventory[1] / 'Beleg.pdf').write_bytes(b'current PDF')
     safety = tmp_path / 'safety'
@@ -219,7 +220,7 @@ def test_restore_saves_current_state_first(inventory, tmp_path):
         assert copy.read('documents/Beleg.pdf') == b'current PDF'
         db = tmp_path / 'safety.db'
         db.write_bytes(copy.read('database/ttc.db'))
-    with sqlite3.connect(db) as connection:
+    with sqlite3.connect(db, factory=SyncConnection) as connection:
         assert connection.execute('SELECT name FROM organizations WHERE id=1').fetchone() == ('Aktueller Bestand',)
 
 
@@ -239,7 +240,7 @@ def test_csv_export_preserves_values_and_defuses_formulas(inventory, tmp_path):
     import csv
     import io
     from backend.data_export import create_export
-    with sqlite3.connect(inventory[0]) as connection:
+    with sqlite3.connect(inventory[0], factory=SyncConnection) as connection:
         connection.execute("UPDATE organizations SET name=?, logo_data=? WHERE id=1", ('=HYPERLINK("bad")\n;Ümlaut', b'logo'))
     exported = create_export(inventory[0], inventory[1], tmp_path / 'exports')
     with zipfile.ZipFile(exported) as archive:
@@ -318,7 +319,7 @@ def test_export_api_download_and_error_response(inventory, tmp_path, monkeypatch
         with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
             assert archive.read('documents/Beleg.pdf') == b'%PDF-test'
         (documents / 'Beleg.pdf').unlink()
-        with sqlite3.connect(database) as connection:
+        with sqlite3.connect(database, factory=SyncConnection) as connection:
             connection.execute("INSERT INTO invoices (organization_id, year, month, invoice_date, pdf_path, total_amount_cents) VALUES (1, 2026, 1, '2026-01-01', 'Beleg.pdf', 0)")
         response = client.get('/api/exports/download')
         assert response.status_code == 503

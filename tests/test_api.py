@@ -1,3 +1,4 @@
+from backend.sync_journal import SyncConnection
 import base64
 import json
 import sqlite3
@@ -1174,7 +1175,7 @@ def test_plan_changes_deactivation_and_removal_preserve_legacy_trainings(client,
         {"weekday": 0, "activity_type_id": calendar_activities[0]["id"], "hours": 1},
     ]).json()[0]
     # Legacy records have no reliable proof that they have never been edited.
-    with sqlite3.connect(client.app.state.test_database_path) as connection:
+    with sqlite3.connect(client.app.state.test_database_path, factory=SyncConnection) as connection:
         connection.execute("DROP TRIGGER training_manual_change")
         connection.execute("UPDATE trainings SET manually_modified=NULL")
     before = list_records("trainings", database_path=client.app.state.test_database_path)
@@ -1186,7 +1187,7 @@ def test_plan_changes_deactivation_and_removal_preserve_legacy_trainings(client,
     generated = [training for day in february["days"] for training in day["trainings"]]
     assert len(generated) == 5  # February 2032 has five Sundays.
     assert all(training["hours"] == 3 and training["activity_type_id"] == calendar_activities[1]["id"] for training in generated)
-    with sqlite3.connect(client.app.state.test_database_path) as connection:
+    with sqlite3.connect(client.app.state.test_database_path, factory=SyncConnection) as connection:
         connection.execute("UPDATE trainings SET manually_modified=NULL")
     assert client.put("/api/weekly-plan", json=[{**changed, "is_active": False}]).status_code == 200
     assert all(not day["trainings"] for day in client.get("/api/calendar/2032/3").json()["days"])
@@ -1903,7 +1904,7 @@ def test_invoice_item_amount_multiplies_hours_by_rate_and_rounds_cents(
         },
     )
     activity_id = client.get("/api/settings").json()["activities"][0]["id"]
-    with sqlite3.connect(client.app.state.test_database_path) as connection:
+    with sqlite3.connect(client.app.state.test_database_path, factory=SyncConnection) as connection:
         connection.execute(
             """
             INSERT INTO trainings (

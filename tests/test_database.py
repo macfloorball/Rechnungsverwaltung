@@ -1,3 +1,4 @@
+from backend.sync_journal import SyncConnection
 import sqlite3
 import subprocess
 import sys
@@ -211,7 +212,7 @@ def test_legacy_database_migration_preserves_existing_invoice_data(
     initialize_database(database_path)
     initialize_database(database_path)
 
-    with sqlite3.connect(database_path) as connection:
+    with sqlite3.connect(database_path, factory=SyncConnection) as connection:
         assert connection.execute(
             "SELECT id, organization_id FROM activity_types"
         ).fetchall() == [(7, 1)]
@@ -281,7 +282,7 @@ def test_legacy_database_migration_preserves_existing_invoice_data(
         ).fetchone() == (1,)
         assert connection.execute(
             "SELECT COUNT(*) FROM schema_migrations"
-        ).fetchone() == (15,)
+        ).fetchone() == (16,)
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 

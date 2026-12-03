@@ -8,12 +8,12 @@ Aus dem Repository-Verzeichnis mit installierten Python-Abhängigkeiten:
 
 ```bash
 .venv/bin/python cloud/inventory/schema_inventory.py > /tmp/ttc-schema.json
-cmp cloud/inventory/schema-v15.json /tmp/ttc-schema.json
+cmp cloud/inventory/schema-v16.json /tmp/ttc-schema.json
 ```
 
 Das Skript akzeptiert absichtlich keinen Datenbankpfad. Es erzeugt eine leere Datenbank in einem temporären Verzeichnis, führt den echten Initialisierungs-/Migrationspfad aus und entfernt sie anschließend. Ausgabe: sämtliche Tabellen und Spalten mit Typen, Defaults und Primärschlüsseln, Fremdschlüssel, Indizes sowie vollständige SQL-Definitionen von Tabellen, expliziten Indizes und Triggern. SQLite-interne Tabellen werden ausgeschlossen; interne Constraint-Indizes stehen in den jeweiligen Indexlisten. Das Skript prüft die lückenlose Migrationsfolge, `integrity_check` und `foreign_key_check`.
 
-Das versionierte [Schema-Inventar](../cloud/inventory/schema-v15.json) beschreibt Schema **15**. Nach zukünftigen Migrationen muss es erneut erzeugt und als neuer Stand abgelegt werden. Unterschiedliche SQLite-Versionen können SQL-Formatierung oder Metadatenreihenfolgen ändern; ein Unterschied ist zunächst fachlich zu prüfen.
+Das historische [Schema-Inventar 15](../cloud/inventory/schema-v15.json) bleibt als Ausgangspunkt von #87 erhalten. Das zusätzliche [Schema-Inventar 16](../cloud/inventory/schema-v16.json) beschreibt den Entwicklungsstand von #88 einschließlich Sync-Metadaten. Die folgenden Abschnitte dokumentieren den fachlichen Ausgangszustand vor #88; die Ergänzungen sind im [lokalen Sync-Datenmodell](Cloud_Sync_Datenmodell.md) beschrieben. Nach zukünftigen Migrationen muss das Inventar erneut erzeugt und als neuer Stand abgelegt werden. Unterschiedliche SQLite-Versionen können SQL-Formatierung oder Metadatenreihenfolgen ändern; ein Unterschied ist zunächst fachlich zu prüfen.
 
 ## Datenmodell und Beziehungen
 
@@ -32,7 +32,7 @@ Das versionierte [Schema-Inventar](../cloud/inventory/schema-v15.json) beschreib
 | `profile_identifiers` | Vergabehistorie lokaler Profil-IDs; verhindert Wiederverwendung gelöschter Profilidentitäten. |
 | `schema_migrations` | Lokale Migrationshistorie; technische Metadaten, kein geräteübergreifend zu replizierender Fachbestand. |
 
-Die exakten Fremdschlüssel und Constraints stehen im JSON-Inventar. Die Fachtabellen verwenden lokale numerische IDs und profilbezogene Beziehungen; zusammengesetzte Schlüssel existieren insbesondere bei Nummernzuständen und Wochenplan-Monaten. Es gibt noch keine globalen Sync-IDs, Account-Zuordnung, Änderungssequenz, Outbox/Inbox oder Sync-Tombstones. `invoice_number_retired` ist eine fachliche Nummernsperre und ersetzt keinen allgemeinen Lösch-Tombstone.
+Die exakten Fremdschlüssel und Constraints stehen im JSON-Inventar. Die Fachtabellen verwenden lokale numerische IDs und profilbezogene Beziehungen; zusammengesetzte Schlüssel existieren insbesondere bei Nummernzuständen und Wochenplan-Monaten. Im Ausgangszustand vor #88 gibt es noch keine globalen Sync-IDs, Account-Zuordnung, Änderungssequenz, Outbox/Inbox oder Sync-Tombstones. `invoice_number_retired` ist eine fachliche Nummernsperre und ersetzt keinen allgemeinen Lösch-Tombstone.
 
 Trigger sichern Profilkonsistenz, unveränderliche Profilzuordnung, Schreibschutz archivierter Profile und die Markierung manuell veränderter Trainings. Das Erzeugen einer globalen Entitäts-ID darf diese Regeln nicht umgehen. Automatisch erzeugte Trainings und Rechnungsnummern brauchen fachliche Konfliktregeln; blindes Last-Write-Wins wäre unzureichend.
 

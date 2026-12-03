@@ -1,3 +1,4 @@
+from schema_fixtures import remove_sync_schema
 """Synthetic pre-signature schema (v12, shipped in 0.2.3) upgrade lifecycle."""
 import sqlite3
 from backend import database as db
@@ -14,6 +15,7 @@ def test_v12_upgrade_release_and_import_preserve_history(environment):
     historical = request(client, 'POST', '/api/invoices', body=payload, expected=201)
     original = (documents / historical['pdf_path']).read_bytes()
     with sqlite3.connect(database) as connection:
+        remove_sync_schema(connection)
         for (name,) in connection.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'archive_%'").fetchall():
             connection.execute(f'DROP TRIGGER "{name}"')
         connection.execute('ALTER TABLE organizations DROP COLUMN signature_json')

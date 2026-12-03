@@ -1,3 +1,5 @@
+from schema_fixtures import remove_sync_schema
+from backend.sync_journal import SyncConnection
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -31,7 +33,7 @@ def test_import_preserves_source_and_existing_target(tmp_path):
 def test_import_reads_committed_wal_contents(tmp_path):
     source = legacy_database(tmp_path / "wal.db")
     target = tmp_path / "new.db"
-    with closing(sqlite3.connect(source)) as connection:
+    with closing(sqlite3.connect(source, factory=SyncConnection)) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("INSERT INTO activity_types (name, hourly_rate_cents) VALUES ('WAL', 12)")
         connection.commit()
@@ -53,6 +55,7 @@ def test_failed_import_never_publishes_or_changes_source(tmp_path, kind):
             if kind == "future":
                 connection.execute("INSERT INTO schema_migrations (version) VALUES (?)", (SCHEMA_VERSION + 1,))
             else:
+                remove_sync_schema(connection)
                 connection.execute("DELETE FROM schema_migrations WHERE version >= 6")
                 connection.execute("DROP INDEX idx_invoices_unique_preview_period")
                 connection.executemany(
