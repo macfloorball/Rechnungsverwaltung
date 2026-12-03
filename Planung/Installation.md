@@ -9,9 +9,9 @@ benötigt. Die Rechnungsverwaltung arbeitet lokal ohne Benutzerkonto.
 
 | System | Download / Installationsweg | Nachweis und Grenze |
 | --- | --- | --- |
-| Windows 10/11, x64 (Intel/AMD 64 Bit) | [Desktop 1.0.2: Setup-EXE](https://github.com/macfloorball/Rechnungsverwaltung/releases/download/desktop-v1.0.2/ttc-rechnungsverwaltung-1.0.2-windows-x64-setup.exe) | Windows-Live-Update 0.1.2 → 0.1.3 belegt; neue Features in CI geprüft, zusätzliche Sonderfälle siehe [#46](https://github.com/macfloorball/Rechnungsverwaltung/issues/46) |
-| Linux, x86_64 / amd64 | [Desktop 1.0.2: AppImage](https://github.com/macfloorball/Rechnungsverwaltung/releases/download/desktop-v1.0.2/ttc-rechnungsverwaltung-1.0.2-linux-x64.AppImage) | Native Fedora-45-Nachweise für Vorgängerversionen; Ubuntu 24.04 LTS ist Ziel-/CI-System, keine vollständige GUI-Abnahme |
-| Fedora 45, x86_64 | [Signiertes DNF-Repository](https://macfloorball.github.io/Rechnungsverwaltung/rpm/) | RPM 1.0.2-1; Installation, Update, Entfernung und Signaturablehnung im isolierten Fedora-Container geprüft |
+| Windows 10/11, x64 (Intel/AMD 64 Bit) | [Desktop 1.0.3: Setup-EXE](https://github.com/macfloorball/Rechnungsverwaltung/releases/download/desktop-v1.0.3/ttc-rechnungsverwaltung-1.0.3-windows-x64-setup.exe) | Windows-Live-Update 0.1.2 → 0.1.3 belegt; neue Features in CI geprüft, zusätzliche Sonderfälle siehe [#46](https://github.com/macfloorball/Rechnungsverwaltung/issues/46) |
+| Linux, x86_64 / amd64 | [Desktop 1.0.3: AppImage](https://github.com/macfloorball/Rechnungsverwaltung/releases/download/desktop-v1.0.3/ttc-rechnungsverwaltung-1.0.3-linux-x64.AppImage) | Native Fedora-45-Nachweise für Vorgängerversionen; Ubuntu 24.04 LTS ist Ziel-/CI-System, keine vollständige GUI-Abnahme |
+| Fedora 45, x86_64 | [Signiertes DNF-Repository](https://macfloorball.github.io/Rechnungsverwaltung/rpm/) | RPM 1.0.3-1; Installation, Update, Entfernung und Signaturablehnung im isolierten Fedora-Container geprüft |
 
 Für ARM und macOS sind keine fertigen Pakete veröffentlicht. Andere
 Linux-Distributionen sind nicht pauschal als geprüft zugesagt. Auf Fedora ist
@@ -19,17 +19,16 @@ DNF der integrierte Installationsweg; das AppImage ist eine separate Alternative
 Beide Linux-Ausgaben teilen das Benutzerprofil: vor einem Wechsel sichern und
 alle Instanzen schließen. Nicht gleichzeitig mit demselben Datenbestand starten.
 
-Der [stabile Desktop-Release 1.0.2](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.2)
+Der [stabile Desktop-Release 1.0.3](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3)
 enthält beide Desktopdateien. Unter „Assets“ die oben genannte Datei wählen,
 nicht „Source code“, `desktop-update.json` oder die Drittanbieter-Quellarchive.
 Der neueste allgemeine GitHub-Release kann stattdessen ein RPM-Release sein.
 
-### Vorbereitetes Update auf 1.0.3
+### Update auf 1.0.3
 
 Version **1.0.3** für Windows und AppImage sowie RPM **1.0.3-1** sind
-vorbereitet, aber noch nicht veröffentlicht. Die obigen Downloads und die
-AppImage-Beispielbefehle nennen bis zur Veröffentlichung weiterhin 1.0.2;
-DNF bietet derzeit 1.0.2-1 an.
+veröffentlicht. Die obigen Downloads und AppImage-Beispielbefehle nennen den
+aktuellen Desktop-Stand; DNF liefert 1.0.3-1 über das signierte Repository.
 
 Vor Installation beziehungsweise DNF-Upgrade eine **vollständige App-Sicherung**
 mit Datenbank und Dokumenten erstellen und die App vollständig schließen.
@@ -71,13 +70,13 @@ passende Sicherung benötigt. Details zur Bedienung stehen in der README.
 
 ## 2. Windows installieren und starten
 
-1. Die oben verlinkte Datei `ttc-rechnungsverwaltung-1.0.2-windows-x64-setup.exe`
+1. Die oben verlinkte Datei `ttc-rechnungsverwaltung-1.0.3-windows-x64-setup.exe`
    herunterladen, zum Beispiel in „Downloads“.
-2. Optional die Datei [SHA256SUMS](https://github.com/macfloorball/Rechnungsverwaltung/releases/download/desktop-v1.0.2/SHA256SUMS)
+2. Optional die Datei [SHA256SUMS](https://github.com/macfloorball/Rechnungsverwaltung/releases/download/desktop-v1.0.3/SHA256SUMS)
    desselben Releases herunterladen. Im Downloadordner in PowerShell prüfen:
 
    ```powershell
-   Get-FileHash -Algorithm SHA256 .\ttc-rechnungsverwaltung-1.0.2-windows-x64-setup.exe
+   Get-FileHash -Algorithm SHA256 .\ttc-rechnungsverwaltung-1.0.3-windows-x64-setup.exe
    ```
 
    Den vollständigen Hash mit der Zeile für genau diesen Dateinamen vergleichen.
@@ -129,14 +128,14 @@ wird das bestehende Profil wiederverwendet.
    ```sh
    mkdir -p "$HOME/Anwendungen/TT-Rechnungsverwaltung"
    cd "$HOME/Anwendungen/TT-Rechnungsverwaltung"
-   chmod u+rwx ttc-rechnungsverwaltung-1.0.2-linux-x64.AppImage
+   chmod u+rwx ttc-rechnungsverwaltung-1.0.3-linux-x64.AppImage
    ```
 
 2. Optional `SHA256SUMS` vom Desktop-Release in denselben Ordner herunterladen
    und den Wert für das AppImage mit dieser Ausgabe vergleichen:
 
    ```sh
-   sha256sum ttc-rechnungsverwaltung-1.0.2-linux-x64.AppImage
+   sha256sum ttc-rechnungsverwaltung-1.0.3-linux-x64.AppImage
    ```
 
    Bei Abweichung nicht starten.
@@ -144,7 +143,7 @@ wird das bestehende Profil wiederverwendet.
 
    ```sh
    cd "$HOME/Anwendungen/TT-Rechnungsverwaltung"
-   ./ttc-rechnungsverwaltung-1.0.2-linux-x64.AppImage
+   ./ttc-rechnungsverwaltung-1.0.3-linux-x64.AppImage
    ```
 
    Später denselben Start wiederholen. Ein automatischer Menüeintrag wird für das
