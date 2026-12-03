@@ -1,3 +1,4 @@
+from backend.sync_journal import SyncConnection
 """Billing profile isolation; all databases/documents live in pytest temp dirs."""
 import hashlib
 import json
@@ -120,7 +121,7 @@ def test_concurrent_requests_and_profile_limits(environment):
         rows = [{'name': f'Activity {n}', 'hourly_rate_cents': profile, 'is_active': False} for n in range(9)]
         assert len(request(client, 'PUT', '/api/settings', profile, {'activities': rows})['activities']) == 10
         request(client, 'PUT', '/api/settings', profile, {'activities': [{'name': 'Too many', 'hourly_rate_cents': 1}]}, 422)
-    with sqlite3.connect(database) as connection:
+    with sqlite3.connect(database, factory=SyncConnection) as connection:
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute('UPDATE activity_types SET organization_id=? WHERE id=?', (second, results[0]))
         # Even an offline archive that bypassed triggers must be rejected.
@@ -185,7 +186,7 @@ def test_profile_validation_logo_and_management(environment):
     own_plan = request(client, 'PUT', '/api/weekly-plan', second, [{'weekday': 0, 'activity_type_id': identifier, 'hours': 1}])[0]['id']
     request(client, 'PUT', '/api/weekly-plan', 1, [{'id': own_plan, 'weekday': 0, 'activity_type_id': identifier, 'hours': 1}], 404)
     # Reject malicious document references even if archive SQL bypassed triggers.
-    with sqlite3.connect(database) as connection:
+    with sqlite3.connect(database, factory=SyncConnection) as connection:
         connection.execute("INSERT INTO invoices(organization_id,year,month,invoice_date,total_amount_cents,pdf_path) VALUES (?,2025,1,'2025-02-01',1,'../foreign.pdf')", (second,))
         with pytest.raises(ValueError, match='Dokumentreferenz'):
             validate_database(connection, current=True)

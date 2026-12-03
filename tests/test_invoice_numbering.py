@@ -1,3 +1,4 @@
+from schema_fixtures import remove_sync_schema
 """Issue 37: deterministic dates, real SQLite transactions and saved documents."""
 import hashlib
 import json
@@ -125,6 +126,7 @@ def test_migration_is_idempotent_and_preserves_legacy(environment):
         'invoice_snapshot_json': '{"tax_number":"Old"}', 'total_amount_cents': 0}, [], database)
     before = db.get_invoice(original, database)
     with sqlite3.connect(database) as connection:
+        remove_sync_schema(connection)
         connection.execute('DROP TABLE invoice_number_retired')
         connection.execute('DROP TABLE profile_identifiers')
         connection.execute('DELETE FROM schema_migrations WHERE version >= 9')

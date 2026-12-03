@@ -1,3 +1,4 @@
+from backend.sync_journal import SyncConnection
 import os
 import sqlite3
 from datetime import datetime, timezone
@@ -111,7 +112,7 @@ def test_backup_and_restore_preserve_organization_and_invoice_snapshots(
     initialize_database(database_path)
     logo_data = b"\x89PNG-test-logo"
     snapshot = '{"name":"TTC Beispiel","iban":"DE89370400440532013000"}'
-    with sqlite3.connect(database_path) as connection:
+    with sqlite3.connect(database_path, factory=SyncConnection) as connection:
         connection.execute(
             """
             UPDATE organizations
@@ -137,7 +138,7 @@ def test_backup_and_restore_preserve_organization_and_invoice_snapshots(
         now=datetime(2026, 11, 6, 12, 0, tzinfo=timezone.utc),
     )
 
-    with sqlite3.connect(backup_path) as connection:
+    with sqlite3.connect(backup_path, factory=SyncConnection) as connection:
         assert connection.execute("PRAGMA integrity_check").fetchone() == ("ok",)
         assert connection.execute(
             "SELECT name, iban, logo_data FROM organizations WHERE id = 1"
