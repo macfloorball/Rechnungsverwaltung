@@ -263,3 +263,11 @@ class ProfileDeleteConfirmation(APIModel):
     name: str
     counts: dict[str, int]
     last_profile: bool
+
+
+class ArchivedProfileDeleteConfirmation(APIModel):
+    id: int = Field(gt=0)
+    name: str
+    invoice_ids: list[int]
+    documents: int = Field(ge=0)
+    confirmed: Literal[True]

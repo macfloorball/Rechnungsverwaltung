@@ -457,8 +457,9 @@
 <h2 id="view-management-title" class="view-title" tabindex="-1">Verwaltung / App-Einstellungen</h2>
 <section class="organization-section" aria-labelledby="archived-profiles-title">
   <h3 id="archived-profiles-title">Gelöschte Profile – Rechnungsarchiv</h3>
-  <p>Rechnungen gelöschter Profile bleiben einschließlich ihrer Unterschriften und PDFs erhalten. Dieses Archiv ist schreibgeschützt.</p>
+  <p>Archivierte Rechnungen bleiben schreibgeschützt. Profile können aus der Ansicht ausgeblendet oder nach Bestätigung endgültig mit allen Rechnungen und gespeicherten PDFs gelöscht werden.</p>
   <button id="reload-archived-profiles" type="button" class="secondary-button">Archiv aktualisieren</button>
+  <label><input id="show-hidden-archived-profiles" type="checkbox"> Auf diesem Gerät ausgeblendete Profile anzeigen</label>
   <p id="archived-profiles-message" role="status"></p>
   <div id="archived-profiles-list" class="signature-actions"></div>
   <div id="archived-profile-invoices"></div>
@@ -540,6 +541,19 @@
       </div>
     </dialog>
 
+    <dialog id="archive-delete-dialog" aria-labelledby="archive-delete-title">
+      <form id="archive-delete-form">
+        <h2 id="archive-delete-title">Archiviertes Profil endgültig löschen?</h2>
+        <p id="archive-delete-summary"></p>
+        <p>Dies kann nicht rückgängig gemacht werden. Bereits exportierte Kopien und Sicherungen bleiben erhalten.</p>
+        <label><input id="archive-delete-confirm" type="checkbox" required> Profil, Rechnungen und gespeicherte PDFs endgültig löschen</label>
+        <p id="archive-delete-error" class="error-message" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancel-archive-delete" type="button" class="secondary-button">Abbrechen</button>
+          <button id="confirm-archive-delete" type="submit" class="danger-button">Endgültig löschen</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="invoice-number-dialog" aria-labelledby="invoice-number-title">
       <form id="invoice-number-form">
         <h2 id="invoice-number-title">Rechnungsnummer korrigieren</h2>

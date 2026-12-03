@@ -1,4 +1,6 @@
 from backend.database import list_archived_profiles
+from backend.profile_archive import deletion_summary as archive_deletion_summary, purge_archived_profile
+from backend.models import ArchivedProfileDeleteConfirmation
 from dataclasses import replace
 from backend.models import SignatureLayout, SignatureUpload, SignatureRevision
 from backend.signatures import decode_png, validate_signature
@@ -1386,6 +1388,26 @@ def archived_profiles(database_path: Annotated[Path, Depends(get_database_path)]
 @app.get("/api/archived-profiles/{identifier}/invoices")
 def archived_invoices(identifier: int, database_path: Annotated[Path, Depends(get_database_path)]):
     return list_invoices(_archived_database(identifier, database_path))
+
+
+@app.get("/api/archived-profiles/{identifier}/deletion")
+def archived_profile_deletion(identifier: int, database_path: Annotated[Path, Depends(get_database_path)]):
+    return archive_deletion_summary(identifier, database_path)
+
+
+@app.delete("/api/archived-profiles/{identifier}")
+def delete_archived_profile(identifier: int, payload: ArchivedProfileDeleteConfirmation,
+                            database_path: Annotated[Path, Depends(get_database_path)],
+                            invoice_directory: InvoiceDirectory):
+    try:
+        return purge_archived_profile(identifier, payload.model_dump(exclude={"confirmed"}),
+                                      database_path, invoice_directory)
+    except (RecordNotFoundError, InvalidRecordError):
+        raise
+    except ValueError as error:
+        raise HTTPException(422, str(error) or "Die PDFs konnten nicht sicher zugeordnet werden. Es wurde nichts gelöscht.") from error
+    except OSError as error:
+        raise HTTPException(503, "Das Archiv konnte nicht gelöscht werden. Bitte Zugriffsrechte der Dokumentenablage prüfen und erneut versuchen.") from error
 
 
 @app.get("/api/archived-profiles/{identifier}/invoices/{invoice_id}/pdf")
