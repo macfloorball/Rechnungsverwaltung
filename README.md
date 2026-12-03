@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.3"><img src="https://img.shields.io/badge/Desktop-1.0.3-173e60?style=flat-square" alt="Desktop-Version 1.0.3"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-Desktop-426b87?style=flat-square" alt="Desktop-App für Windows und Linux">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-3a3a3a?style=flat-square" alt="MIT-Lizenz"></a>
+  <a href="https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-3a3a3a?style=flat-square" alt="MIT-Lizenz"></a>
 </p>
 
 <p align="center">
@@ -156,7 +156,7 @@ Die Anwendung ist für den lokalen Betrieb gedacht und besitzt keine Benutzerkon
 
 ## Lizenz
 
-Der eigene Projektcode steht unter der **[MIT-Lizenz](LICENSE)**. Fremdkomponenten behalten ihre jeweiligen Lizenzen; die Hinweise dazu stehen in [THIRD_PARTY_NOTICES.md](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/THIRD_PARTY_NOTICES.md).
+Der eigene Projektcode steht unter der **[MIT-Lizenz](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/LICENSE)**. Fremdkomponenten behalten ihre jeweiligen Lizenzen; die Hinweise dazu stehen in [THIRD_PARTY_NOTICES.md](https://github.com/macfloorball/Rechnungsverwaltung/blob/Entwicklung-App/THIRD_PARTY_NOTICES.md).
 
 ### Jahresübersicht
 
