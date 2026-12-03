@@ -19,6 +19,8 @@ async function run() {
   const js=code=>contents.executeJavaScript(code,true);
   await until(()=>!contents.isLoading() && contents.getURL().startsWith('http:'),'frontend');
   await until(()=>js(`!document.querySelector('#active-profile').disabled && !document.querySelector('#save-organization-settings').disabled`),'loaded');
+  await until(()=>js(`['#organization-settings-form', '#activity-settings-form', '#weekly-plan-form'].every(selector=>document.querySelector(selector)?.getAttribute('aria-busy')==='false')`),'settings requests completed');
+  assert.equal(await js(`Array.from(document.querySelectorAll('[data-settings-loading]')).filter(status=>!status.hidden).length`),0,'completed requests must not leave a loading status visible');
   const origin = new URL('/', contents.getURL()).href;
   async function api(url, body, method='POST') {
     const response=await fetch(new URL(url,origin),{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});

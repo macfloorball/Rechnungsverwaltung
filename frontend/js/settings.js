@@ -10,6 +10,7 @@ const weekdays = [
 ];
 const maximumActivities = 10;
 let activityRowSequence = 0;
+const formLoadingStatuses = new WeakMap();
 const monthFormatter = new Intl.DateTimeFormat("de-DE", {
   month: "long",
   year: "numeric",
@@ -493,12 +494,13 @@ export function initializeSettings() {
 
   function setFormBusy(form, busy) {
     form.setAttribute("aria-busy", String(busy));
-    let status = form.previousElementSibling;
-    if (!status?.hasAttribute("data-settings-loading")) {
+    let status = formLoadingStatuses.get(form);
+    if (!status) {
       status = element("p", "Anfrage läuft …");
       status.setAttribute("data-settings-loading", "");
       status.setAttribute("role", "status");
       form.before(status);
+      formLoadingStatuses.set(form, status);
     }
     status.hidden = !busy;
   }
