@@ -27,7 +27,7 @@
 <p align="center">
   <img src="docs/images/kalender.jpg" alt="Monatskalender November 2026 mit Jugend-, Erwachsenen- und Einzeltraining sowie geplanten und durchgeführten Terminen" width="100%">
   <br>
-  <sub>Die aktuelle Oberfläche von Version 0.2.0 im lokalen Webbetrieb. Alle Screenshots zeigen ausschließlich fiktive Demodaten.</sub>
+  <sub>Historische Oberfläche von Version 0.2.0 im lokalen Webbetrieb; neuere Funktionen sind hier noch nicht abgebildet. Alle Screenshots zeigen ausschließlich fiktive Demodaten.</sub>
 </p>
 
 ## Vom Trainingsplan zur Rechnung
@@ -49,18 +49,17 @@ Die fertige Desktop-App benötigt **kein separat installiertes Python, Node.js, 
 Download, Installation, Start und Updates sind in der **[deutschsprachigen Installationsanleitung](Planung/Installation.md)** beschrieben.
 Der Windows-Installer besitzt derzeit keine Authenticode-Signatur; Windows kann deshalb Warnungen anzeigen.
 
-Version **1.0.2** vereinheitlicht die Monatsbestätigung und Schaltflächen,
-hält Wochenplankarten kompakt und zeigt den optionalen profilbezogenen
-„Hinweis zur Umsatzsteuer“ unter der Endsumme in Vorschau und PDF.
-Die Electron-App kann PDF-Downloads je Profil in einem gewählten Zielordner
-speichern. Der Windows-Installer merkt sich die Zustimmung zum unveränderten
-Lizenztext; bei älteren Installationen ohne Nachweis ist einmalige Zustimmung nötig.
-Für DNF wird dieselbe Appversion als Paket **1.0.2-1** veröffentlicht.
+Version **1.0.3** ist für Windows x64, Linux-AppImage x86_64 und
+Fedora-DNF/RPM **1.0.3-1** vorbereitet. Sie behebt die dauerhaft sichtbare
+Ladeanzeige, ergänzt die gezielte Wiederverwendung gelöschter Rechnungsnummern
+und zeigt den Status aller zwölf Jahresnummern in einem Popup. Archivierte
+Profile können ausgeblendet oder nach Bestätigung endgültig samt Rechnungen
+und gespeicherten PDFs gelöscht werden.
 
-Die Links zu 1.0.2 werden erst nach erfolgreichem Abschluss der getrennten
-Desktop- und RPM-Release-Workflows nutzbar. Bis dahin bleibt der
-[Desktop-Release 1.0.1](https://github.com/macfloorball/Rechnungsverwaltung/releases/tag/desktop-v1.0.1)
-verfügbar. Es gibt keine neue Datenbankmigration gegenüber 1.0.1.
+Die Tabelle verweist bis zum erfolgreichen Abschluss der getrennten Desktop-
+und RPM-Veröffentlichung einschließlich Pages weiterhin auf den verfügbaren
+Stand **1.0.2** beziehungsweise **1.0.2-1**. Eine neue Datenbankmigration
+gegenüber 1.0.2 ist nicht erforderlich.
 
 > [!IMPORTANT]
 > **Vor einem Update eine vollständige App-Sicherung erstellen.** Version 0.2.0 migriert die Datenbank; bestehende Daten werden dem Standardprofil TTC zugeordnet. Für eine Rückkehr zu einer älteren Version ist eine passende Sicherung erforderlich. Bei Windows 0.1.0/0.1.1 ist einmalig ein vollständiges Setup ab 0.1.2 nötig. Details stehen in der Installationsanleitung.
@@ -77,7 +76,7 @@ Die Rechnungsvorschau direkt unter dem Kalender verwendet die durchgeführten, a
 
 Lege für jeden Wochentag Tätigkeiten und Stunden fest. Jeder Eintrag kann **wöchentlich oder alle zwei Wochen** wiederholt werden. Beim 14-tägigen Rhythmus wählst du ausdrücklich den ersten Termin.
 
-![Wochenplan mit Jugendtraining am Montag, Erwachsenentraining am Mittwoch und zweiwöchentlichem Einzeltraining am Freitag](docs/images/wochenplan.jpg)
+![Historischer Wochenplan aus Version 0.2.0 mit Jugendtraining am Montag, Erwachsenentraining am Mittwoch und zweiwöchentlichem Einzeltraining am Freitag](docs/images/wochenplan.jpg)
 
 Änderungen am Wochenplan passen zukünftige, unveränderte automatische Termine an. Bearbeitete, abgeschlossene und bereits abrechnungsgebundene Termine bleiben geschützt. Die [technische Beschreibung der Wiederholungsregeln](Planung/Technische_Dokumentation.md#wiederholung-je-wochenplaneintrag) erläutert die Details.
 
@@ -85,7 +84,7 @@ Lege für jeden Wochentag Tätigkeiten und Stunden fest. Jeder Eintrag kann **w�
 
 Pro Rechnungsprofil sind bis zu **zehn Tätigkeiten** mit eigenen Stundenpreisen möglich. Nicht mehr benötigte Tätigkeiten lassen sich deaktivieren und bleiben für bestehende Daten erhalten.
 
-![Drei gespeicherte Tätigkeiten mit Stundenpreisen von 25, 30 und 40 Euro](docs/images/taetigkeiten.jpg)
+![Historische Tätigkeitsverwaltung aus Version 0.2.0 mit Stundenpreisen von 25, 30 und 40 Euro](docs/images/taetigkeiten.jpg)
 
 ### Rechnungen passend zum Auftraggeber erstellen
 
@@ -97,7 +96,7 @@ Pro Rechnungsprofil sind bis zu **zehn Tätigkeiten** mit eigenen Stundenpreisen
 - Lückenprüfung und ausdrückliche Nummernkorrektur mit neuem PDF aus den gespeicherten Rechnungsangaben.
 - Eigenes Rechnungsarchiv mit Abrechnungsjahr, optionalem Monatsfilter und Suche nach Rechnungsnummer oder historischem Empfänger; gespeicherte PDFs öffnen und herunterladen.
 
-Im Entwicklungsstand, noch nicht als App-Update veröffentlicht:
+Für Version 1.0.3 vorbereitet (noch nicht als App-Update veröffentlicht):
 
 - Archivierte Profile auf diesem Gerät ausblenden und wieder einblenden oder nach Bestätigung endgültig samt Rechnungen und gespeicherten PDFs löschen. Exporte und Sicherungen bleiben erhalten; nicht entfernbare PDF-Dateien werden ausdrücklich gemeldet.
 - Gelöschte Rechnungsnummern gezielt zur Wiederverwendung auswählen, auch wenn sie von der nächsten automatischen Nummer abweichen. Bestehende Rechnungen und der automatische Zähler werden dabei nicht umnummeriert.
