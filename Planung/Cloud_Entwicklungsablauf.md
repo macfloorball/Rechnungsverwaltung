@@ -28,7 +28,8 @@ in den Default-Branch (derzeit `Entwicklung-App`). Der Zwischenmerge in
 beibehalten und im abschließenden PR explizit aufführen. Falls ein Sub-Issue
 bereits nach dem Zwischenmerge geschlossen wird, muss die Orchestrierung dies
 erst nach tatsächlicher Abnahme und verifiziertem Merge über die Issue-API
-erledigen; das ist keine native GitHub-Automatik. Den Default-Branch nicht
+erledigen; das ist keine native GitHub-Automatik. Der Nutzer hat diesen
+API-Abschluss nach geprüfter Integration ausdrücklich bestätigt. Den Default-Branch nicht
 allein für diesen Effekt umstellen.
 
 Quelle: [GitHub: Pull Requests mit Issues verknüpfen](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
@@ -57,6 +58,11 @@ Tests nach erfolgreichem Lauf nur bei Änderungen oder neuen Befunden wiederhole
 - #87 verändert keine bestehende Produktfunktion oder Datenmigration.
 - Desktop bleibt Electron/Python/SQLite und vollständig offlinefähig.
   Cloud-Funktionen später nur ausdrücklich aktivierbar integrieren.
+- Kostenfreiheit hat nach ausdrücklicher Nutzerentscheidung höchste Priorität.
+  Es gibt noch keinen Cloudflare-Account und keine Projektressourcen. Der Nutzer
+  legt sie bei Bedarf mit Anleitung selbst an. Bei Kosten oder nicht zuverlässig
+  begrenzbarer Abrechnung vorab rückfragen; keine zahlungspflichtige Alternative
+  eigenständig aktivieren.
 - Cloudflare-Zugänge, Secrets, EU-Jurisdiktion, Abrechnung und unabhängige
   Wiederherstellung vor echtem Betrieb prüfen. Lokale Tests bestätigen keine
   produktive Datenhaltung oder Einhaltung eines CPU-Kontingents.
