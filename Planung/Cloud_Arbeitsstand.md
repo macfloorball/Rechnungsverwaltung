@@ -83,7 +83,7 @@ Die Teilbranches #87, #88 und #89 sind nach Prüfung der vollständigen Merges
 und Worktree-Nutzung lokal und remote gelöscht. Integrationsbranches und der
 aktive fremde Worktree bleiben erhalten.
 
-## Laufender Schritt
+## Erledigt: Einladungsgeschützte Accounts
 
 [#90](https://github.com/macfloorball/Rechnungsverwaltung/issues/90), Branch
 `90-sub-issue-authentifizierung-und-einladungssystem`.
@@ -121,13 +121,27 @@ bestanden jeweils alle 20 Tests: normal 14,23 Sekunden, mit drei parallelen
 Testworkern 7,35 Sekunden. Keine Warmups, Mocks oder Test-Skips. Unabhängig
 bestand anschließend nur die isolierte Coldprobe in einem neuen Projekt
 (4,37 Sekunden) sowie der echte Operator-Smoke nach Fix (6,843 Sekunden).
-Review ohne Blocker; neue CI steht vor dem Merge noch aus.
+Review ohne Blocker; die anschließende neue CI war vollständig erfolgreich.
 Gleichzeitige fachliche CAS-Tests bleiben gleichzeitig; der Operator-Smoke
 wird ebenfalls eigenständig in CI ausgeführt.
 
-**#90 bleibt bis zur erfolgreichen aktuellen CI und dem verifizierten Merge
-offen.** PR #104 enthält den Stand; vor Fortsetzung tatsächlichen GitHub-Status
-prüfen, keine Produktivfreigabe behaupten.
+[PR #104](https://github.com/macfloorball/Rechnungsverwaltung/pull/104) ist nach
+grüner Windows-/Linux-/Worker-CI integriert: Merge
+`1adb7f4f7815fd7de97eb464abd355ed8cc9bc63`. #90 ist geschlossen und sein
+vollständig gemergter, nicht mehr benötigter Teilbranch lokal und remote
+gelöscht. Das ist keine Produktiv- oder Anbieterfreigabe.
+
+## Laufender Schritt
+
+[#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92), Branch
+`92-sub-issue-pdf-und-dateisynchronisierung-ueber-privaten-objektspeicher`.
+
+Erste Einheit: additive interne Datei-/Blob-/Importstaging-Reservierungen mit
+Accountbindung, stabilen IDs, Idempotenz und Statusinvarianten. Noch keine
+HTTP-Aktivierung oder vollständige Dateiübertragung. Der alte ungebundene
+Prototyp-Upload wird erst gemeinsam mit dem sicheren Byte-/Routenablauf
+abgelöst; er darf kein dauerhafter Bypass des fertigen #92 werden. Das Issue
+bleibt bis zu Transfer, Recovery und atomaren lokalen Downloads offen.
 
 Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
 erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
@@ -143,14 +157,14 @@ oder dauerhafte Kostenfreiheit zugesagt.
 
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   zuerst den Lifecyclefix mit kaltem Cache und voller Regression prüfen;
-   Operator-Gesamtpfad nach der Produktänderung erneut passend bestätigen.
+   Metadaten-/Reservierungseinheit prüfen und committen, danach sicheren
+   Byte-Transfer, Hash-/Formatprüfung und Recovery ergänzen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
+   Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
-4. Dann #92, #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
+4. Dann #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.
