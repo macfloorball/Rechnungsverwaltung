@@ -94,3 +94,22 @@ Schutz vorhandener PDFs. Lokale Dateien dürfen erst nach bestätigtem Upload
 als gesichert behandelt und nie durch einen ungeprüften Download ersetzt werden.
 Erst diese Folgeeinheiten lösen den bisherigen Raw-Prototyppfad gemeinsam ab.
 Keine Cloud-Ressourcen, kostenpflichtigen Dienste oder Deployments wurden aktiviert.
+
+## Geprüfter Ansatz für die nächste Byte-Einheit
+
+Primärquellenprüfung vom 04.12.2026: Die [R2-Worker-API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
+unterstützt Create-if-absent über `onlyIf: { etagDoesNotMatch: "*" }`;
+eine fehlgeschlagene Vorbedingung liefert `null`, ohne zu speichern.
+`put()` akzeptiert Streams mit bekannter Länge. Nach Transformationen kann
+`FixedLengthStream` diese Länge erzwingen. Die `sha256`-Option lässt R2 die
+empfangenen Bytes gegen den erwarteten Hash prüfen. Eine Copy-/Rename-Methode
+ist im Worker-Binding nicht dokumentiert: temporäres Objekt per `get()` lesen
+und dessen Stream per bedingtem `put()` zum kanonischen Key übertragen.
+
+Nächster Ablauf: lease-spezifischer zufälliger Tempkey, tatsächliche Größen-/
+Hash-/Formatprüfung, kanonisches Objekt ausschließlich create-if-absent,
+danach D1-Publikation mit aktuellem Lease-/Generationsvergleich. Bei `null`
+das vorhandene Objekt prüfen, niemals blind überschreiben. Ein verspäteter
+Worker darf einen gemeinsam genutzten kanonischen Key nicht als lokale
+Fehlerbereinigung löschen; dafür braucht es eine eigene Referenz-/Generations-
+prüfung. Diese Byte-Einheit ist noch nicht implementiert oder abgenommen.
