@@ -16,6 +16,11 @@ geschrieben worden sein.
 - Kostenfreiheit hat höchste Priorität. Noch kein Cloud-Account und keine
   Ressourcen vorhanden. Der Nutzer legt benötigte Ressourcen später mit
   Anleitung selbst an. Keine kostenpflichtigen Ressourcen aktivieren.
+- Auf Nutzerentscheidung folgt nach #90 zuerst #92 (Dateitransfer), danach
+  #91 (vollständiger Erstlogin mit Dateien). Cloud-PDFs dürfen höchstens
+  10.000.000 Bytes groß sein; bestehende Logo-/Signaturlimits von
+  2.000.000 Bytes bleiben berücksichtigt. Normale Dateilöschungen bleiben
+  sieben Tage wiederherstellbar; endgültige Accountlöschung separat behandeln.
 - Bei fehlenden Informationen oder Unklarheiten nachfragen; unabhängige Arbeit
   fortsetzen. Details in `AGENTS.md` und [Arbeitsablauf](Cloud_Entwicklungsablauf.md).
 - Nach Kontingentabbruch auf erneuten Start des Nutzers warten. Das verbleibende
@@ -104,21 +109,26 @@ Secrets und lokaler D1 belegt (11,115 Sekunden). Commit `998c8db` enthält den
 reproduzierbaren Smoke samt Nachweis. Das Standardschema/Vitest-Kommando wurde
 zusätzlich unabhängig mit 19 bestandenen Tests geprüft (15,94 Sekunden).
 
-Unbeschränkte Teststarts liefen lokal und in CI fest. Die Konfiguration
-übernimmt deshalb `maxWorkers: 1` aus dem bestandenen Lauf; CI erhält feste
-Gesamttimeouts. Die eigentliche Ursache ist nicht abschließend diagnostiziert;
-gleichzeitige fachliche CAS-Tests bleiben gleichzeitig. Der Operator-Smoke
+Testläufe liefen lokal und in CI fest; auch `maxWorkers: 1` allein beseitigte
+den CI-Fehler nicht. Ein kalter A/B-Test reproduzierte anschließend den
+Lifecyclefehler: BetterAuth startete auf öffentlichen Routen eine asynchrone
+Initialisierung, die dort niemand abwartete. Die requestlokale Lazy-Factory
+initialisiert erst in tatsächlich abgewarteten Auth-Aufrufen. Dieselbe kalte
+Health-/Registrierungs-/Loginprobe scheiterte vorher mit Timeout und bestand
+nachher in 340 ms. Der Fix ist beim Neustart zunächst noch uncommitted;
+vollständige Regression, unabhängige Prüfung und neue CI stehen aus.
+Gleichzeitige fachliche CAS-Tests bleiben gleichzeitig; der Operator-Smoke
 wird ebenfalls eigenständig in CI ausgeführt.
 
 **#90 bleibt bis zur erfolgreichen aktuellen CI und dem verifizierten Merge
 offen.** PR #104 enthält den Stand; vor Fortsetzung tatsächlichen GitHub-Status
 prüfen, keine Produktivfreigabe behaupten.
 
-Das vorherige 25-Minuten-Fenster am 04.12.2026 wurde mit gesichertem Stand
-beendet. Anschließend hat der Nutzer ausdrücklich die Fortsetzung **bis zu
-seinem nächsten Stop** freigegeben. Aktuell gilt keine automatische Zeitgrenze.
-Zunächst wird der offene Operator-Gesamtpfad mit isolierter lokaler D1 und
-synthetischen Accounts nachgewiesen; erst danach kann #90 abgenommen werden.
+Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
+erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
+(18:48:51 bis 19:18:51 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten. Zunächst den Lifecyclefix
+abschließen, danach #92 beginnen, falls die Zeit reicht.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -131,11 +141,11 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   zuerst den offenen Operator-Gesamtpfad mit ausschließlich synthetischen
-   Daten und separatem lokalen D1-Verzeichnis praktisch prüfen.
+   zuerst den Lifecyclefix mit kaltem Cache und voller Regression prüfen;
+   Operator-Gesamtpfad nach der Produktänderung erneut passend bestätigen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
    Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
-4. Dann #91, #92, #93, #94 und #95 nach Abhängigkeiten umsetzen.
+4. Dann #92, #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.
