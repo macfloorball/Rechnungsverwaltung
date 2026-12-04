@@ -104,9 +104,11 @@ CLI-Hilfe/Remote-Verweigerung und SQL-Invariantentests ersetzen diesen Nachweis
 nicht. Außerdem sind PR-/CI-Abschluss und Merge noch ausstehend. Vor dem
 Fortsetzen den tatsächlichen GitHub-Status prüfen; keine Vollabnahme behaupten.
 
-Der Nutzer hat am 04.12.2026 ein Arbeitsfenster von 25 Minuten freigegeben:
-09:14:22 bis 09:39:22 UTC (10:14:22 bis 10:39:22 Berlin). Danach Arbeit und
-Agents anhalten, tatsächlichen Stand sichern und auf erneuten Start warten.
+Das vorherige 25-Minuten-Fenster am 04.12.2026 wurde mit gesichertem Stand
+beendet. Anschließend hat der Nutzer ausdrücklich die Fortsetzung **bis zu
+seinem nächsten Stop** freigegeben. Aktuell gilt keine automatische Zeitgrenze.
+Zunächst wird der offene Operator-Gesamtpfad mit isolierter lokaler D1 und
+synthetischen Accounts nachgewiesen; erst danach kann #90 abgenommen werden.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
