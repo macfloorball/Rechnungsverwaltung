@@ -143,6 +143,15 @@ Prototyp-Upload wird erst gemeinsam mit dem sicheren Byte-/Routenablauf
 abgelöst; er darf kein dauerhafter Bypass des fertigen #92 werden. Das Issue
 bleibt bis zu Transfer, Recovery und atomaren lokalen Downloads offen.
 
+Diese erste Einheit ist als `dbce445` gesichert, die SQL-Härtung als
+`705e25e`, der Nachweis als `21eb549`. Die vollständige lokale Cloud-Suite
+bestand anschließend **28 Tests** (14,29 Sekunden). Acht echte D1-Tests
+wurden unabhängig bestanden (3,61 Sekunden). Review ohne offene Blocker
+für diese inaktive Grundlage. Es gibt keinen neuen HTTP-/Bytepfad.
+Details und fehlende Folgeeinheiten: [Dateitransfer](Cloud_Dateitransfer.md).
+Ein PR-Entwurf sichert die Grundlage; #92 nicht schließen oder als vollständige
+Dateisynchronisierung darstellen, auch wenn dessen CI erfolgreich ist.
+
 Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
 erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
 (18:48:51 bis 19:18:51 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
