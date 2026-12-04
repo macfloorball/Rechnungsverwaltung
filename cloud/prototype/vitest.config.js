@@ -13,8 +13,7 @@ export default defineConfig({
       },
     },
   })],
-  // Match the independently passing bounded run. Unrestricted test starts
-  // have stalled locally and in CI; the cause remains open. Domain CAS tests
-  // still issue simultaneous requests.
+  // Keep local runtime resource use predictable. Tests still send concurrent
+  // requests for CAS and invitation races; cold parallel runs also pass.
   test: { testTimeout: 30000, hookTimeout: 30000, maxWorkers: 1 },
 });

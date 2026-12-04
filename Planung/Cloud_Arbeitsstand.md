@@ -115,8 +115,13 @@ Lifecyclefehler: BetterAuth startete auf öffentlichen Routen eine asynchrone
 Initialisierung, die dort niemand abwartete. Die requestlokale Lazy-Factory
 initialisiert erst in tatsächlich abgewarteten Auth-Aufrufen. Dieselbe kalte
 Health-/Registrierungs-/Loginprobe scheiterte vorher mit Timeout und bestand
-nachher in 340 ms. Der Fix ist beim Neustart zunächst noch uncommitted;
-vollständige Regression, unabhängige Prüfung und neue CI stehen aus.
+nachher in 340 ms. Der Fix und ein echter Coldregressionstest sind jetzt
+als `93391a7` gesichert. Zwei vollständig frische Cache-/Projektkopien
+bestanden jeweils alle 20 Tests: normal 14,23 Sekunden, mit drei parallelen
+Testworkern 7,35 Sekunden. Keine Warmups, Mocks oder Test-Skips. Unabhängig
+bestand anschließend nur die isolierte Coldprobe in einem neuen Projekt
+(4,37 Sekunden) sowie der echte Operator-Smoke nach Fix (6,843 Sekunden).
+Review ohne Blocker; neue CI steht vor dem Merge noch aus.
 Gleichzeitige fachliche CAS-Tests bleiben gleichzeitig; der Operator-Smoke
 wird ebenfalls eigenständig in CI ausgeführt.
 
