@@ -98,11 +98,21 @@ unabhängig bestanden. Review ohne offene Codeblocker. Der CLI-Reset-Befund
 behoben und getestet. Frühere Teststarts hingen ungeklärt; der abschließende
 begrenzte Gesamtlauf war erfolgreich. Keine Cloud-Ressourcen angelegt.
 
-**#90 bleibt offen:** Der vollständige Operatorpfad Einladung → Registrierung
-→ Adminrolle vergeben → echte Adminsession ist noch nicht praktisch belegt.
-CLI-Hilfe/Remote-Verweigerung und SQL-Invariantentests ersetzen diesen Nachweis
-nicht. Außerdem sind PR-/CI-Abschluss und Merge noch ausstehend. Vor dem
-Fortsetzen den tatsächlichen GitHub-Status prüfen; keine Vollabnahme behaupten.
+Der vollständige Operatorpfad Einladung → Registrierung → Adminrolle vergeben
+→ echte Adminsession ist jetzt praktisch mit separatem temporären Projekt,
+Secrets und lokaler D1 belegt (11,115 Sekunden). Commit `998c8db` enthält den
+reproduzierbaren Smoke samt Nachweis. Das Standardschema/Vitest-Kommando wurde
+zusätzlich unabhängig mit 19 bestandenen Tests geprüft (15,94 Sekunden).
+
+Unbeschränkte Teststarts liefen lokal und in CI fest. Die Konfiguration
+übernimmt deshalb `maxWorkers: 1` aus dem bestandenen Lauf; CI erhält feste
+Gesamttimeouts. Die eigentliche Ursache ist nicht abschließend diagnostiziert;
+gleichzeitige fachliche CAS-Tests bleiben gleichzeitig. Der Operator-Smoke
+wird ebenfalls eigenständig in CI ausgeführt.
+
+**#90 bleibt bis zur erfolgreichen aktuellen CI und dem verifizierten Merge
+offen.** PR #104 enthält den Stand; vor Fortsetzung tatsächlichen GitHub-Status
+prüfen, keine Produktivfreigabe behaupten.
 
 Das vorherige 25-Minuten-Fenster am 04.12.2026 wurde mit gesichertem Stand
 beendet. Anschließend hat der Nutzer ausdrücklich die Fortsetzung **bis zu

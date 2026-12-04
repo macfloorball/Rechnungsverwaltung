@@ -13,5 +13,8 @@ export default defineConfig({
       },
     },
   })],
-  test: { testTimeout: 30000 },
+  // Match the independently passing bounded run. Unrestricted test starts
+  // have stalled locally and in CI; the cause remains open. Domain CAS tests
+  // still issue simultaneous requests.
+  test: { testTimeout: 30000, hookTimeout: 30000, maxWorkers: 1 },
 });

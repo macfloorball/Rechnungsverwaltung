@@ -90,6 +90,8 @@ jobs:
       - name: Install locked prototype dependencies
         run: npm ci --no-audit --no-fund
       - name: Test real local bindings and account isolation
-        run: npm test
+        run: timeout 120s npm test
+      - name: Verify isolated operator CLI and real admin session
+        run: timeout 150s node scripts/operator-smoke.mjs
       - name: Bundle without deploying
         run: npm run build:local
