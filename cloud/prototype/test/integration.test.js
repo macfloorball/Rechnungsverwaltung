@@ -33,7 +33,8 @@ test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accou
   const [alice, bob] = users;
   expect(alice.id).not.toBe(bob.id);
   expect((await send("/api/v1/me")).status).toBe(401);
-  expect((await (await send("/api/v1/me", { cookie: alice.cookie })).json()).id).toBe(alice.id);
+  const aliceMe = await (await send("/api/v1/me", { cookie: alice.cookie })).json();
+  expect(aliceMe.id).toBe(alice.id);
 
   const upload = await send("/api/v1/files", {
     cookie: alice.cookie, method: "POST", body: pdf, headers: { "Content-Type": "application/pdf" },
@@ -50,8 +51,8 @@ test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accou
   expect((await send(`/api/v1/files/${file.id}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send(`/api/v1/files/${file.id}?user_id=${alice.id}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send(`/api/v1/files/${file.id}`)).status).toBe(401);
-  const row = await env.DB.prepare("SELECT object_key FROM prototype_files WHERE id = ?").bind(file.id).first();
-  expect(row.object_key.startsWith(`${alice.id}/`)).toBe(true);
+  const row = await env.DB.prepare("SELECT object_key FROM cloud_files WHERE id = ?").bind(file.id).first();
+  expect(row.object_key.startsWith(`${aliceMe.accountId}/`)).toBe(true);
   expect((await send(`/${row.object_key}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send("/api/v1/files", { cookie: alice.cookie, method: "POST", origin: "https://evil.invalid", body: pdf })).status).toBe(403);
   expect((await send("/api/v1/files", {

@@ -1,4 +1,4 @@
-# Lokaler Cloud-Prototyp (#87)
+# Lokales Cloud-Referenzbackend (#87 / #89)
 
 Dieser getrennte Machbarkeitsprototyp verbindet Worker, native lokale D1-Bindung,
 Better Auth und lokalen privaten R2-Speicher. Er liest keine Desktop-Daten und
@@ -47,13 +47,23 @@ mit Cloud-Zugang. Nicht mit `--remote` ausführen oder Cloud-Ressourcen anlegen.
 | `GET /health` | Prototypstatus ohne Daten |
 | `/api/auth/*` | Better-Auth-Registrierung, Login, Session und Logout |
 | `GET /api/v1/me` | Identität ausschließlich aus validierter Session |
+| `POST /api/v1/sync/operations` | Vollständige atomare Sync-Gruppe |
+| `GET /api/v1/sync/changes` | Accountlokaler Cursor und ganze Gruppen |
 | `POST /api/v1/files` | Synthetisches PDF bis 1 MiB mit SHA-256 speichern |
 | `GET /api/v1/files/:id` | Datei nach Session- und Eigentumsprüfung laden |
 
 Die vier Auth-Tabellen in `migrations/0001_auth_and_files.sql` bilden das
-verwendete Better-Auth-Kernschema ab; `prototype_files` verbindet Session-Eigentümer
-und zufälligen R2-Key. Diese Migration gehört ausschließlich zur Prototyp-D1 und
-darf niemals auf die Desktop-SQLite-Datenbank angewendet werden.
+verwendete Better-Auth-Kernschema ab. Migration `0002_account_sync_api.sql`
+ergänzt Domain-Accounts, Sync-Ledger, Cursor, Referenzen, Rate-Limits und
+`cloud_files`; die historische `prototype_files`-Tabelle aus #87 wird nicht
+mehr für neue Uploads verwendet. Alle Migrationen gehören ausschließlich zur
+Referenz-D1 und dürfen niemals auf Desktop-SQLite angewendet werden.
+
+HTTP-/Fachlogik und providerabhängige Auth-/D1-/R2-Adapter sind getrennt.
+Der [API-Vertrag](../../Planung/Cloud_API.md) beschreibt Schema, Fehler,
+atomare Retries, Account-Isolation, Finalschutz und Limits. Große initiale
+Snapshots benötigen später einen eigenen Import; Gruppen werden nicht still
+geteilt. Dieses Backend ist weiterhin keine produktive Anbieterfestlegung.
 
 Die Integration prüft Registrierung und Login zweier Accounts, D1-Sessions,
 anonymen und accountfremden Zugriff, manipulierte Account-ID im Querystring,
@@ -72,12 +82,14 @@ ist weder Cloud-MVP noch Freigabe zur Verarbeitung echter Rechnungsdaten.
 ## Tatsächlicher Nachweis
 
 Am 03.12.2026 unter Linux mit Node **24.22.3** ausgeführt: `npm test` erfolgreich,
-**2 Tests bestanden**. Verwendet wurden Better Auth **1.7.29**, Wrangler **4.171.0**,
+**10 Tests bestanden** (zwei ursprüngliche Tests plus acht API-Tests aus #89).
+Verwendet wurden Better Auth **1.7.29**, Wrangler **4.171.0**,
 `@cloudflare/vitest-plugin` **1.10.3** und Vitest **5.1.2**; das Lockfile fixiert
 auch transitive Abhängigkeiten. Die Tests laufen mit normalen Better-Auth-
 Passworthash-Parametern; Passwortprüfungen und Auth werden nicht gemockt.
-`npm run build:local` wurde ebenfalls erfolgreich ausgeführt: Wrangler meldete
-1800,47 KiB Bundlegröße (gzip 328,32 KiB) und beendete den Dry-run ohne Deployment.
+Der historische #87-Dry-run war erfolgreich (1800,47 KiB, gzip 328,32 KiB).
+Auch der aktuelle #89-Dry-run beendete sich erfolgreich ohne Deployment:
+1823,81 KiB Bundlegröße, gzip 332,68 KiB.
 
 Ein lokaler Lauf beweist weder das 10-ms-CPU-Budget von Workers Free noch
 Kostenfreiheit, EU-Verarbeitung oder Wiederherstellbarkeit eines Cloud-Accounts.
