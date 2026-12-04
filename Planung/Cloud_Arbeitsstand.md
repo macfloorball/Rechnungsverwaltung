@@ -89,6 +89,21 @@ sicherer Einmalreset ohne kostenpflichtigen Maildienst. Registrierung benötigt
 einen gehashten Einmalcode; idempotente Requests verwenden einen separaten
 HMAC-Fingerprint, keinen schnellen ungeschützten Passwort-Hash.
 
+Gesicherter Teilstand: `cba8cef` implementiert atomare Einladungsregistrierung,
+Adminrollen, Session-/Passwortabläufe und lokale Operator-Resets;
+`1d9b3f0` dokumentiert den erfolgreichen Dry-run. 19 Integrationstests
+bestanden (15,92 Sekunden); zwei kritische Parallel-/Rollbacktests zusätzlich
+unabhängig bestanden. Review ohne offene Codeblocker. Der CLI-Reset-Befund
+(alte offene Codes blieben gültig) ist durch eine gemeinsame SQL-Invariante
+behoben und getestet. Frühere Teststarts hingen ungeklärt; der abschließende
+begrenzte Gesamtlauf war erfolgreich. Keine Cloud-Ressourcen angelegt.
+
+**#90 bleibt offen:** Der vollständige Operatorpfad Einladung → Registrierung
+→ Adminrolle vergeben → echte Adminsession ist noch nicht praktisch belegt.
+CLI-Hilfe/Remote-Verweigerung und SQL-Invariantentests ersetzen diesen Nachweis
+nicht. Außerdem sind PR-/CI-Abschluss und Merge noch ausstehend. Vor dem
+Fortsetzen den tatsächlichen GitHub-Status prüfen; keine Vollabnahme behaupten.
+
 Der Nutzer hat am 04.12.2026 ein Arbeitsfenster von 25 Minuten freigegeben:
 09:14:22 bis 09:39:22 UTC (10:14:22 bis 10:39:22 Berlin). Danach Arbeit und
 Agents anhalten, tatsächlichen Stand sichern und auf erneuten Start warten.
@@ -104,7 +119,8 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   passende Tests und Dokumentation abgleichen.
+   zuerst den offenen Operator-Gesamtpfad mit ausschließlich synthetischen
+   Daten und separatem lokalen D1-Verzeichnis praktisch prüfen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
    Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
