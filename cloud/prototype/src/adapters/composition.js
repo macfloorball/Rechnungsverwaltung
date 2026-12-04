@@ -8,7 +8,7 @@ import { D1PasswordResets } from "./password-resets.js";
 // receive ports rather than env.DB/env.FILES or provider credentials.
 export function servicesFor(env) {
   return {
-    auth: new BetterAuthSession(createAuth(env)), accounts: new D1Accounts(env.DB),
+    auth: new BetterAuthSession(() => createAuth(env)), accounts: new D1Accounts(env.DB),
     sync: new D1SyncRepository(env.DB), files: new D1FileRepository(env.DB),
     limits: new D1RateLimiter(env.DB), objects: new R2ObjectStore(env.FILES),
     invitations: new D1Invitations(env.DB), registrations: new D1Registrations(env.DB, env.REGISTRATION_HMAC_SECRET),
