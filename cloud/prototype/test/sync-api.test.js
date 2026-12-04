@@ -3,6 +3,7 @@ import { applyD1Migrations } from "cloudflare:test";
 import { beforeAll, expect, test } from "vitest";
 import { entitySchemas } from "../src/domain/entity-schema.js";
 import { D1RateLimiter } from "../src/adapters/d1.js";
+import { register } from "./auth-fixture.js";
 
 const base = "http://localhost:8787";
 const uuid = () => crypto.randomUUID();
@@ -13,9 +14,12 @@ const send = (cookie, path, body) => exports.default.fetch(`${base}${path}`, {
 });
 async function user() {
   const name = uuid();
-  const response = await send(null, "/api/auth/sign-up/email", { name, email: `${name}@example.invalid`, password: "SyntheticPassword89!" });
+  const credentials = { name, email: `${name}@example.invalid`, password: "SyntheticPassword89!" };
+  const response = await register((path,body) => send(null,path,body), credentials);
   expect(response.status, await response.clone().text()).toBe(200);
-  const cookie = response.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
+  const login = await send(null,"/api/auth/sign-in/email",{ email:credentials.email,password:credentials.password });
+  expect(login.status,await login.clone().text()).toBe(200);
+  const cookie = login.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
   const me = await send(cookie, "/api/v1/me");
   expect(me.status).toBe(200);
   return { cookie, ...(await me.json()) };

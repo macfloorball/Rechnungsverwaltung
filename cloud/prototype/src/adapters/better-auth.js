@@ -6,7 +6,7 @@ export function createAuth(env) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: [env.BETTER_AUTH_URL],
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 12, maxPasswordLength: 128 },
     session: { cookieCache: { enabled: false } },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     logger: { disabled: true },

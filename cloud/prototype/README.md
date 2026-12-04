@@ -1,4 +1,4 @@
-# Lokales Cloud-Referenzbackend (#87 / #89)
+# Lokales Cloud-Referenzbackend (#87 / #89 / #90)
 
 Dieser getrennte Machbarkeitsprototyp verbindet Worker, native lokale D1-Bindung,
 Better Auth und lokalen privaten R2-Speicher. Er liest keine Desktop-Daten und
@@ -24,7 +24,7 @@ Wranglers `--dry-run` ausschließlich ein Bundle unter `dist/`.
 Für eine manuelle lokale Sitzung einmalig ein nicht versioniertes Secret erzeugen:
 
 ```bash
-node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(".dev.vars", "BETTER_AUTH_SECRET=" + randomBytes(32).toString("hex") + "\n", { mode: 0o600, flag: "wx" });'
+node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(".dev.vars", ["BETTER_AUTH_SECRET", "REGISTRATION_HMAC_SECRET"].map(name => name + "=" + randomBytes(32).toString("hex")).join("\n") + "\n", { mode: 0o600, flag: "wx" });'
 npm run migrate:local
 npm run dev
 ```
@@ -45,7 +45,8 @@ mit Cloud-Zugang. Nicht mit `--remote` ausführen oder Cloud-Ressourcen anlegen.
 | Schnittstelle | Lokaler Zweck |
 | --- | --- |
 | `GET /health` | Prototypstatus ohne Daten |
-| `/api/auth/*` | Better-Auth-Registrierung, Login, Session und Logout |
+| `/api/auth/*` | Freigegebene Login-, Session-, Passwortwechsel- und Logout-Routen |
+| `POST /api/v1/registrations` | Atomare Registrierung mit Einladung, ohne automatische Session |
 | `GET /api/v1/me` | Identität ausschließlich aus validierter Session |
 | `POST /api/v1/sync/operations` | Vollständige atomare Sync-Gruppe |
 | `GET /api/v1/sync/changes` | Accountlokaler Cursor und ganze Gruppen |
@@ -72,8 +73,11 @@ und serverseitigen Sitzungswiderruf. Öffentliche Hostnamen werden abgewiesen.
 Die PDF-Prüfung prüft nur MIME-Type und `%PDF-`-Kennung; sie ist keine vollständige
 Inhaltsvalidierung oder Malwareprüfung.
 
-Registrierung ist **nur in diesem lokalen Prototyp** offen. Einladungsschutz,
-Passwortreset, vollständiges Rate-Limiting, accountbezogene Löschung, Datei-Deduplizierung,
+Registrierung ist seit #90 auch lokal nur mit Einladung möglich. Der
+[Auth-Vertrag](../../Planung/Cloud_Authentifizierung.md) beschreibt atomare
+Einlösung, getrennte HMAC-Secrets, serverseitige Adminrollen und manuelle
+Einmal-Resets ohne Emaildienst. Öffentliches Signup/OAuth/Standardreset sind
+gesperrt. Vollständiges Missbrauchslast-Testing, accountbezogene Löschung, Datei-Deduplizierung,
 Wiederaufnahme abgebrochener Uploads und produktive Quoten fehlen ausdrücklich.
 Die Cleanup-Behandlung für fehlgeschlagene Metadaten verhindert keinen verwaisten
 Upload nach Prozessabsturz; #92 muss den Statusautomaten liefern. Der Prototyp
@@ -90,6 +94,12 @@ Passworthash-Parametern; Passwortprüfungen und Auth werden nicht gemockt.
 Der historische #87-Dry-run war erfolgreich (1800,47 KiB, gzip 328,32 KiB).
 Auch der aktuelle #89-Dry-run beendete sich erfolgreich ohne Deployment:
 1823,81 KiB Bundlegröße, gzip 332,68 KiB.
+
+Am 04.12.2026 nach #90: **19 Integrationstests bestanden** in drei Dateien,
+einschließlich Einladungsregistrierung, paralleler Einlösung, Adminrechten,
+Passwortwechsel, Einmalreset, Sessionswiderruf und gemeinsamer CLI-/Admin-
+Invariante zum Widerruf älterer Resetcodes. Der vollständige manuelle
+Operator-CLI-Workflow ist noch kein eigenständiger Betriebsnachweis.
 
 Ein lokaler Lauf beweist weder das 10-ms-CPU-Budget von Workers Free noch
 Kostenfreiheit, EU-Verarbeitung oder Wiederherstellbarkeit eines Cloud-Accounts.

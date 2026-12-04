@@ -10,14 +10,8 @@ function repositoryError(error) {
 export class D1Accounts {
   constructor(database) { this.database = database; }
   async resolve(subject) {
-    // Local reference provisioning only. #90 moves creation into the invited
-    // registration flow. Existing inactive mappings can never be reactivated.
-    const results = await this.database.batch([
-      this.database.prepare("INSERT INTO cloud_accounts(id,auth_subject) VALUES(?,?) ON CONFLICT(auth_subject) DO NOTHING").bind(crypto.randomUUID(), subject),
-      this.database.prepare("SELECT id,is_active FROM cloud_accounts WHERE auth_subject=?").bind(subject),
-    ]);
-    const row = results[1].results[0];
-    return row ? { id: row.id, active: row.is_active === 1 } : null;
+    const row = await this.database.prepare("SELECT id,is_active,is_admin FROM cloud_accounts WHERE auth_subject=?").bind(subject).first();
+    return row ? { id: row.id, active: row.is_active === 1, admin: row.is_admin === 1 } : null;
   }
 }
 
