@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 03.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 04.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -16,6 +16,11 @@ geschrieben worden sein.
 - Kostenfreiheit hat höchste Priorität. Noch kein Cloud-Account und keine
   Ressourcen vorhanden. Der Nutzer legt benötigte Ressourcen später mit
   Anleitung selbst an. Keine kostenpflichtigen Ressourcen aktivieren.
+- Auf Nutzerentscheidung folgt nach #90 zuerst #92 (Dateitransfer), danach
+  #91 (vollständiger Erstlogin mit Dateien). Cloud-PDFs dürfen höchstens
+  10.000.000 Bytes groß sein; bestehende Logo-/Signaturlimits von
+  2.000.000 Bytes bleiben berücksichtigt. Normale Dateilöschungen bleiben
+  sieben Tage wiederherstellbar; endgültige Accountlöschung separat behandeln.
 - Bei fehlenden Informationen oder Unklarheiten nachfragen; unabhängige Arbeit
   fortsetzen. Details in `AGENTS.md` und [Arbeitsablauf](Cloud_Entwicklungsablauf.md).
 - Nach Kontingentabbruch auf erneuten Start des Nutzers warten. Das verbleibende
@@ -59,16 +64,76 @@ erfolgreicher Windows-/Linux-Regressions-CI und lokaler Worker-CI gemergt.
 Integrationscommit: `7726c07b3f6763e302cebe84c91ee3e7f13d955f`.
 #88 ist nach verifiziertem Merge geschlossen. Keine Cloud-Aktivierung erfolgt.
 
-## Laufender Schritt
+## Erledigt: Account-isolierte API
 
 [#89](https://github.com/macfloorball/Rechnungsverwaltung/issues/89), Branch
 `89-sub-issue-cloud-api-d1-schema-und-sichere-account-isolation`.
 
-Geplant: versionierte Sync-API mit Session-basiertem Account, atomaren
+Implementiert: versionierte Sync-API mit Session-basiertem Account, atomaren
 Operationsgruppen, Versionsprüfung, Idempotenz und Cursor. Fachhandler, Auth,
 SQL und Dateispeicher bleiben über Backend-Grenzen getrennt. Das bestehende
 Paket unter `cloud/prototype` wird als lokale Referenz weiterentwickelt;
 der Hostguard und die lokalen Bindings bleiben aktiv. Keine Ressourcen anlegen.
+
+[PR #103](https://github.com/macfloorball/Rechnungsverwaltung/pull/103) wurde nach
+zehn unabhängig bestandenen lokalen Integrationstests, erfolgreichem Dry-run,
+Review und grüner Windows-/Linux-/Worker-CI integriert. Merge:
+`8f5de0947cb6f8cc3748fa4b15346b68018e6fd9`. #89 ist geschlossen.
+Die Teilbranches #87, #88 und #89 sind nach Prüfung der vollständigen Merges
+und Worktree-Nutzung lokal und remote gelöscht. Integrationsbranches und der
+aktive fremde Worktree bleiben erhalten.
+
+## Laufender Schritt
+
+[#90](https://github.com/macfloorball/Rechnungsverwaltung/issues/90), Branch
+`90-sub-issue-authentifizierung-und-einladungssystem`.
+
+Ziel: Standardregistrierung sperren, atomare Einladungseinlösung und
+Accountanlage, geschützte Adminfunktionen, Passwort-/Sessionabläufe und
+sicherer Einmalreset ohne kostenpflichtigen Maildienst. Registrierung benötigt
+einen gehashten Einmalcode; idempotente Requests verwenden einen separaten
+HMAC-Fingerprint, keinen schnellen ungeschützten Passwort-Hash.
+
+Gesicherter Teilstand: `cba8cef` implementiert atomare Einladungsregistrierung,
+Adminrollen, Session-/Passwortabläufe und lokale Operator-Resets;
+`1d9b3f0` dokumentiert den erfolgreichen Dry-run. 19 Integrationstests
+bestanden (15,92 Sekunden); zwei kritische Parallel-/Rollbacktests zusätzlich
+unabhängig bestanden. Review ohne offene Codeblocker. Der CLI-Reset-Befund
+(alte offene Codes blieben gültig) ist durch eine gemeinsame SQL-Invariante
+behoben und getestet. Frühere Teststarts hingen ungeklärt; der abschließende
+begrenzte Gesamtlauf war erfolgreich. Keine Cloud-Ressourcen angelegt.
+
+Der vollständige Operatorpfad Einladung → Registrierung → Adminrolle vergeben
+→ echte Adminsession ist jetzt praktisch mit separatem temporären Projekt,
+Secrets und lokaler D1 belegt (11,115 Sekunden). Commit `998c8db` enthält den
+reproduzierbaren Smoke samt Nachweis. Das Standardschema/Vitest-Kommando wurde
+zusätzlich unabhängig mit 19 bestandenen Tests geprüft (15,94 Sekunden).
+
+Testläufe liefen lokal und in CI fest; auch `maxWorkers: 1` allein beseitigte
+den CI-Fehler nicht. Ein kalter A/B-Test reproduzierte anschließend den
+Lifecyclefehler: BetterAuth startete auf öffentlichen Routen eine asynchrone
+Initialisierung, die dort niemand abwartete. Die requestlokale Lazy-Factory
+initialisiert erst in tatsächlich abgewarteten Auth-Aufrufen. Dieselbe kalte
+Health-/Registrierungs-/Loginprobe scheiterte vorher mit Timeout und bestand
+nachher in 340 ms. Der Fix und ein echter Coldregressionstest sind jetzt
+als `93391a7` gesichert. Zwei vollständig frische Cache-/Projektkopien
+bestanden jeweils alle 20 Tests: normal 14,23 Sekunden, mit drei parallelen
+Testworkern 7,35 Sekunden. Keine Warmups, Mocks oder Test-Skips. Unabhängig
+bestand anschließend nur die isolierte Coldprobe in einem neuen Projekt
+(4,37 Sekunden) sowie der echte Operator-Smoke nach Fix (6,843 Sekunden).
+Review ohne Blocker; neue CI steht vor dem Merge noch aus.
+Gleichzeitige fachliche CAS-Tests bleiben gleichzeitig; der Operator-Smoke
+wird ebenfalls eigenständig in CI ausgeführt.
+
+**#90 bleibt bis zur erfolgreichen aktuellen CI und dem verifizierten Merge
+offen.** PR #104 enthält den Stand; vor Fortsetzung tatsächlichen GitHub-Status
+prüfen, keine Produktivfreigabe behaupten.
+
+Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
+erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
+(18:48:51 bis 19:18:51 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten. Zunächst den Lifecyclefix
+abschließen, danach #92 beginnen, falls die Zeit reicht.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -78,13 +143,14 @@ oder dauerhafte Kostenfreiheit zugesagt.
 
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #89 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   passende Tests und Dokumentation abgleichen.
+   zuerst den Lifecyclefix mit kaltem Cache und voller Regression prüfen;
+   Operator-Gesamtpfad nach der Produktänderung erneut passend bestätigen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #89 schließen.
-4. #89 und #90 mit stabiler HTTPS-API und getrennten Auth-/SQL-/Dateispeicher-
-   Adaptern umsetzen. Dann #91, #92, #93, #94 und #95 nach Abhängigkeiten.
+   Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
+   fehlender weiterer Nutzung lokal und remote löschen.
+4. Dann #92, #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.

@@ -1,4 +1,4 @@
-import { ApiError, boundedBody, fail, isUuid, MAX_FILE_BYTES, MAX_GROUP_BYTES, pagination, validateGroup } from "./domain/protocol.js";
+import { ApiError, boundedBody, exactKeys, fail, isUuid, MAX_FILE_BYTES, MAX_GROUP_BYTES, pagination, validateGroup } from "./domain/protocol.js";
 import { downloadFile, principalFor, uploadFile } from "./domain/services.js";
 
 export const json = (body, status = 200) => Response.json(body, {
@@ -12,6 +12,18 @@ export function errorResponse(error) {
   return response;
 }
 
+async function jsonBody(request, limit = 16384) {
+  if (request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json") fail(415,"json_required");
+  const bytes = await boundedBody(request,limit);
+  try { return JSON.parse(new TextDecoder("utf-8",{ fatal:true }).decode(bytes)); }
+  catch { fail(400,"invalid_json"); }
+}
+const authRoutes = new Set([
+  "POST /api/auth/sign-in/email", "POST /api/auth/sign-out", "GET /api/auth/get-session",
+  "GET /api/auth/list-sessions", "POST /api/auth/revoke-session", "POST /api/auth/revoke-sessions",
+  "POST /api/auth/revoke-other-sessions", "POST /api/auth/change-password",
+]);
+
 export async function route(request, services, config) {
   const url = new URL(request.url);
   const mutating = !["GET", "HEAD", "OPTIONS"].includes(request.method);
@@ -19,14 +31,55 @@ export async function route(request, services, config) {
   if (url.pathname === "/health" && request.method === "GET") return json({ prototype: true, api: 1 });
 
   if (url.pathname.startsWith("/api/auth/")) {
+    if (!authRoutes.has(`${request.method} ${url.pathname}`)) fail(404,"not_found");
+    if (url.search) fail(400,"invalid_query");
+    await services.authLimits.consume(request);
     if (mutating) {
-      const body = await boundedBody(request, 16384);
+      let body = await boundedBody(request, 16384);
+      if (url.pathname === "/api/auth/change-password") {
+        let value;
+        try { value = JSON.parse(new TextDecoder().decode(body)); } catch { fail(400,"invalid_json"); }
+        exactKeys(value,["currentPassword","newPassword","revokeOtherSessions"]);
+        if (value.revokeOtherSessions !== true) fail(400,"session_revocation_required");
+        body = new TextEncoder().encode(JSON.stringify(value));
+      }
       request = new Request(request.url, { method: request.method, headers: request.headers, body });
     }
     return services.auth.handle(request);
   }
+  if (url.pathname === "/api/v1/registrations" && request.method === "POST") {
+    if (url.search) fail(400,"invalid_query");
+    await services.authLimits.consume(request);
+    return json(await services.registrations.register(await jsonBody(request)));
+  }
+  if(url.pathname==="/api/v1/password-resets"&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    await services.authLimits.consume(request);
+    return json(await services.passwordResets.reset(await jsonBody(request)));
+  }
   const principal = await principalFor(request, services);
   await services.limits.consume(principal.accountId);
+  if (url.pathname === "/api/v1/admin/invitations" && request.method === "POST") {
+    if (!principal.admin) fail(403,"admin_required");
+    const body = await jsonBody(request);
+    exactKeys(body,["expiresInSeconds","targetEmail"]);
+    return json(await services.invitations.create(body),201);
+  }
+  const revokeInvitation = /^\/api\/v1\/admin\/invitations\/([^/]+)\/revoke$/.exec(url.pathname);
+  if (revokeInvitation && request.method === "POST") {
+    if (!principal.admin) fail(403,"admin_required");
+    return json(await services.invitations.revoke(revokeInvitation[1]));
+  }
+  if(url.pathname==="/api/v1/admin/password-resets"&&request.method==="POST"){
+    if(!principal.admin)fail(403,"admin_required");
+    const body=await jsonBody(request);exactKeys(body,["email"]);
+    return json(await services.passwordResets.create(body.email),201);
+  }
+  const revokeReset=/^\/api\/v1\/admin\/password-resets\/([^/]+)\/revoke$/.exec(url.pathname);
+  if(revokeReset&&request.method==="POST"){
+    if(!principal.admin)fail(403,"admin_required");
+    return json(await services.passwordResets.revoke(revokeReset[1]));
+  }
   if (url.pathname === "/api/v1/me" && request.method === "GET") return json({ id: principal.subject, accountId: principal.accountId });
 
   if (url.pathname === "/api/v1/sync/operations" && request.method === "POST") {

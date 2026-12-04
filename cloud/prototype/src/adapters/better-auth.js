@@ -6,7 +6,7 @@ export function createAuth(env) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: [env.BETTER_AUTH_URL],
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 12, maxPasswordLength: 128 },
     session: { cookieCache: { enabled: false } },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     logger: { disabled: true },
@@ -14,10 +14,17 @@ export function createAuth(env) {
 }
 
 export class BetterAuthSession {
-  constructor(auth) { this.auth = auth; }
+  constructor(factory) { this.factory = factory; this.instance = null; }
+  getAuth() {
+    // betterAuth() immediately starts asynchronous adapter initialization.
+    // Do not start it on health/registration routes that never await auth:
+    // ending their request could abandon a lazy module import in that context.
+    // The adapter itself is request-scoped; no instance crosses I/O contexts.
+    return this.instance ??= this.factory();
+  }
   async authenticate(request) {
-    const session = await this.auth.api.getSession({ headers: request.headers });
+    const session = await this.getAuth().api.getSession({ headers: request.headers });
     return session ? { subject: session.user.id } : null;
   }
-  handle(request) { return this.auth.handler(request); }
+  async handle(request) { return await this.getAuth().handler(request); }
 }

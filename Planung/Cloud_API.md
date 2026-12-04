@@ -16,10 +16,11 @@ Migrationen; er ist nicht als aufwandfrei zugesagt.
 
 Die Session liefert ausschließlich den serverseitig geprüften Auth-Subject.
 Er wird auf einen aktiven Domain-Account abgebildet. Client-Account-IDs sind
-keine Berechtigung und werden im Sync-Requestschema abgewiesen. Die lokale
-Referenz legt diese Zuordnung bei der ersten gültigen Session an; die
-einladungsgeschützte Registrierung folgt in #90. Inaktive Accounts werden
-nicht automatisch reaktiviert. Jede Fachabfrage ist auf den Domain-Account
+keine Berechtigung und werden im Sync-Requestschema abgewiesen. Seit #90
+erstellt ausschließlich die atomare, einladungsgeschützte Registrierung diese
+Zuordnung. Der Session-Resolver liest nur; fehlende oder inaktive Accounts
+werden nicht automatisch angelegt oder reaktiviert. Details stehen in der
+[Auth-Dokumentation](Cloud_Authentifizierung.md). Jede Fachabfrage ist auf den Domain-Account
 begrenzt; identische Entity-/Operation-/Group-IDs verschiedener Accounts
 kollidieren nicht.
 
@@ -115,7 +116,7 @@ Snapshots nicht automatisch.
 | 503 | Dienst/Speicher nicht verfügbar oder Localhost-Guard verweigert |
 
 Fach-API: 60 Anfragen pro Account und Minutenfenster, atomar in D1 gezählt.
-Auth-Endpunkte brauchen zusätzlich den Einladungsschutz und Missbrauchsschutz
+Auth-Endpunkte verwenden zusätzlich den Einladungsschutz und Missbrauchsschutz
 aus #90. Fehler enthalten feste Codes und keine SQL-Texte, Fremddaten oder
 Credentials. Antworten mit Fachdaten sind `no-store`. Die lokalen Limits
 sind weder ein vollständiger DoS-Schutz noch eine produktive Null-Euro-Garantie.

@@ -1,6 +1,7 @@
 import { env, exports } from "cloudflare:workers";
 import { applyD1Migrations } from "cloudflare:test";
 import { beforeAll, expect, test } from "vitest";
+import { register } from "./auth-fixture.js";
 
 const base = "http://localhost:8787";
 const pdf = new TextEncoder().encode("%PDF-1.7\nSynthetic prototype bytes only\n%%EOF\n");
@@ -22,7 +23,7 @@ test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accou
   for (const name of ["Alice", "Bob"]) {
     const email = `${name.toLowerCase()}@example.invalid`;
     const password = `SyntheticPasswordFor${name}87!`;
-    const signup = await post("/api/auth/sign-up/email", { name, email, password });
+    const signup = await register((path,body) => post(path,body), { name,email,password });
     expect(signup.status, await signup.clone().text()).toBe(200);
     const login = await post("/api/auth/sign-in/email", { email, password });
     expect(login.status, await login.clone().text()).toBe(200);
