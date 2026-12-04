@@ -100,6 +100,8 @@ einschließlich Einladungsregistrierung, paralleler Einlösung, Adminrechten,
 Passwortwechsel, Einmalreset, Sessionswiderruf und gemeinsamer CLI-/Admin-
 Invariante zum Widerruf älterer Resetcodes. Der vollständige manuelle
 Operator-CLI-Workflow ist noch kein eigenständiger Betriebsnachweis.
+Auch der #90-Dry-run war erfolgreich: 1834,12 KiB, gzip 334,55 KiB;
+kein Deployment und keine Cloud-Ressourcen.
 
 Ein lokaler Lauf beweist weder das 10-ms-CPU-Budget von Workers Free noch
 Kostenfreiheit, EU-Verarbeitung oder Wiederherstellbarkeit eines Cloud-Accounts.

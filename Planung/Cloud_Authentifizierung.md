@@ -92,3 +92,5 @@ Parallel-Einlösung und später Domain-Rollback wurden zusätzlich unabhängig
 durch den Reviewer bestanden. Ein früherer lokaler Teststart hing ungeklärt;
 der begrenzte anschließende Lauf war erfolgreich, ohne diesen Vorfall als
 abschließend diagnostiziert darzustellen.
+Der #90-Bundle-Dry-run war ebenfalls erfolgreich: 1834,12 KiB, gzip
+334,55 KiB, ohne Deployment oder Cloud-Ressourcen.
