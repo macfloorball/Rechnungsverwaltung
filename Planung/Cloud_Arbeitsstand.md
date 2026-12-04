@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 03.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 04.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -59,16 +59,39 @@ erfolgreicher Windows-/Linux-Regressions-CI und lokaler Worker-CI gemergt.
 Integrationscommit: `7726c07b3f6763e302cebe84c91ee3e7f13d955f`.
 #88 ist nach verifiziertem Merge geschlossen. Keine Cloud-Aktivierung erfolgt.
 
-## Laufender Schritt
+## Erledigt: Account-isolierte API
 
 [#89](https://github.com/macfloorball/Rechnungsverwaltung/issues/89), Branch
 `89-sub-issue-cloud-api-d1-schema-und-sichere-account-isolation`.
 
-Geplant: versionierte Sync-API mit Session-basiertem Account, atomaren
+Implementiert: versionierte Sync-API mit Session-basiertem Account, atomaren
 Operationsgruppen, Versionsprüfung, Idempotenz und Cursor. Fachhandler, Auth,
 SQL und Dateispeicher bleiben über Backend-Grenzen getrennt. Das bestehende
 Paket unter `cloud/prototype` wird als lokale Referenz weiterentwickelt;
 der Hostguard und die lokalen Bindings bleiben aktiv. Keine Ressourcen anlegen.
+
+[PR #103](https://github.com/macfloorball/Rechnungsverwaltung/pull/103) wurde nach
+zehn unabhängig bestandenen lokalen Integrationstests, erfolgreichem Dry-run,
+Review und grüner Windows-/Linux-/Worker-CI integriert. Merge:
+`8f5de0947cb6f8cc3748fa4b15346b68018e6fd9`. #89 ist geschlossen.
+Die Teilbranches #87, #88 und #89 sind nach Prüfung der vollständigen Merges
+und Worktree-Nutzung lokal und remote gelöscht. Integrationsbranches und der
+aktive fremde Worktree bleiben erhalten.
+
+## Laufender Schritt
+
+[#90](https://github.com/macfloorball/Rechnungsverwaltung/issues/90), Branch
+`90-sub-issue-authentifizierung-und-einladungssystem`.
+
+Ziel: Standardregistrierung sperren, atomare Einladungseinlösung und
+Accountanlage, geschützte Adminfunktionen, Passwort-/Sessionabläufe und
+sicherer Einmalreset ohne kostenpflichtigen Maildienst. Registrierung benötigt
+einen gehashten Einmalcode; idempotente Requests verwenden einen separaten
+HMAC-Fingerprint, keinen schnellen ungeschützten Passwort-Hash.
+
+Der Nutzer hat am 04.12.2026 ein Arbeitsfenster von 25 Minuten freigegeben:
+09:14:22 bis 09:39:22 UTC (10:14:22 bis 10:39:22 Berlin). Danach Arbeit und
+Agents anhalten, tatsächlichen Stand sichern und auf erneuten Start warten.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -78,13 +101,13 @@ oder dauerhafte Kostenfreiheit zugesagt.
 
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #89 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
    passende Tests und Dokumentation abgleichen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #89 schließen.
-4. #89 und #90 mit stabiler HTTPS-API und getrennten Auth-/SQL-/Dateispeicher-
-   Adaptern umsetzen. Dann #91, #92, #93, #94 und #95 nach Abhängigkeiten.
+   Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
+   fehlender weiterer Nutzung lokal und remote löschen.
+4. Dann #91, #92, #93, #94 und #95 nach Abhängigkeiten umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.
