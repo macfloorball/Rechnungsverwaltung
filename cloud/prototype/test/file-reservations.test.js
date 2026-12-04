@@ -122,3 +122,19 @@ test("inactive accounts cannot create or replay reservations",async()=>{
   await expect(reserve(who,body)).rejects.toMatchObject({status:403});
   await expect(reserve(who,batch(file()))).rejects.toMatchObject({status:403});
 });
+
+test("native inserts cannot publish and blob identity cannot change behind file references",async()=>{
+  const who=await user(),invoice=await entity(who,"invoices"),otherInvoice=await entity(who,"invoices");
+  const metadata=file({binding:{mode:"existing",entityId:invoice}});
+  const receipt=await reserve(who,batch(metadata)),blobId=receipt.files[0].blobId;
+  // A fresh valid role slot and owned entity prevent an unrelated uniqueness
+  // or foreign-key error from hiding the publication bypass under test.
+  await expect(env.DB.prepare("INSERT INTO cloud_file_assets(account_id,id,blob_id,role,entity_type,entity_id,binding_state,mime_type,sha256,size,status) VALUES(?,?,?,'invoice_pdf','invoices',?,'bound','application/pdf',?,?,'available')")
+    .bind(who.accountId,uuid(),blobId,otherInvoice,metadata.sha256,metadata.size).run()).rejects.toThrow(/cloud_file_initial_status/);
+  for(const [field,value] of [["account_id",uuid()],["id",uuid()],["sha256","cd".repeat(32)],["size",101],["object_key",uuid()]]){
+    await expect(env.DB.prepare(`UPDATE cloud_file_blobs SET ${field}=? WHERE account_id=? AND id=?`)
+      .bind(value,who.accountId,blobId).run()).rejects.toThrow(/cloud_blob_metadata_immutable/);
+  }
+  await env.DB.prepare("UPDATE cloud_file_blobs SET status='uploading',updated_at=unixepoch()*1000 WHERE account_id=? AND id=?").bind(who.accountId,blobId).run();
+  expect((await env.DB.prepare("SELECT status FROM cloud_file_blobs WHERE account_id=? AND id=?").bind(who.accountId,blobId).first()).status).toBe("uploading");
+});

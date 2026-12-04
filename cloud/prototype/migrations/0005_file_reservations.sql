@@ -54,6 +54,18 @@ CREATE TABLE cloud_file_reservations (
   PRIMARY KEY(account_id,operation_id)
 );
 
+CREATE TRIGGER cloud_file_initial_status BEFORE INSERT ON cloud_file_assets
+WHEN NEW.status!='reserved'
+BEGIN
+  SELECT RAISE(ABORT,'cloud_file_initial_status');
+END;
+CREATE TRIGGER cloud_blob_metadata_immutable BEFORE UPDATE ON cloud_file_blobs
+WHEN NEW.account_id IS NOT OLD.account_id OR NEW.id IS NOT OLD.id
+  OR NEW.sha256 IS NOT OLD.sha256 OR NEW.size IS NOT OLD.size OR NEW.object_key IS NOT OLD.object_key
+BEGIN
+  SELECT RAISE(ABORT,'cloud_blob_metadata_immutable');
+END;
+
 CREATE TRIGGER cloud_file_reservation_replay BEFORE INSERT ON cloud_file_reservations BEGIN
   SELECT RAISE(ABORT,'cloud_file_account_inactive') WHERE NOT EXISTS(
     SELECT 1 FROM cloud_accounts WHERE id=NEW.account_id AND is_active=1);
