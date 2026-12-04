@@ -102,8 +102,42 @@ und tatsächlich kostenfreier Authbetrieb bleiben Voraussetzungen der Folgearbei
 Am 04.12.2026 wurden alle **19 lokalen Integrationstests** in drei Dateien
 erfolgreich ausgeführt (15,92 Sekunden, fester 90-Sekunden-Gesamttimeout).
 Parallel-Einlösung und später Domain-Rollback wurden zusätzlich unabhängig
-durch den Reviewer bestanden. Ein früherer lokaler Teststart hing ungeklärt;
-der begrenzte anschließende Lauf war erfolgreich, ohne diesen Vorfall als
-abschließend diagnostiziert darzustellen.
+durch den Reviewer bestanden. Diese zunächst erfolgreichen Läufe genügten
+noch nicht zur CI-Abnahme: kalte Teststarts hingen weiterhin, auch mit nur
+einem Testworker. Die anschließende Diagnose und Korrektur stehen unten.
 Der #90-Bundle-Dry-run war ebenfalls erfolgreich: 1834,12 KiB, gzip
 334,55 KiB, ohne Deployment oder Cloud-Ressourcen.
+
+## Cold-Start-Korrektur
+
+Der bisherige Composition-Code erzeugte Better Auth sofort für jeden Request,
+auch für `/health` und öffentliche Registrierung. Better Auth 1.7.29 startet
+dabei in `dist/auth/base.mjs` unmittelbar die asynchrone Contextinitialisierung;
+diese lädt den Kysely-/D1-Adapter dynamisch. Die genannten Routen warteten dieses
+unbenutzte Auth-Promise nicht ab. Das ließ Hintergrundinitialisierung über das
+Ende des Requests hinauslaufen. Der Workers-Testmodullader kann dadurch spätere
+Imports blockieren; ein verwandter Mechanismus ist im
+[Workers-SDK-Issue #16785](https://github.com/cloudflare/workers-sdk/issues/16785)
+beschrieben. Der Fix verändert den produktiven Lifecycle und wärmt keine Tests vor.
+
+`BetterAuthSession` erhält nun eine requestlokale Factory. Erst das tatsächlich
+abgewartete `authenticate` oder `handle` erzeugt die Auth-Instanz; pro Request
+höchstens eine. Es gibt keinen globalen Instanzcache über I/O-Kontexte hinweg.
+Health und Registrierung starten keine unbenutzte Authinitialisierung mehr.
+
+Der markierte Vorher/Nachher-Nachweis verwendete getrennte temporäre Projekte,
+jeweils einen eigenen kalten Vite-Cache und identische Testbytes: erster
+Health-Request, echte Einladungsregistrierung, danach erster Login. Ohne Fix
+waren Health und Registrierung abgeschlossen, der Login scheiterte am
+5-Sekunden-Timeout. Nur mit den zwei Lifecycle-Dateien korrigiert bestand
+derselbe Test in 340 ms. Responsebodies wurden in beiden Varianten vollständig
+gelesen; weder direkter Auth-Handler-Aufruf noch Mock oder Vorinitialisierung
+war beteiligt.
+
+`test/cold-auth.test.js` sichert diesen Ablauf einschließlich anschließendem
+authentifiziertem Fachrequest dauerhaft ab und importiert bewusst keinen
+Better-Auth-Core vor dem ersten RPC-Request. Die vollständige Suite wurde
+danach in weiteren frischen Projekt-/Cachekopien geprüft: **20 Tests bestanden**
+mit normalem Test-Entry in 14,23 Sekunden sowie mit drei parallelen Testworkern
+in 7,35 Sekunden. Keine Tests wurden ausgelassen oder Zeitlimits erhöht.
+Eine erfolgreiche neue CI bleibt Voraussetzung für den Merge.

@@ -106,6 +106,14 @@ synthetischen Secrets; bestehende `.dev.vars` und `.wrangler` bleiben unberührt
 Auch der #90-Dry-run war erfolgreich: 1834,12 KiB, gzip 334,55 KiB;
 kein Deployment und keine Cloud-Ressourcen.
 
+Die anschließende Cold-Start-Korrektur ergänzt eine echte Health→Registrierung→
+Login-Regression ohne Auth-Vorinitialisierung. **20 Tests bestanden** in
+frischen Projekt-/Cachekopien: normaler Test-Entry 14,23 Sekunden, drei
+parallele Testworker 7,35 Sekunden. Der requestlokale Auth-Adapter startet seine
+asynchrone Initialisierung jetzt erst bei einer tatsächlich abgewarteten
+Auth-Operation. Der [Auth-Vertrag](../../Planung/Cloud_Authentifizierung.md)
+enthält den kalten Vorher/Nachher-Nachweis; CI-Abnahme separat prüfen.
+
 Ein lokaler Lauf beweist weder das 10-ms-CPU-Budget von Workers Free noch
 Kostenfreiheit, EU-Verarbeitung oder Wiederherstellbarkeit eines Cloud-Accounts.
 Die [Architekturentscheidung](../../Planung/Cloud_Architekturentscheidung.md)
