@@ -82,7 +82,9 @@ Die erste gezielte Prüfung bestand sieben echte D1-Tests (4,77 Sekunden),
 danach die vollständige bestehende/neue Suite mit **27 bestandenen Tests**
 (14,20 Sekunden). Nach zusätzlicher SQL-Härtung bestanden **acht gezielte
 D1-Tests** (3,56 Sekunden), einschließlich nativer INSERT-Publikation und
-Blob-Metadatenmutation. Alle Daten sind synthetisch und lokal.
+Blob-Metadatenmutation. Die unabhängige Prüfung derselben acht Tests bestand
+in 3,61 Sekunden. Die abschließende vollständige Worker-Suite bestand mit
+**28 Tests** in 14,29 Sekunden. Alle Daten sind synthetisch und lokal.
 
 Offen sind der R2-Stream mit tatsächlicher Größen-/Typ-/Hashprüfung,
 idempotente Uploadbestätigung und Wiederaufnahme nach Abbruch, verwaiste
