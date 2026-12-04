@@ -82,8 +82,21 @@ Ausführung im Unterverzeichnis `cloud/prototype`: `npm ci`, `npm test`,
 Geprüft werden unter anderem parallele Einlösung, deterministische Retries,
 später Gruppenrollback, Signup-Umgehung, inaktive/fehlende Domainzuordnung,
 serverseitige Adminrolle, Passwortwechsel und Widerruf alter Sessions.
-Die CLI ist separat auf `--help` und Remote-Verweigerung smokegeprüft;
-der komplette manuelle CLI-Workflow ist noch kein eigenständiger Betriebsnachweis.
+Die CLI ist auf `--help` und Remote-Verweigerung geprüft. Zusätzlich wurde der
+vollständige lokale Operatorpfad praktisch ausgeführt: CLI-Einladung,
+HTTP-Registrierung und Login, Adminverweigerung vor Rollenvergabe, CLI-
+`grant-admin`, erfolgreiche Adminaktion mit derselben HTTP-Session und Widerruf.
+`node scripts/operator-smoke.mjs` (oder `npm run smoke:operator`) reproduziert
+diesen Ablauf in einem eigenen temporären Projekt mit eigenem D1-State,
+synthetischen Secrets und Loopback-Worker. Source-`.dev.vars`, vorhandener
+`.wrangler`-State und produktive Daten werden nicht übernommen. Die CLI vergibt
+die Rolle tatsächlich selbst; der Smoke schreibt keine Testrolle direkt in D1.
+Codes und Cookies werden nur intern weitergegeben, nicht ausgegeben oder in
+URLs verwendet. CLI-Aufrufe, HTTP und Gesamtablauf haben feste Timeouts; eigene
+Prozesse und temporäre Dateien werden nach Erfolg oder Fehler aufgeräumt.
+Am 04.12.2026 unter Linux erfolgreich: `operatorSmoke: ok`, alle sechs Schritte,
+11,115 Sekunden. Das ist ein lokaler Betriebsnachweis, kein Cloud-Deployment
+oder nativer Windows-Betriebsnachweis.
 Weitere Produktionsabnahme, Secretrotation, Missbrauchslast, OS-Sessionablage
 und tatsächlich kostenfreier Authbetrieb bleiben Voraussetzungen der Folgearbeit.
 Am 04.12.2026 wurden alle **19 lokalen Integrationstests** in drei Dateien

@@ -98,8 +98,11 @@ Auch der aktuelle #89-Dry-run beendete sich erfolgreich ohne Deployment:
 Am 04.12.2026 nach #90: **19 Integrationstests bestanden** in drei Dateien,
 einschließlich Einladungsregistrierung, paralleler Einlösung, Adminrechten,
 Passwortwechsel, Einmalreset, Sessionswiderruf und gemeinsamer CLI-/Admin-
-Invariante zum Widerruf älterer Resetcodes. Der vollständige manuelle
-Operator-CLI-Workflow ist noch kein eigenständiger Betriebsnachweis.
+Invariante zum Widerruf älterer Resetcodes. Zusätzlich wurde der vollständige
+lokale Operator-CLI-Pfad in 11,115 Sekunden praktisch nachgewiesen:
+`node scripts/operator-smoke.mjs` oder `npm run smoke:operator`.
+Der Smoke verwendet ein eigenes temporäres Projekt mit eigenem State und
+synthetischen Secrets; bestehende `.dev.vars` und `.wrangler` bleiben unberührt.
 Auch der #90-Dry-run war erfolgreich: 1834,12 KiB, gzip 334,55 KiB;
 kein Deployment und keine Cloud-Ressourcen.
 
