@@ -1,11 +1,11 @@
-# Dateisynchronisierung: inaktive Metadatengrundlage (#92)
+# Dateisynchronisierung: verifizierter privater Byteflow (#92)
 
-Stand: 04.12.2026. **Geprüfte erste Einheit, keine vollständige #92-Abnahme.**
-Es gibt noch keinen neuen Upload-/Download-HTTP-Pfad, keinen Byte-Transfer und
-keine Änderung der lokalen Desktop-Dateien. Die neuen Domain-/Adaptermodule
-sind ausdrücklich nicht in die HTTP-Komposition eingebunden. Der historische
-Raw-PDF-Prototyp wird erst zusammen mit sicherem Byteflow und angepassten Tests
-abgelöst; er bleibt kein dauerhafter alternativer Uploadweg im fertigen #92.
+Stand: 05.12.2026. **Geprüfte lokale Byte-Einheit, keine vollständige #92-Abnahme.**
+Metadatenreservierung, verifizierter Content-PUT und gebundener Download sind
+in der lokalen Referenz aktiv. Der historische Raw-PDF-POST und seine Helfer
+sind abgelöst; `POST /api/v1/files` liefert 404. Desktop-Dateien werden noch
+nicht verändert. Recovery, Löschung/Restore und atomare lokale Downloads
+bleiben ausdrücklich offen. Keine Cloud-Ressourcen oder Deployments.
 
 ## Metadatenvertrag
 
@@ -25,8 +25,8 @@ serverseitigen Principal beziehungsweise der Rollenregel, nicht aus Client-IDs.
 
 Das sind dezimale Bytegrenzen. Bestehende Bildgrenzen bleiben 4000 × 4000 und
 16.000.000 Pixel; die Metadateneinheit vertraut keinen angegebenen Dimensionen.
-Tatsächlicher Dateityp, Inhalt und Bilddimensionen werden erst an den Bytes
-geprüft, bevor ein späterer Transfer etwas als verfügbar veröffentlichen darf.
+Tatsächlicher Dateityp, Inhalt und Bilddimensionen werden vor Veröffentlichung
+an den empfangenen Bytes geprüft; Metadaten allein stellen keine Verifikation dar.
 
 `binding.mode=existing` verlangt eine tatsächlich vorhandene, lebende Entität
 des passenden Typs im eigenen Account. `mode=staging` verlangt `entityId=null`:
@@ -65,7 +65,8 @@ Ein Blob beginnt als `reserved`; vorgesehen sind `uploading`, `verified`,
 `failed`, `deleted`. Datei-Assets beginnen ausschließlich als `reserved`.
 Ein direkter INSERT mit `available` ist auch auf SQL-Ebene verboten. Nur ein
 geprüftes UPDATE mit gültiger Bindung und passendem verifiziertem Blob kann
-später veröffentlichen; diese spätere Byte-API existiert hier noch nicht.
+veröffentlichen; diesen Übergang führt nun ausschließlich der geprüfte
+Uploadabschluss aus.
 Blob-ID, Account, Hash, Größe und privater Objekt-Key sind nach Anlage
 unveränderlich; Status-/Zeitstempeländerungen bleiben möglich.
 
@@ -86,30 +87,74 @@ Blob-Metadatenmutation. Die unabhängige Prüfung derselben acht Tests bestand
 in 3,61 Sekunden. Die abschließende vollständige Worker-Suite bestand mit
 **28 Tests** in 14,29 Sekunden. Alle Daten sind synthetisch und lokal.
 
-Offen sind der R2-Stream mit tatsächlicher Größen-/Typ-/Hashprüfung,
-idempotente Uploadbestätigung und Wiederaufnahme nach Abbruch, verwaiste
-Objekte, atomar geprüfte Bindung nach Erstimport, sieben Tage Löschung/Restore,
-referenzsicherer Cleanup sowie atomare lokale Downloads mit Prüfsumme und
-Schutz vorhandener PDFs. Lokale Dateien dürfen erst nach bestätigtem Upload
-als gesichert behandelt und nie durch einen ungeprüften Download ersetzt werden.
-Erst diese Folgeeinheiten lösen den bisherigen Raw-Prototyppfad gemeinsam ab.
-Keine Cloud-Ressourcen, kostenpflichtigen Dienste oder Deployments wurden aktiviert.
+## Verifizierter Byteflow
 
-## Geprüfter Ansatz für die nächste Byte-Einheit
+| Route | Zweck |
+| --- | --- |
+| `POST /api/v1/files/reservations` | Atomare Metadatengruppe gemäß obigem Vertrag |
+| `PUT /api/v1/files/:fileId/content` | Raw-Bytes; `X-Upload-Id` als UUID und passender Content-Type |
+| `GET /api/v1/files/:fileId` | Nur eigene, gebundene, verfügbare und verifizierte Datei |
 
-Primärquellenprüfung vom 04.12.2026: Die [R2-Worker-API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
-unterstützt Create-if-absent über `onlyIf: { etagDoesNotMatch: "*" }`;
-eine fehlgeschlagene Vorbedingung liefert `null`, ohne zu speichern.
-`put()` akzeptiert Streams mit bekannter Länge. Nach Transformationen kann
-`FixedLengthStream` diese Länge erzwingen. Die `sha256`-Option lässt R2 die
-empfangenen Bytes gegen den erwarteten Hash prüfen. Eine Copy-/Rename-Methode
-ist im Worker-Binding nicht dokumentiert: temporäres Objekt per `get()` lesen
-und dessen Stream per bedingtem `put()` zum kanonischen Key übertragen.
+Migration `0006_verified_file_uploads.sql` speichert Uploadversuche mit
+requestgebundenem zufälligem Tempkey, CAS-Leasetoken und 60 Sekunden Lease.
+Pro Account/Blob kann nur ein Versuch aktiv sein. Fehlgeschlagene/abgelaufene
+Versuche dürfen mit neuer Lease und neuem Tempkey vollständig neu beginnen;
+parallele Wiederverwendung einer aktiven Lease wird abgewiesen. Dieselbe
+Upload-ID darf nicht für eine andere Datei verwendet werden.
 
-Nächster Ablauf: lease-spezifischer zufälliger Tempkey, tatsächliche Größen-/
-Hash-/Formatprüfung, kanonisches Objekt ausschließlich create-if-absent,
-danach D1-Publikation mit aktuellem Lease-/Generationsvergleich. Bei `null`
-das vorhandene Objekt prüfen, niemals blind überschreiben. Ein verspäteter
-Worker darf einen gemeinsam genutzten kanonischen Key nicht als lokale
-Fehlerbereinigung löschen; dafür braucht es eine eigene Referenz-/Generations-
-prüfung. Diese Byte-Einheit ist noch nicht implementiert oder abgenommen.
+Der Reader verarbeitet den tatsächlichen Requeststream stückweise, prüft die
+exakte reservierte Größe und berechnet SHA-256. Überlauf cancelt den Reader;
+Transportfehler werden abgewartet, der Readerlock wird freigegeben und die
+Lease als fehlgeschlagen markiert. Erst die akzeptierten Bytes werden für
+Formatprüfung und R2-PUT begrenzt materialisiert: höchstens 10.000.000 Bytes,
+bei Bildern 2.000.000 Bytes. Dies ist kein unbegrenzter oder speicherfreier
+Durchreichstream.
+
+PDF-Plausibilität prüft Versionskopf und abschließendes EOF, keinen vollständigen
+PDF-Parser oder Malwarefreiheit. PNG prüft Signatur, Chunklängen/CRC, IHDR,
+Farb-/Bitmodi, Palette, IDAT und IEND. Deflate wird aus kleinen komprimierten
+Inputchunks streamend ausgewertet: exakte Scanlinebytes und Filter einschließlich
+Adam7, ohne ein vollständiges 4000²-RGBA16-Raster zu allozieren. JPEG prüft
+Marker-/Segmentgrenzen, SOF-Komponenten und Maße, SOS-Komponenten sowie
+nichtleere Entropy-Struktur und EOI. Das entspricht einer strukturellen
+Plausibilisierung der bestehenden Logo-Semantik, keiner vollständigen
+JPEG-Pixeldekodierung.
+
+Nur bereits verifizierte Bytes werden zum privaten Tempkey und danach zum
+unveränderlichen kanonischen Key geschrieben. Die [R2-Worker-API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
+wird mit `sha256` und Create-if-absent (`etagDoesNotMatch: "*"`) verwendet.
+Nach dem bedingten PUT wird das tatsächlich gespeicherte kanonische Objekt
+vollständig nach Größe, Hash und Format geprüft, auch wenn es schon existierte.
+Ein fremder/defekter Inhalt unter diesem Key führt zum Konflikt, nie zu blindem
+Überschreiben oder einer Veröffentlichung.
+
+Erst ein D1-Batch mit aktuellem Leasetoken, gültigem Ablauf und erneut geprüfter
+Datei-/Entitätsbindung markiert Blob und gebundene Datei als verifiziert/verfügbar.
+Staging bleibt selbst nach erfolgreichem Upload nicht abrufbar. Ein Fehler im
+späten Publish rollt die DB-Änderungen zurück. Ein verspäteter Versuch kann
+höchstens identische, zuvor geprüfte Bytes conditional anlegen; er überschreibt
+keinen kanonischen Inhalt. Fehlerbereinigung löscht ausschließlich seinen
+privaten Tempkey, niemals einen gemeinsam referenzierten kanonischen Blob.
+
+Downloads prüfen Account, Rolle/Bindung und Verfügbarkeit erneut und lesen den
+R2-Inhalt vor Ausgabe mit demselben Größen-/Hash-/Formatvalidator. Beschädigte
+Cloudbytes werden nicht als erfolgreiche Datei ausgeliefert. Das speichert
+noch keine Dateien auf einem Desktopgerät.
+
+Am 05.12.2026 bestand die vollständige Suite **38 Tests** in 18,19 Sekunden.
+Ein unabhängiger Lauf der Byteflow- und umgestellten Legacy-Integration bestand
+**12 Tests** in 6,43 Sekunden. Enthalten sind echte native D1/R2-Bindings,
+Cross-Account-Zugriffe, parallele Leases, Canonical-exists mit korrupten Bytes,
+verspäteter Publish, Shared-Blob-Schutz, Unknown-Length-Überlauf/Readercancel,
+Transportabbruch und vollständiger Retry, tatsächliche 10.000.000-Byte-PDFs,
+PNG/JPEG/Adam7-Negativfälle und 4000²-RGBA16-Streamingvalidierung.
+
+## Weiterhin offen
+
+Noch nötig sind explizite Crash-/Orphan-Recovery mit referenzsicherem Cleanup,
+Bindung des Erstimport-Stagings, normale Dateilöschung/Restore über sieben Tage,
+Accountpurge sowie atomare lokale Downloads mit temporärer Datei, fsync,
+Prüfsumme und Schutz bereits vorhandener PDFs. Lokale Originale bleiben bis
+bestätigter Übertragung erhalten. Temporäre Restobjekte und gültige kanonische
+Objekte nach abgebrochenem DB-Publish dürfen nicht durch pauschale Bereinigung
+verloren gehen. Erst nach diesen Folgearbeiten und deren Abnahme ist #92 fertig.

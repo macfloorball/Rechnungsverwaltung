@@ -9,4 +9,3 @@ export async function principalFor(request, { auth, accounts }) {
   if (!principal || !principal.active) fail(403, "account_inactive");
   return { accountId: principal.id, subject: identity.subject, admin: principal.admin === true };
 }
-

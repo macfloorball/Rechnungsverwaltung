@@ -10,8 +10,8 @@ export const FILE_ROLES = {
 export const FILE_IMAGE_LIMITS = { maxWidth: 4000, maxHeight: 4000, maxPixels: 16000000 };
 export const NORMAL_FILE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
-// Inactive domain entrypoint. No HTTP handler or R2 upload is enabled by this
-// foundation; byte validation and atomic publication follow in the next unit.
+// Metadata reservation alone never publishes content. The separate leased
+// byte-transfer service validates bytes before the guarded publication step.
 export async function reserveFiles(principal, body, repository) {
   exactKeys(body, ["operationId", "files"]);
   if (!principal || !isUuid(principal.accountId)) fail(401,"unauthorized");
