@@ -106,3 +106,36 @@ test("PNG JPEG and Adam7 bytes are checked and malformed structures are refused"
 test("maximum RGBA16 PNG validates through bounded inflate without a full raster buffer",async()=>{
   await expect(validateContent(image("rgba16-max"),"image/png")).resolves.toBeUndefined();
 });
+
+test("unknown-length stream overrun cancels its reader and never creates a canonical object",async()=>{
+  const who=await user(),file=await reserve(who,pdf),uploadId=uuid();let cancelled=false;
+  const body=new ReadableStream({start(controller){controller.enqueue(pdf.subarray(0,5));controller.enqueue(new Uint8Array(pdf.length));},cancel(){cancelled=true;}});
+  const request=new Request(origin,{method:"PUT",headers:{"Content-Type":"application/pdf"},body});
+  expect(request.headers.has("Content-Length")).toBe(false);
+  const service=new FileTransfers({transfers:new D1FileTransfers(env.DB),reservations:new D1FileReservations(env.DB),objects:new R2ObjectStore(env.FILES)});
+  await expect(service.upload({accountId:who.accountId},file.fileId,uploadId,request)).rejects.toMatchObject({status:413});
+  expect(cancelled).toBe(true);expect(await env.FILES.get(await key(who,file))).toBeNull();
+  expect((await env.DB.prepare("SELECT status FROM cloud_file_uploads WHERE account_id=? AND id=?").bind(who.accountId,uploadId).first()).status).toBe("failed");
+  expect((await send(who,`/api/v1/files/${file.fileId}`)).status).toBe(404);
+});
+
+test("a transport stream error fails the lease and a complete retry safely restarts",async()=>{
+  const who=await user(),file=await reserve(who,pdf),uploadId=uuid();let pulls=0;
+  const body=new ReadableStream({pull(controller){if(pulls++===0)controller.enqueue(pdf.subarray(0,5));else controller.error(new Error("synthetic transport abort"));}});
+  const service=new FileTransfers({transfers:new D1FileTransfers(env.DB),reservations:new D1FileReservations(env.DB),objects:new R2ObjectStore(env.FILES)});
+  await expect(service.upload({accountId:who.accountId},file.fileId,uploadId,new Request(origin,{method:"PUT",headers:{"Content-Type":"application/pdf"},body}))).rejects.toThrow("synthetic transport abort");
+  expect(await env.FILES.get(await key(who,file))).toBeNull();
+  expect((await env.DB.prepare("SELECT status FROM cloud_file_uploads WHERE account_id=? AND id=?").bind(who.accountId,uploadId).first()).status).toBe("failed");
+  expect((await put(who,file,pdf,uploadId)).status).toBe(200);
+  expect(new Uint8Array(await(await send(who,`/api/v1/files/${file.fileId}`)).arrayBuffer())).toEqual(pdf);
+});
+
+test("the exact 10,000,000-byte PDF boundary transfers and verifies successfully",async()=>{
+  const who=await user(),bytes=new Uint8Array(10000000);bytes.fill(32);
+  bytes.set(new TextEncoder().encode("%PDF-1.7\nSynthetic boundary test\n"));
+  bytes.set(new TextEncoder().encode("%%EOF\n"),bytes.length-6);
+  const file=await reserve(who,bytes);
+  expect((await put(who,file,bytes)).status).toBe(200);
+  const downloaded=await send(who,`/api/v1/files/${file.fileId}`);expect(downloaded.status).toBe(200);
+  expect(await sha256(new Uint8Array(await downloaded.arrayBuffer()))).toBe(file.sha256);
+});

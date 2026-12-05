@@ -28,7 +28,7 @@ export class FileTransfers {
       const bytes=await readVerified(request.body,file);
       if(attempt.replay){await this.verifyCanonical(file);return JSON.parse(attempt.receipt_json);}
       await this.transfers.assertLease(principal.accountId,attempt);
-      await this.objects.put(attempt.temp_key,bytes,file.mime_type,file.sha256);tempWritten=true;
+      tempWritten=true;await this.objects.put(attempt.temp_key,bytes,file.mime_type,file.sha256);
       await this.transfers.assertLease(principal.accountId,attempt);
       // Only already validated bytes can ever reach the immutable shared key.
       // A stale request cannot overwrite another attempt's canonical object.

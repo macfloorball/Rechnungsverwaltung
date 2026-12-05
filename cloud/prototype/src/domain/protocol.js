@@ -5,7 +5,6 @@ export class ApiError extends Error {
 }
 export const fail = (status, code) => { throw new ApiError(status, code); };
 export const MAX_GROUP_BYTES = 256 * 1024;
-export const MAX_FILE_BYTES = 1024 * 1024;
 export const isUuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
 export const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 export function exactKeys(value, keys) {

@@ -5,12 +5,15 @@ import { FILE_IMAGE_LIMITS } from "./file-reservations.js";
 export async function readVerified(body,expected) {
   const reader=body?.getReader();if(!reader)fail(400,"file_body_required");
   const chunks=[],hash=createHash("sha256");let size=0;
-  while(true){
-    const {done,value}=await reader.read();if(done)break;
-    size+=value.byteLength;
-    if(size>expected.size){await reader.cancel();fail(413,"file_size_mismatch");}
-    hash.update(value);chunks.push(value);
-  }
+  try{
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      size+=value.byteLength;
+      if(size>expected.size){await reader.cancel();fail(413,"file_size_mismatch");}
+      hash.update(value);chunks.push(value);
+    }
+  }catch(error){await reader.cancel(error).catch(()=>{});throw error;}
+  finally{reader.releaseLock();}
   if(size!==expected.size)fail(400,"file_size_mismatch");
   if(hash.digest("hex")!==expected.sha256)fail(400,"file_hash_mismatch");
   const bytes=new Uint8Array(size);let offset=0;
