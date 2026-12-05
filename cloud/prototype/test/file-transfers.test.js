@@ -139,3 +139,19 @@ test("the exact 10,000,000-byte PDF boundary transfers and verifies successfully
   const downloaded=await send(who,`/api/v1/files/${file.fileId}`);expect(downloaded.status).toBe(200);
   expect(await sha256(new Uint8Array(await downloaded.arrayBuffer()))).toBe(file.sha256);
 });
+
+test.each(["failed","completed"])("upload IDs remain bound to the original file and blob after %s",async state=>{
+  const who=await user(),a=await reserve(who,pdf),uploadId=uuid();
+  const initial=pdf.slice();if(state==="failed")initial[10]^=1;
+  expect((await put(who,a,initial,uploadId)).status).toBe(state==="failed"?400:200);
+  const bytesB=pdf.slice();bytesB[12]^=1;
+  const b=await reserve(who,bytesB);
+  expect(b.blobId).not.toBe(a.blobId);
+  const before=await env.DB.prepare("SELECT file_id,blob_id,lease_token,temp_key,status FROM cloud_file_uploads WHERE account_id=? AND id=?").bind(who.accountId,uploadId).first();
+  expect((await put(who,b,bytesB,uploadId)).status).toBe(409);
+  expect(await env.DB.prepare("SELECT file_id,blob_id,lease_token,temp_key,status FROM cloud_file_uploads WHERE account_id=? AND id=?").bind(who.accountId,uploadId).first()).toEqual(before);
+  expect(await env.FILES.get(await key(who,b))).toBeNull();
+  expect((await env.DB.prepare("SELECT status FROM cloud_file_blobs WHERE account_id=? AND id=?").bind(who.accountId,b.blobId).first()).status).toBe("reserved");
+  expect((await send(who,`/api/v1/files/${b.fileId}`)).status).toBe(404);
+  if(state==="completed")expect(new Uint8Array(await(await send(who,`/api/v1/files/${a.fileId}`)).arrayBuffer())).toEqual(pdf);
+});

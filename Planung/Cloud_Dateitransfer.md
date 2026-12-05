@@ -149,6 +149,13 @@ verspäteter Publish, Shared-Blob-Schutz, Unknown-Length-Überlauf/Readercancel,
 Transportabbruch und vollständiger Retry, tatsächliche 10.000.000-Byte-PDFs,
 PNG/JPEG/Adam7-Negativfälle und 4000²-RGBA16-Streamingvalidierung.
 
+Eine weitere Gegenprobe bindet Upload-IDs ausdrücklich an Datei und Blob:
+fehlgeschlagene sowie abgeschlossene Upload-ID von A kann nicht für B verwendet
+werden. Beide Fälle bestanden bereits mit dem bestehenden SQL-BEFORE-INSERT-
+Guard; zusätzlich sichern nun CAS-WHERE und Replay-Postcondition denselben
+Vertrag im Adapter sichtbar ab. Danach bestanden alle zwölf Byteflow-Tests
+in 4,78 Sekunden, ohne Mutation der alten Lease oder Anlegen eines B-Objekts.
+
 ## Weiterhin offen
 
 Noch nötig sind explizite Crash-/Orphan-Recovery mit referenzsicherem Cleanup,

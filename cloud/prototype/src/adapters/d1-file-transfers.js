@@ -10,11 +10,14 @@ export class D1FileTransfers {
     try {
       const results=await this.database.batch([
         this.database.prepare("UPDATE cloud_file_uploads SET status='expired',updated_at=unixepoch()*1000 WHERE account_id=? AND blob_id=? AND status='active' AND lease_until<=unixepoch()*1000").bind(accountId,file.blob_id),
-        this.database.prepare("INSERT INTO cloud_file_uploads(account_id,id,file_id,blob_id,lease_token,temp_key,status,lease_until) VALUES(?,?,?,?,?,?,'active',unixepoch()*1000+60000) ON CONFLICT(account_id,id) DO UPDATE SET lease_token=excluded.lease_token,temp_key=excluded.temp_key,status='active',lease_until=excluded.lease_until,updated_at=unixepoch()*1000 WHERE cloud_file_uploads.status IN('failed','expired')")
+        this.database.prepare("INSERT INTO cloud_file_uploads(account_id,id,file_id,blob_id,lease_token,temp_key,status,lease_until) VALUES(?,?,?,?,?,?,'active',unixepoch()*1000+60000) ON CONFLICT(account_id,id) DO UPDATE SET lease_token=excluded.lease_token,temp_key=excluded.temp_key,status='active',lease_until=excluded.lease_until,updated_at=unixepoch()*1000 WHERE cloud_file_uploads.status IN('failed','expired') AND cloud_file_uploads.file_id=excluded.file_id AND cloud_file_uploads.blob_id=excluded.blob_id")
           .bind(accountId,uploadId,file.id,file.blob_id,token,tempKey),
         this.database.prepare("SELECT * FROM cloud_file_uploads WHERE account_id=? AND id=?").bind(accountId,uploadId),
       ]);
       const row=results[2].results[0];
+      // The SQL BEFORE INSERT trigger already rejects cross-file ID reuse;
+      // keep the CAS predicate and replay postcondition explicit as well.
+      if(!row||row.file_id!==file.id||row.blob_id!==file.blob_id)fail(409,"upload_conflict");
       if(row.status==='completed')return {...row,replay:true};
       if(row.lease_token!==token)fail(409,"upload_busy");
       return row;
