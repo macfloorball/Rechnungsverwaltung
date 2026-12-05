@@ -166,6 +166,26 @@ Dokumentationsabschluss ist als `0df5f7c` gesichert und unabhängig geprüft;
 der aktuelle PR-CI-Lauf wird vor der Übergabe geprüft. Alle lokalen
 Testprozesse sind nach dem Handoff beendet.
 
+Abschließende Absicherung `188f3b4`: Upload-ID zusätzlich im Adapter-CAS und
+vor Replay explizit an Datei/Blob gebunden. Die vermutete Fehlzuordnung war
+bereits durch den vorhandenen BEFORE-INSERT-SQL-Trigger verhindert; zwei
+Gegenproben bestanden vor der Änderung. Danach bestanden alle zwölf gezielten
+Byteflowtests (4,78 Sekunden), Source-Review ohne Befund. Keine bestätigte
+Sicherheitslücke. Der letzte vollständige lokale Lauf hatte 38 Tests; die
+aktuelle CI erwartet mit den beiden Regressionen insgesamt 40 Tests.
+Der vorherige CI-Lauf auf `c3042a8` war vollständig grün; den neuen Lauf nach
+diesem abschließenden Commit beim Fortsetzen gesondert prüfen.
+
+Recovery-Audit für die nächste Einheit: Fehler beim Löschen eigener Tempkeys
+werden derzeit unterdrückt; bei Retry kann `begin()` einen älteren Tempkey
+überschreiben. Deshalb dauerhafte Attempt-Historie/Cleanup-Aufträge ergänzen,
+bevor verlässliche Orphan-Recovery behauptet wird. Die Frist für unvollständiges,
+nie gebundenes Staging ist beim Nutzer angefragt und noch nicht entschieden;
+sie ist nicht automatisch identisch mit sieben Tagen für normale Löschungen.
+Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
+zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
+vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
+
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
 05.12.2026 **35 Minuten** freigegeben: 19:15:13 bis 19:50:13 UTC
 (20:15:13 bis 20:50:13 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
