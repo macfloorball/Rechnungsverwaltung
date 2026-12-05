@@ -44,18 +44,6 @@ export class D1SyncRepository {
   }
 }
 
-export class D1FileRepository {
-  constructor(database) { this.database = database; }
-  async insert(accountId, file) {
-    await this.database.prepare("INSERT INTO cloud_files(id,account_id,object_key,sha256,size,created_at) VALUES(?,?,?,?,?,?)")
-      .bind(file.id, accountId, file.key, file.sha256, file.size, new Date().toISOString()).run();
-  }
-  async find(accountId, id) {
-    const row = await this.database.prepare("SELECT object_key,sha256 FROM cloud_files WHERE account_id=? AND id=?").bind(accountId, id).first();
-    return row ? { key: row.object_key, sha256: row.sha256 } : null;
-  }
-}
-
 export class D1RateLimiter {
   constructor(database) { this.database = database; }
   async consume(accountId, now = Date.now()) {

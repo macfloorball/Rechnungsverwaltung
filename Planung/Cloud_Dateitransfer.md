@@ -1,0 +1,167 @@
+# Dateisynchronisierung: verifizierter privater Byteflow (#92)
+
+Stand: 05.12.2026. **Geprüfte lokale Byte-Einheit, keine vollständige #92-Abnahme.**
+Metadatenreservierung, verifizierter Content-PUT und gebundener Download sind
+in der lokalen Referenz aktiv. Der historische Raw-PDF-POST und seine Helfer
+sind abgelöst; `POST /api/v1/files` liefert 404. Desktop-Dateien werden noch
+nicht verändert. Recovery, Löschung/Restore und atomare lokale Downloads
+bleiben ausdrücklich offen. Keine Cloud-Ressourcen oder Deployments.
+
+## Metadatenvertrag
+
+`reserveFiles(principal, body, repository)` akzeptiert eine UUID `operationId`
+und ein geordnetes Array `files` mit höchstens 100 Einträgen. Jeder Eintrag
+enthält exakt `fileId` (stabile UUID), `role`, `mimeType`, `size`, `sha256` und
+`binding: {mode, entityId}`. Account und erwarteter Entitätstyp kommen vom
+serverseitigen Principal beziehungsweise der Rollenregel, nicht aus Client-IDs.
+
+| Rolle | Entität | MIME | Höchstgröße |
+| --- | --- | --- | --- |
+| `invoice_pdf` | Rechnung | `application/pdf` | 10.000.000 Bytes |
+| `profile_logo` | Profil | PNG/JPEG | 2.000.000 Bytes |
+| `invoice_logo_snapshot` | Rechnung | PNG/JPEG | 2.000.000 Bytes |
+| `profile_signature` | Profil | PNG | 2.000.000 Bytes |
+| `invoice_signature` | Rechnung | PNG | 2.000.000 Bytes |
+
+Das sind dezimale Bytegrenzen. Bestehende Bildgrenzen bleiben 4000 × 4000 und
+16.000.000 Pixel; die Metadateneinheit vertraut keinen angegebenen Dimensionen.
+Tatsächlicher Dateityp, Inhalt und Bilddimensionen werden vor Veröffentlichung
+an den empfangenen Bytes geprüft; Metadaten allein stellen keine Verifikation dar.
+
+`binding.mode=existing` verlangt eine tatsächlich vorhandene, lebende Entität
+des passenden Typs im eigenen Account. `mode=staging` verlangt `entityId=null`:
+noch nicht synchronisierte Entitäten beanspruchen keine fremden oder bloß
+behaupteten IDs. Ungebundenes Staging ist nicht abrufbar, auch wenn identische
+Bytes bereits als anderer Blob verifiziert wären. Erst die spätere atomare
+Bindung gegen importierte, geprüfte Entitäten und ein verifiziertes Objekt
+kann Verfügbarkeit herstellen.
+
+Die erstmalige Metadatenbindung einer bereits vorhandenen finalen Rechnung
+oder eines archivierten Profils ist zulässig und verändert keine Fachdaten,
+Rechnungssnapshots oder Versionsstände. Eine spätere abweichende Ersetzung
+bereits gebundener historischer Dateien wird verweigert; explizite Revisionen
+gehören zu #93. Ein anderes Profil-/Rechnungsobjekt desselben Accounts wird
+nicht allein aufgrund eines übermittelten lokalen Zahlenwerts angenommen.
+
+## Transaktion und Status
+
+Migration `0005_file_reservations.sql` gehört ausschließlich zur Referenz-D1:
+
+- `cloud_file_blobs`: accountinterne Deduplizierung durch Unique Constraint auf
+  Account, SHA-256 und Größe; zufällige private Objekt-Keys und Zeitstempel.
+- `cloud_file_assets`: stabile Datei-IDs, Rolle, Bindung und Referenz auf den
+  Blob. Mehrere logische Dateien können denselben accountinternen Blob teilen.
+- `cloud_file_reservations`: unveränderlich an kanonischen Requestinhalt und
+  Arrayreihenfolge gebundene Operation-ID mit gespeichertem Receipt.
+
+Ein nativer D1-Batch und SQL-Trigger prüfen Bindungen und erfassen alle drei
+Bestände atomar. Ein später Slotkonflikt rollt auch zuvor angelegte Blobs und
+das Receipt zurück. Identischer Retry liefert dasselbe Receipt; geänderter
+Inhalt oder andere Reihenfolge unter derselben ID wird abgewiesen. Identische
+IDs/Hashes verschiedener Accounts kollidieren nicht und teilen kein Objekt.
+Öffentliche Receipts enthalten keine privaten Objekt-Keys.
+
+Ein Blob beginnt als `reserved`; vorgesehen sind `uploading`, `verified`,
+`failed`, `deleted`. Datei-Assets beginnen ausschließlich als `reserved`.
+Ein direkter INSERT mit `available` ist auch auf SQL-Ebene verboten. Nur ein
+geprüftes UPDATE mit gültiger Bindung und passendem verifiziertem Blob kann
+veröffentlichen; diesen Übergang führt nun ausschließlich der geprüfte
+Uploadabschluss aus.
+Blob-ID, Account, Hash, Größe und privater Objekt-Key sind nach Anlage
+unveränderlich; Status-/Zeitstempeländerungen bleiben möglich.
+
+Normale Dateilöschung sieht sieben Tage Wiederherstellbarkeit vor. Das Schema
+verlangt bei `deleted` genau `purge_after = deleted_at + 604800000` Millisekunden.
+Es gibt noch keine Lösch-/Restore-HTTP-API und keinen automatischen Cleanup.
+Spätere Blob-Bereinigung muss alle gemeinsamen Datei-Referenzen und deren
+Aufbewahrung berücksichtigen; historische Bindungsnachweise dürfen nicht
+unbemerkt verschwinden. Vollständige Accountlöschung wird separat in #94 geprüft.
+
+## Prüfung und verbleibende Schritte
+
+Die erste gezielte Prüfung bestand sieben echte D1-Tests (4,77 Sekunden),
+danach die vollständige bestehende/neue Suite mit **27 bestandenen Tests**
+(14,20 Sekunden). Nach zusätzlicher SQL-Härtung bestanden **acht gezielte
+D1-Tests** (3,56 Sekunden), einschließlich nativer INSERT-Publikation und
+Blob-Metadatenmutation. Die unabhängige Prüfung derselben acht Tests bestand
+in 3,61 Sekunden. Die abschließende vollständige Worker-Suite bestand mit
+**28 Tests** in 14,29 Sekunden. Alle Daten sind synthetisch und lokal.
+
+## Verifizierter Byteflow
+
+| Route | Zweck |
+| --- | --- |
+| `POST /api/v1/files/reservations` | Atomare Metadatengruppe gemäß obigem Vertrag |
+| `PUT /api/v1/files/:fileId/content` | Raw-Bytes; `X-Upload-Id` als UUID und passender Content-Type |
+| `GET /api/v1/files/:fileId` | Nur eigene, gebundene, verfügbare und verifizierte Datei |
+
+Migration `0006_verified_file_uploads.sql` speichert Uploadversuche mit
+requestgebundenem zufälligem Tempkey, CAS-Leasetoken und 60 Sekunden Lease.
+Pro Account/Blob kann nur ein Versuch aktiv sein. Fehlgeschlagene/abgelaufene
+Versuche dürfen mit neuer Lease und neuem Tempkey vollständig neu beginnen;
+parallele Wiederverwendung einer aktiven Lease wird abgewiesen. Dieselbe
+Upload-ID darf nicht für eine andere Datei verwendet werden.
+
+Der Reader verarbeitet den tatsächlichen Requeststream stückweise, prüft die
+exakte reservierte Größe und berechnet SHA-256. Überlauf cancelt den Reader;
+Transportfehler werden abgewartet, der Readerlock wird freigegeben und die
+Lease als fehlgeschlagen markiert. Erst die akzeptierten Bytes werden für
+Formatprüfung und R2-PUT begrenzt materialisiert: höchstens 10.000.000 Bytes,
+bei Bildern 2.000.000 Bytes. Dies ist kein unbegrenzter oder speicherfreier
+Durchreichstream.
+
+PDF-Plausibilität prüft Versionskopf und abschließendes EOF, keinen vollständigen
+PDF-Parser oder Malwarefreiheit. PNG prüft Signatur, Chunklängen/CRC, IHDR,
+Farb-/Bitmodi, Palette, IDAT und IEND. Deflate wird aus kleinen komprimierten
+Inputchunks streamend ausgewertet: exakte Scanlinebytes und Filter einschließlich
+Adam7, ohne ein vollständiges 4000²-RGBA16-Raster zu allozieren. JPEG prüft
+Marker-/Segmentgrenzen, SOF-Komponenten und Maße, SOS-Komponenten sowie
+nichtleere Entropy-Struktur und EOI. Das entspricht einer strukturellen
+Plausibilisierung der bestehenden Logo-Semantik, keiner vollständigen
+JPEG-Pixeldekodierung.
+
+Nur bereits verifizierte Bytes werden zum privaten Tempkey und danach zum
+unveränderlichen kanonischen Key geschrieben. Die [R2-Worker-API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
+wird mit `sha256` und Create-if-absent (`etagDoesNotMatch: "*"`) verwendet.
+Nach dem bedingten PUT wird das tatsächlich gespeicherte kanonische Objekt
+vollständig nach Größe, Hash und Format geprüft, auch wenn es schon existierte.
+Ein fremder/defekter Inhalt unter diesem Key führt zum Konflikt, nie zu blindem
+Überschreiben oder einer Veröffentlichung.
+
+Erst ein D1-Batch mit aktuellem Leasetoken, gültigem Ablauf und erneut geprüfter
+Datei-/Entitätsbindung markiert Blob und gebundene Datei als verifiziert/verfügbar.
+Staging bleibt selbst nach erfolgreichem Upload nicht abrufbar. Ein Fehler im
+späten Publish rollt die DB-Änderungen zurück. Ein verspäteter Versuch kann
+höchstens identische, zuvor geprüfte Bytes conditional anlegen; er überschreibt
+keinen kanonischen Inhalt. Fehlerbereinigung löscht ausschließlich seinen
+privaten Tempkey, niemals einen gemeinsam referenzierten kanonischen Blob.
+
+Downloads prüfen Account, Rolle/Bindung und Verfügbarkeit erneut und lesen den
+R2-Inhalt vor Ausgabe mit demselben Größen-/Hash-/Formatvalidator. Beschädigte
+Cloudbytes werden nicht als erfolgreiche Datei ausgeliefert. Das speichert
+noch keine Dateien auf einem Desktopgerät.
+
+Am 05.12.2026 bestand die vollständige Suite **38 Tests** in 18,19 Sekunden.
+Ein unabhängiger Lauf der Byteflow- und umgestellten Legacy-Integration bestand
+**12 Tests** in 6,43 Sekunden. Enthalten sind echte native D1/R2-Bindings,
+Cross-Account-Zugriffe, parallele Leases, Canonical-exists mit korrupten Bytes,
+verspäteter Publish, Shared-Blob-Schutz, Unknown-Length-Überlauf/Readercancel,
+Transportabbruch und vollständiger Retry, tatsächliche 10.000.000-Byte-PDFs,
+PNG/JPEG/Adam7-Negativfälle und 4000²-RGBA16-Streamingvalidierung.
+
+Eine weitere Gegenprobe bindet Upload-IDs ausdrücklich an Datei und Blob:
+fehlgeschlagene sowie abgeschlossene Upload-ID von A kann nicht für B verwendet
+werden. Beide Fälle bestanden bereits mit dem bestehenden SQL-BEFORE-INSERT-
+Guard; zusätzlich sichern nun CAS-WHERE und Replay-Postcondition denselben
+Vertrag im Adapter sichtbar ab. Danach bestanden alle zwölf Byteflow-Tests
+in 4,78 Sekunden, ohne Mutation der alten Lease oder Anlegen eines B-Objekts.
+
+## Weiterhin offen
+
+Noch nötig sind explizite Crash-/Orphan-Recovery mit referenzsicherem Cleanup,
+Bindung des Erstimport-Stagings, normale Dateilöschung/Restore über sieben Tage,
+Accountpurge sowie atomare lokale Downloads mit temporärer Datei, fsync,
+Prüfsumme und Schutz bereits vorhandener PDFs. Lokale Originale bleiben bis
+bestätigter Übertragung erhalten. Temporäre Restobjekte und gültige kanonische
+Objekte nach abgebrochenem DB-Publish dürfen nicht durch pauschale Bereinigung
+verloren gehen. Erst nach diesen Folgearbeiten und deren Abnahme ist #92 fertig.

@@ -31,8 +31,17 @@ kollidieren nicht.
 | `GET /api/v1/me` | Auth-Subject als `id` und serverseitige `accountId` |
 | `POST /api/v1/sync/operations` | Vollständige atomare Gruppe; gespeichertes Receipt |
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |
-| `POST /api/v1/files` | Lokales PDF bis 1 MiB; Datei-ID, Größe, SHA-256 |
-| `GET /api/v1/files/:id` | Datei nach Account-/Eigentumsprüfung |
+| `POST /api/v1/files/reservations` | Accountgebundene Datei-Reservierungsgruppe; Metadaten und Idempotenz |
+| `PUT /api/v1/files/:id/content` | Verifizierter Byte-Upload mit UUID im Header `X-Upload-Id` |
+| `GET /api/v1/files/:id` | Gebundene, verfügbare Datei nach Account-, Inhalts- und Prüfsummenprüfung |
+
+Der frühere ungebundene `POST /api/v1/files`-Raw-Upload wird nicht mehr angeboten
+(404). Cloud-PDFs sind auf 10.000.000 Bytes begrenzt, Logos/Signaturen auf
+2.000.000 Bytes. Die Reservierung bindet Rolle, MIME-Typ, Größe und SHA-256;
+der Upload muss dazu passen. Ungebundene Stagingdateien bleiben auch nach
+verifizierter Byteübertragung nicht herunterladbar. Einzelheiten und noch
+fehlende Recovery-/Restore-/Importfunktionen stehen im
+[Dateitransfer-Vertrag](Cloud_Dateitransfer.md).
 
 Schreibende Anfragen verlangen exakt den konfigurierten Origin
 `http://localhost:8787`. Der Sync-POST verlangt `application/json` und dieses

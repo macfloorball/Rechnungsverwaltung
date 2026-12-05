@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 04.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 05.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -83,7 +83,7 @@ Die Teilbranches #87, #88 und #89 sind nach Prüfung der vollständigen Merges
 und Worktree-Nutzung lokal und remote gelöscht. Integrationsbranches und der
 aktive fremde Worktree bleiben erhalten.
 
-## Laufender Schritt
+## Erledigt: Einladungsgeschützte Accounts
 
 [#90](https://github.com/macfloorball/Rechnungsverwaltung/issues/90), Branch
 `90-sub-issue-authentifizierung-und-einladungssystem`.
@@ -121,19 +121,78 @@ bestanden jeweils alle 20 Tests: normal 14,23 Sekunden, mit drei parallelen
 Testworkern 7,35 Sekunden. Keine Warmups, Mocks oder Test-Skips. Unabhängig
 bestand anschließend nur die isolierte Coldprobe in einem neuen Projekt
 (4,37 Sekunden) sowie der echte Operator-Smoke nach Fix (6,843 Sekunden).
-Review ohne Blocker; neue CI steht vor dem Merge noch aus.
+Review ohne Blocker; die anschließende neue CI war vollständig erfolgreich.
 Gleichzeitige fachliche CAS-Tests bleiben gleichzeitig; der Operator-Smoke
 wird ebenfalls eigenständig in CI ausgeführt.
 
-**#90 bleibt bis zur erfolgreichen aktuellen CI und dem verifizierten Merge
-offen.** PR #104 enthält den Stand; vor Fortsetzung tatsächlichen GitHub-Status
-prüfen, keine Produktivfreigabe behaupten.
+[PR #104](https://github.com/macfloorball/Rechnungsverwaltung/pull/104) ist nach
+grüner Windows-/Linux-/Worker-CI integriert: Merge
+`1adb7f4f7815fd7de97eb464abd355ed8cc9bc63`. #90 ist geschlossen und sein
+vollständig gemergter, nicht mehr benötigter Teilbranch lokal und remote
+gelöscht. Das ist keine Produktiv- oder Anbieterfreigabe.
 
-Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
-erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
-(18:48:51 bis 19:18:51 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten. Zunächst den Lifecyclefix
-abschließen, danach #92 beginnen, falls die Zeit reicht.
+## Laufender Schritt
+
+[#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92), Branch
+`92-sub-issue-pdf-und-dateisynchronisierung-ueber-privaten-objektspeicher`.
+
+Erste Einheit: additive Datei-/Blob-/Importstaging-Reservierungen mit
+Accountbindung, stabilen IDs, Idempotenz und Statusinvarianten. Sie war zunächst
+intern und inaktiv; die folgende Byte-Einheit aktiviert jetzt neue geprüfte
+Reservierungs-/Upload-/Downloadrouten und ersetzt den ungebundenen Raw-Upload.
+Das Issue bleibt bis zur vollständigen Recovery, Importbindung, siebentägigen
+Löschung/Wiederherstellung und atomaren lokalen Downloads offen.
+
+Diese erste Einheit ist als `dbce445` gesichert, die SQL-Härtung als
+`705e25e`, der Nachweis als `21eb549`. Die vollständige lokale Cloud-Suite
+bestand anschließend **28 Tests** (14,29 Sekunden). Acht echte D1-Tests
+wurden unabhängig bestanden (3,61 Sekunden). Review ohne offene Blocker
+für diese damalige inaktive Grundlage.
+Details und fehlende Folgeeinheiten: [Dateitransfer](Cloud_Dateitransfer.md).
+[PR-Entwurf #106](https://github.com/macfloorball/Rechnungsverwaltung/pull/106)
+sichert die Grundlage; dessen letzte Metadaten-CI war vollständig grün.
+#92 nicht schließen oder als vollständige Dateisynchronisierung darstellen.
+
+Neue Byte-Einheit: `d484646` und `1bba6a5` sichern Uploadversuche mit Lease/CAS,
+private Tempkeys, echte Größen-/Hash-/Formatprüfung und geschützte kanonische
+Veröffentlichung. Verfügbare Downloads werden geprüft; Staging bleibt privat,
+Raw-POST und alte Helfer sind entfernt. Unknown-Length-Overrun und Streamabbruch
+räumen Reader/Tempzustand auf; Retry gelingt ohne Veränderung bestehender Blobs.
+PNG wird begrenzt streamend geprüft, einschließlich großer 16-Bit-/Adam7-Bilder;
+JPEG-Strukturprüfung ist ausdrücklich kein vollständiger Pixeldecoder.
+Die Gesamtsuite besteht **38 Tests** (18,19 Sekunden); zwölf Byte-/Streaming-
+Tests wurden unabhängig bestanden (6,43 Sekunden). Review ohne Sourceblocker.
+Dokumentationsabschluss ist als `0df5f7c` gesichert und unabhängig geprüft;
+der aktuelle PR-CI-Lauf wird vor der Übergabe geprüft. Alle lokalen
+Testprozesse sind nach dem Handoff beendet.
+
+Abschließende Absicherung `188f3b4`: Upload-ID zusätzlich im Adapter-CAS und
+vor Replay explizit an Datei/Blob gebunden. Die vermutete Fehlzuordnung war
+bereits durch den vorhandenen BEFORE-INSERT-SQL-Trigger verhindert; zwei
+Gegenproben bestanden vor der Änderung. Danach bestanden alle zwölf gezielten
+Byteflowtests (4,78 Sekunden), Source-Review ohne Befund. Keine bestätigte
+Sicherheitslücke. Der letzte vollständige lokale Lauf hatte 38 Tests; die
+aktuelle CI erwartet mit den beiden Regressionen insgesamt 40 Tests.
+Der vorherige CI-Lauf auf `c3042a8` war vollständig grün; den neuen Lauf nach
+diesem abschließenden Commit beim Fortsetzen gesondert prüfen.
+
+Recovery-Audit für die nächste Einheit: Fehler beim Löschen eigener Tempkeys
+werden derzeit unterdrückt; bei Retry kann `begin()` einen älteren Tempkey
+überschreiben. Deshalb dauerhafte Attempt-Historie/Cleanup-Aufträge ergänzen,
+bevor verlässliche Orphan-Recovery behauptet wird. Die Frist für unvollständiges,
+nie gebundenes Staging ist beim Nutzer angefragt und noch nicht entschieden;
+sie ist nicht automatisch identisch mit sieben Tagen für normale Löschungen.
+Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
+zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
+vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
+
+Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
+05.12.2026 **35 Minuten** freigegeben: 19:15:13 bis 19:50:13 UTC
+(20:15:13 bis 20:50:13 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 19:48 UTC keine neuen langen
+Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Byte-Transfer-Einheit
+mit Upload-Lease, privaten Tempkeys, Hash-/Formatprüfung und geschützter
+Veröffentlichung. Keine Cloud-Ressourcen anlegen.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -143,14 +202,15 @@ oder dauerhafte Kostenfreiheit zugesagt.
 
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   zuerst den Lifecyclefix mit kaltem Cache und voller Regression prüfen;
-   Operator-Gesamtpfad nach der Produktänderung erneut passend bestätigen.
+   aktuellen Byte-Transfer-/CI-Stand prüfen, danach atomare Importbindung,
+   verwaiste-Objekt-Recovery, Löschung/Restore/Cleanup und lokale atomare
+   Downloads mit Prüfsumme ergänzen. Keine Vollabnahme von #92 vorwegnehmen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
+   Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
-4. Dann #92, #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
+4. Dann #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.
