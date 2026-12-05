@@ -136,22 +136,35 @@ gelöscht. Das ist keine Produktiv- oder Anbieterfreigabe.
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92), Branch
 `92-sub-issue-pdf-und-dateisynchronisierung-ueber-privaten-objektspeicher`.
 
-Erste Einheit: additive interne Datei-/Blob-/Importstaging-Reservierungen mit
-Accountbindung, stabilen IDs, Idempotenz und Statusinvarianten. Noch keine
-HTTP-Aktivierung oder vollständige Dateiübertragung. Der alte ungebundene
-Prototyp-Upload wird erst gemeinsam mit dem sicheren Byte-/Routenablauf
-abgelöst; er darf kein dauerhafter Bypass des fertigen #92 werden. Das Issue
-bleibt bis zu Transfer, Recovery und atomaren lokalen Downloads offen.
+Erste Einheit: additive Datei-/Blob-/Importstaging-Reservierungen mit
+Accountbindung, stabilen IDs, Idempotenz und Statusinvarianten. Sie war zunächst
+intern und inaktiv; die folgende Byte-Einheit aktiviert jetzt neue geprüfte
+Reservierungs-/Upload-/Downloadrouten und ersetzt den ungebundenen Raw-Upload.
+Das Issue bleibt bis zur vollständigen Recovery, Importbindung, siebentägigen
+Löschung/Wiederherstellung und atomaren lokalen Downloads offen.
 
 Diese erste Einheit ist als `dbce445` gesichert, die SQL-Härtung als
 `705e25e`, der Nachweis als `21eb549`. Die vollständige lokale Cloud-Suite
 bestand anschließend **28 Tests** (14,29 Sekunden). Acht echte D1-Tests
 wurden unabhängig bestanden (3,61 Sekunden). Review ohne offene Blocker
-für diese inaktive Grundlage. Es gibt keinen neuen HTTP-/Bytepfad.
+für diese damalige inaktive Grundlage.
 Details und fehlende Folgeeinheiten: [Dateitransfer](Cloud_Dateitransfer.md).
 [PR-Entwurf #106](https://github.com/macfloorball/Rechnungsverwaltung/pull/106)
 sichert die Grundlage; dessen letzte Metadaten-CI war vollständig grün.
 #92 nicht schließen oder als vollständige Dateisynchronisierung darstellen.
+
+Neue Byte-Einheit: `d484646` und `1bba6a5` sichern Uploadversuche mit Lease/CAS,
+private Tempkeys, echte Größen-/Hash-/Formatprüfung und geschützte kanonische
+Veröffentlichung. Verfügbare Downloads werden geprüft; Staging bleibt privat,
+Raw-POST und alte Helfer sind entfernt. Unknown-Length-Overrun und Streamabbruch
+räumen Reader/Tempzustand auf; Retry gelingt ohne Veränderung bestehender Blobs.
+PNG wird begrenzt streamend geprüft, einschließlich großer 16-Bit-/Adam7-Bilder;
+JPEG-Strukturprüfung ist ausdrücklich kein vollständiger Pixeldecoder.
+Die Gesamtsuite besteht **38 Tests** (18,19 Sekunden); zwölf Byte-/Streaming-
+Tests wurden unabhängig bestanden (6,43 Sekunden). Review ohne Sourceblocker.
+Dokumentationsabschluss ist als `0df5f7c` gesichert und unabhängig geprüft;
+der aktuelle PR-CI-Lauf wird vor der Übergabe geprüft. Alle lokalen
+Testprozesse sind nach dem Handoff beendet.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
 05.12.2026 **35 Minuten** freigegeben: 19:15:13 bis 19:50:13 UTC
@@ -172,8 +185,9 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   Metadaten-/Reservierungseinheit prüfen und committen, danach sicheren
-   Byte-Transfer, Hash-/Formatprüfung und Recovery ergänzen.
+   aktuellen Byte-Transfer-/CI-Stand prüfen, danach atomare Importbindung,
+   verwaiste-Objekt-Recovery, Löschung/Restore/Cleanup und lokale atomare
+   Downloads mit Prüfsumme ergänzen. Keine Vollabnahme von #92 vorwegnehmen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
    Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
