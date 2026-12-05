@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 04.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 05.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -149,14 +149,17 @@ bestand anschließend **28 Tests** (14,29 Sekunden). Acht echte D1-Tests
 wurden unabhängig bestanden (3,61 Sekunden). Review ohne offene Blocker
 für diese inaktive Grundlage. Es gibt keinen neuen HTTP-/Bytepfad.
 Details und fehlende Folgeeinheiten: [Dateitransfer](Cloud_Dateitransfer.md).
-Ein PR-Entwurf sichert die Grundlage; #92 nicht schließen oder als vollständige
-Dateisynchronisierung darstellen, auch wenn dessen CI erfolgreich ist.
+[PR-Entwurf #106](https://github.com/macfloorball/Rechnungsverwaltung/pull/106)
+sichert die Grundlage; dessen letzte Metadaten-CI war vollständig grün.
+#92 nicht schließen oder als vollständige Dateisynchronisierung darstellen.
 
-Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
-erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
-(18:48:51 bis 19:18:51 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten. Zunächst den Lifecyclefix
-abschließen, danach #92 beginnen, falls die Zeit reicht.
+Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
+05.12.2026 **35 Minuten** freigegeben: 19:15:13 bis 19:50:13 UTC
+(20:15:13 bis 20:50:13 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 19:48 UTC keine neuen langen
+Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Byte-Transfer-Einheit
+mit Upload-Lease, privaten Tempkeys, Hash-/Formatprüfung und geschützter
+Veröffentlichung. Keine Cloud-Ressourcen anlegen.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
