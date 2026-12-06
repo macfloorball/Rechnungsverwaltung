@@ -1,6 +1,6 @@
-# Geplante Dateibereinigung – offene Teile von Issue #92
+# Dateibereinigung – implementierte Teilstufe und offene Teile von Issue #92
 
-Stand: 06.12.2026. **Planungsnotiz, keine implementierte Ablaufmarkierung oder physische Löschung.** Server-Byteflow, lokale Downloadprimitive und Ende-zu-Ende-Smoke rechtfertigen allein keinen Abschluss von #92.
+Stand: 06.12.2026. **Staging-Ablaufmarkierung lokal implementiert und unabhängig geprüft; keine physische Objektlöschung.** Server-Byteflow, lokale Downloadprimitive und Ende-zu-Ende-Smoke rechtfertigen allein keinen Abschluss von #92.
 
 ## Bestätigte Fristen und getrennte Fälle
 
@@ -8,19 +8,23 @@ Stand: 06.12.2026. **Planungsnotiz, keine implementierte Ablaufmarkierung oder p
 - Ungebundenes Staging: sieben Tage seit letzter akzeptierter serverseitiger Aktivität. Nicht mit dem normalen Papierkorb gleichsetzen und nicht nach Ablauf erneut sieben Tage gewähren.
 - Private Upload-Tempkeys: eigene Attempt-Historie und wiederholbare Cleanup-Aufträge; keine stillschweigende Anwendung der Stagingfrist auf laufende R2-Schreibvorgänge.
 
-## Nächste sichere Teilstufe: Staging-Ablauf ohne Objektlöschung
+## Implementierte Teilstufe: Staging-Ablauf ohne Objektlöschung
 
-Neue versionierte Migration mit eigener `staging_activity_at`-Zeit und unveränderlichem Ablaufledger je Account/File-ID. Bestehende Werte konservativ aus Asset-Erstellung/-Änderung und `cloud_file_uploads.updated_at` initialisieren. Die Attempt-Historie hat derzeit keinen reinen Erstellungszeitpunkt; ihr auch durch Cleanup verändertes `updated_at` darf nicht als Nutzeraktivität dienen.
+Migration `0010_staging_expiry.sql` ergänzt `staging_activity_at` und das Ablaufledger `cloud_file_staging_expirations` je Account/File-ID. Bestehende Werte werden konservativ aus Asset-Erstellung/-Änderung und `cloud_file_uploads.updated_at` initialisiert. Die Attempt-Historie hat derzeit keinen reinen Erstellungszeitpunkt; ihr auch durch Cleanup verändertes `updated_at` darf nicht als Nutzeraktivität dienen.
 
-Künftige Aktivität nur bei akzeptiertem Uploadbeginn/Retry sowie erfolgreicher Finalisierung aktualisieren, ausdrücklich nicht durch GET, Cleanup, abgewiesene Metadaten oder bloßen Replay eines abgeschlossenen Auftrags. Der Uploadbeginn ist dabei eine akzeptierte Steueroperation; eine spätere fehlerhafte Byteübertragung darf keinen zusätzlichen Aktivitätszeitpunkt erzeugen.
+SQL-Trigger aktualisieren die Aktivität bei akzeptiertem Uploadbeginn/Retry sowie erfolgreicher Finalisierung, ausdrücklich nicht durch GET, Cleanup, abgewiesene Metadaten oder bloßen Replay eines abgeschlossenen Auftrags. Der Uploadbeginn ist dabei eine akzeptierte Steueroperation; eine spätere fehlerhafte Byteübertragung darf keinen zusätzlichen Aktivitätszeitpunkt erzeugen.
 
-Ein ausführbarer, begrenzter Dienst `expireStaging(account, fileIds)` markiert abgelaufene Einträge atomar und liefert `expired`/`skipped`. Zeit und Siebentagegrenze ausschließlich serverseitig berechnen. Ein D1-Statement beziehungsweise Batch prüft gemeinsam: ungebunden, reserviert, erwartete Revision und Aktivität unverändert, Frist erreicht, keine noch gültige aktive Upload-Lease. Danach Ablaufledger anlegen und Assetrevision erhöhen. Nicht `status='deleted'` verwenden: dessen bestehender CHECK würde die normale Papierkorbfrist erzwingen.
+`POST /api/v1/files/staging/expire` nimmt ausschließlich `{ "fileIds": [...] }` mit ein bis 50 verschiedenen UUIDs an. Der Account kommt aus dem validierten Principal. Domain-Service `src/domain/staging-expiry.js` und Adapter `src/adapters/d1-staging-expiry.js` liefern accountgebundene `expired`-/`skipped`-Listen; wiederholte Aufrufe erkennen vorhandene Ablaufmarkierungen wieder. Fehlende, fremde oder nicht geeignete IDs werden nicht als eigene abgelaufene Dateien ausgegeben.
 
-Sämtliche SQL-Schreibgrenzen müssen abgelaufene Identitäten ablehnen: Upload-Neuanlage und Retry-UPDATE, Upload-Commit/Recovery, Aktivitätsrefresh und Bindung. JavaScript-Vorprüfungen allein verhindern keine Rennen. Reservierungs- und andere historische Receipts bleiben unverändert und dürfen durch Replay keine Wiederbelebung auslösen.
+Ein D1-Batch und SQL-Trigger prüfen gemeinsam: ungebunden, reserviert, serverseitig beobachtete Revision und Aktivität unverändert, Siebentagefrist erreicht und keine noch gültige aktive Upload-Lease für die Datei. Danach werden Ablaufledger und Revisionserhöhung atomar gespeichert. Zeit kommt ausschließlich aus `unixepoch()*1000`: Die Werte sind als Millisekunden dargestellt, die Serverauflösung beträgt aber **eine Sekunde**. Es gibt keinen Clientzeitparameter und keinen automatischen Scheduler. `status` bleibt unverändert; eine Ablaufmarkierung ist kein normaler Papierkorbeintrag und startet keine weitere Siebentagefrist.
+
+SQL-Guards sperren abgelaufene Identitäten bei Upload-Neuanlage, Retry-UPDATE, Upload-Commit/Recovery, Aktivitätsrefresh sowie Bindung/Veröffentlichung. Cleanup anhand der dauerhaften Attempt-Historie bleibt möglich; ein Ablauf ist keine Erlaubnis, private Tempkeys oder deren Nachweise zu vergessen. JavaScript-Vorprüfungen allein wären für diese Rennen unzureichend. Reservierungs- und andere historische Receipts bleiben unverändert und dürfen durch Replay keine Wiederbelebung auslösen.
 
 Bindung gegen Ablauf sowie Uploadbeginn gegen Ablauf müssen atomar genau einen Gewinner haben. Eine gültige Lease verhindert Ablauf; ein verspätetes R2-Put nach Leaseablauf kann weiterhin Bytes hinterlassen, darf aber weder Commit noch Bindung wieder ermöglichen. Da diese Teilstufe kein Objekt löscht, gefährdet sie keine gemeinsam verwendeten Bytes. Vorhandene Entitätsbindungen, historische Rollenplätze und normale Papierkorbeinträge sind ausgeschlossen.
 
-Tests: exakt sieben Tage und eine Millisekunde davor; akzeptierte Aktivität gegenüber GET/Cleanup/Replay; gültige Lease; Bind-/Upload-/Recovery-Rennen; spätes Put; idempotente Wiederholung; unveränderte Receipts, historische Slots, Shared-Blobs und R2-Bytes. Neue Source erst nach gesicherter aktueller Abnahme des vorherigen Bindungsstands integrieren.
+Die Ablaufledger-Einträge sind durch UPDATE-/DELETE-Trigger gegen gewöhnliches Entfernen geschützt. Das verhindert Wiederbelebung durch Zurücksetzen der Ablaufmarkierung. Für die spätere vollständige Account-Löschung muss #94 einen kontrollierten, getesteten Löschpfad einschließlich dieser Ledger entwickeln; die aktuelle Sperre darf nicht als bereits vollständig implementierte Account-Löschung bezeichnet werden.
+
+Prüfstand: zuerst 14 gezielte Tests grün in 12,70 Sekunden; nach den letzten Verbesserungen sechs Expirytests grün in 7,69 Sekunden und unabhängig in 7,74 Sekunden. Geprüft sind Legacy-Backfill, alte gegenüber frischer Aktivität, isolierter Finish-Refresh, GET/Cleanup/Replay ohne Refresh, gültige Lease, Bind-/Upload-/Recovery-Rennen, spätes Put, idempotente Wiederholung und unveränderte Receipts, historische Slots, Shared-Blobs sowie R2-Bytes. Ein genauer Ein-Millisekunden-Wallclock-Nachweis wird nicht behauptet. Die anschließende unabhängige vollständige Cloud-Suite bestand 63 Tests in zehn Dateien (37,59 Sekunden); Source-Review ohne offene Blocker. CI-Ergebnisse müssen dem tatsächlich geprüften Commit zugeordnet werden.
 
 ## Physischer Purge: nachgelagertes eigenes Gate
 

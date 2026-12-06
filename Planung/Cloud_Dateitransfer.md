@@ -262,10 +262,47 @@ unabhängige vollständige Cloud-Suite auf dem gemeinsamen Bindungs-/Downloadsta
 bestand 57 Tests in neun Dateien (33,67 Sekunden). Der echte Download bis zum
 offline lesbaren Python-Cache ist separat in `Cloud_Download_E2E.md` dokumentiert.
 
+## Ablaufmarkierung für Staging vom 06.12.2026
+
+`POST /api/v1/files/staging/expire` erwartet `{fileIds}` mit einer bis
+50 verschiedenen Datei-UUIDs des angemeldeten Accounts. Die Antwort enthält
+`expired` und `skipped`; fremde und unbekannte IDs sind gleichermaßen
+übersprungene Einträge. Dieser begrenzte Dienst ist ausführbar, aber kein
+Scheduler. Er prüft reserviertes, ungebundenes Staging gegen sieben Tage seit
+letzter akzeptierter Aktivität und überspringt gültige aktive Upload-Leases.
+Die Uhr kommt ausschließlich aus SQL, derzeit mit Sekundenauflösung.
+
+Migration `0010_staging_expiry.sql` initialisiert Aktivität konservativ aus
+Asset-Erstellung/-Änderung und vorhandenen Upload-Änderungszeitpunkten. Die auch
+durch Cleanup veränderte Attempt-Historie zählt nicht als Aktivität. Danach
+aktualisieren nur akzeptierter Uploadbeginn/Retry und erfolgreiche Finalisierung
+den Zeitpunkt. GET, Cleanup, Fehler nach Beginn und abgeschlossene Replays
+verlängern ihn nicht zusätzlich.
+
+Die Ablaufmarkierung schreibt atomar einen unveränderlichen Beleg mit
+beobachteter Aktivität und Revision und erhöht die Assetrevision genau einmal.
+Es gibt keinen Wechsel in den normalen Papierkorb und keine zweite Siebentagefrist.
+Uploadbeginn, Retry, Leaseprüfung, Commit/Recovery, Bindung und Aktivitätsrefresh
+sind gegen abgelaufene Identitäten abgesichert. Ein verspätetes R2-Put darf noch
+Bytes hinterlassen, sie aber nicht mehr veröffentlichen. Bestehende Bindungen,
+historische Rollenplätze, Receipts und gemeinsam genutzte Blobs bleiben erhalten.
+Dieser Dienst löscht keine Objekte. Auch der Ablaufbeleg bleibt erhalten; ein
+späterer Accountpurge in #94 braucht deshalb einen eigenen kontrollierten Weg
+und kann nicht unverändert über eine einfache Cascade erfolgen.
+
+Native Tests prüfen Backfill, alte gegenüber frischer Aktivität, den isolierten
+erfolgreichen Finish-Refresh, ausbleibenden Refresh durch GET/Cleanup/Replay,
+aktive Leases, spätes Put mit gesperrtem Finish, Begin-/Bind-Rennen,
+unveränderliche Belege, Accountgrenzen und die Grenze 50/51 IDs. Ein genauer
+Ein-Millisekunden-Wallclock-Nachweis wird nicht behauptet. Sechs gezielte native
+Tests bestanden in 7,69 Sekunden, die unabhängige Gegenprobe in 7,74 Sekunden;
+der Source-Review fand keine offenen Blocker. Die anschließende unabhängige
+Vollregression bestand **63 Tests in zehn Dateien in 37,59 Sekunden**.
+
 ## Weiterhin offen
 
 Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,
-zeitgesteuerte Bereinigung des Erstimport-Stagings,
+automatisierte Ausführung der Staging-Ablaufprüfung und physische Bereinigung,
 referenzsichere Purge nach dem Papierkorb und Accountpurge sowie die produktive
 Transport-/Datenbank-/Workspace-Anbindung der geprüften lokalen Downloadprimitive.
 Der nächste Bereinigungsschritt ist in `Cloud_Dateibereinigung.md` geplant und

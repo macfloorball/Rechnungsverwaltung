@@ -32,6 +32,8 @@ kollidieren nicht.
 | `POST /api/v1/sync/operations` | Vollständige atomare Gruppe; gespeichertes Receipt |
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |
 | `POST /api/v1/files/reservations` | Accountgebundene Datei-Reservierungsgruppe; Metadaten und Idempotenz |
+| `POST /api/v1/files/staging/expire` | Eigene ungebundene Imports nach sieben Tagen ohne akzeptierte Aktivität markieren; `{fileIds}` mit 1–50 verschiedenen UUIDs, Antwort `expired`/`skipped`; keine Objektlöschung und kein Scheduler |
+| `POST /api/v1/files/:id/bind` | Verifizierte Stagingdatei einmalig atomar zuordnen mit `operationId`, `entityId` und `expectedRevision` |
 | `PUT /api/v1/files/:id/content` | Verifizierter Byte-Upload mit UUID im Header `X-Upload-Id` |
 | `POST /api/v1/files/:id/recover` | Canonicalobjekt mit `uploadId` erneut prüfen und unter gültiger Lease publizieren |
 | `POST /api/v1/files/:id/cleanup` | Eigene historische Tempkeys mit `uploadId` und optionalem `after` begrenzt erneut bereinigen |

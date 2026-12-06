@@ -41,8 +41,13 @@ beforeAll(async()=>{
  await applyD1Migrations(env.DB,env.TEST_MIGRATIONS.slice(0,8));
  const who=await user(),target=await entity(who,{type:'organizations',finalized:0}),fileId=uuid();
  const reserved=await send(who,'/api/v1/files/reservations',{operationId:uuid(),files:[{fileId,role:'profile_logo',mimeType:'image/png',size:png.length,sha256:await sha256(png),binding:{mode:'existing',entityId:target}}]});expect(reserved.status).toBe(201);await reserved.arrayBuffer();
- const staged=await staging(who,{role:'profile_logo'});
- const live=await staging(who,{role:'profile_logo'}),liveTarget=await entity(who,{type:'organizations',finalized:0});
+ const staged=await staging(who,{role:'profile_logo',upload:false});
+ const live=await staging(who,{role:'profile_logo',upload:false}),liveTarget=await entity(who,{type:'organizations',finalized:0});
+ // Construct synthetic already-verified legacy bytes without calling a newer
+ // upload adapter against the intentionally old schema.
+ const blob=await env.DB.prepare('SELECT * FROM cloud_file_blobs WHERE account_id=? AND sha256=?').bind(who.accountId,await sha256(png)).first();
+ await env.FILES.put(blob.object_key,png);
+ await env.DB.prepare("UPDATE cloud_file_blobs SET status='verified',verified_at=unixepoch()*1000 WHERE account_id=? AND id=?").bind(who.accountId,blob.id).run();
  // Pre-migration binding is a fixture of the old schema, not the new API.
  await env.DB.prepare("UPDATE cloud_file_assets SET entity_id=?,binding_state='bound',status='available' WHERE account_id=? AND id=?").bind(liveTarget,who.accountId,live.fileId).run();
  legacy={who,target,fileId,staged,live};

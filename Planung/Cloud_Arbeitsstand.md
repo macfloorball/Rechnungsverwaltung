@@ -193,9 +193,9 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-06.12.2026 **35 Minuten** freigegeben: 16:55:46 bis 17:30:46 UTC
-(17:55:46 bis 18:30:46 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 17:28 UTC keine neuen langen
+06.12.2026 weitere **15 Minuten** freigegeben: 17:29:23 bis 17:44:23 UTC
+(18:29:23 bis 18:44:23 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 17:41 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -259,9 +259,14 @@ Review ohne Blocker. Der Test ist in der Cloud-CI aufgenommen. Neue CI auf genau
 diesem Commit prüfen; ein vorheriger Lauf auf `e9a56a8` wurde durch den Push
 ersetzt und zählt nicht als abgeschlossene Regression.
 
-Die Ablaufbereinigung wurde in diesem Fenster nicht implementiert. Der konkrete
-Plan einschließlich SQL-Gates und Tests steht in `Cloud_Dateibereinigung.md`.
-Keine physische Purge, kein Scheduler und keine neuen Cloudressourcen aktiviert.
+Im zusätzlichen 15-Minuten-Fenster wurde die Staging-Ablaufmarkierung implementiert:
+Migration 0010, serverseitige Aktivitätszeit, unveränderlicher Ablaufbeleg,
+atomare SQL-Gates und accountgebundener Endpunkt für höchstens 50 Datei-IDs.
+Sechs gezielte Tests bestanden abschließend (7,69 Sekunden) und unabhängig
+(7,74 Sekunden). Die unabhängige Vollregression bestand 63 native Tests in zehn
+Dateien (37,59 Sekunden); neue CI separat prüfen. Details stehen in
+`Cloud_Dateibereinigung.md`. Keine physische Purge, kein Scheduler und keine
+neuen Cloudressourcen aktiviert.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -274,9 +279,8 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   vollständige Regression des neuen Bindungs-/Downloadstands prüfen. Danach
-   serverseitige Stagingaktivität und atomaren Sieben-Tage-Ablauf ohne vorzeitige
-   R2-Löschung umsetzen. Physical-Purge erst mit Referenz-/Generationsschutz;
+   vollständige Regression und CI des Staging-Ablaufstands prüfen. Danach
+   Physical-Purge erst mit Referenz-/Generationsschutz implementieren;
    produktive lokale Transport-/DB-Bindung separat abnehmen. Keine Vollabnahme
    von #92 vorwegnehmen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,

@@ -19,7 +19,7 @@ export class D1FileBindings {
   }catch(error){
    if(/cloud_file_missing/.test(error.message))throw new ApiError(404,'not_found');
    if(/cloud_file_account_inactive/.test(error.message))throw new ApiError(403,'account_inactive');
-   if(/cloud_file_|constraint/i.test(error.message))throw new ApiError(409,'file_binding_conflict');
+   if(/cloud_file_|cloud_staging_|constraint/i.test(error.message))throw new ApiError(409,'file_binding_conflict');
    throw new ApiError(503,'storage_unavailable');
   }
  }
