@@ -6,7 +6,7 @@ import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO, Iterator
+from typing import BinaryIO, Callable, Iterator
 
 from backend.paths import get_document_directory
 from backend.document_errors import DocumentChangedError
@@ -88,6 +88,19 @@ class DocumentStore:
         """Return the published file's identity for conditional rollback."""
         with self._new_file(name) as pending:
             pending.stream.write(content)
+        assert pending.identity is not None
+        return self._path(name), pending.identity
+
+    def write_new_with_identity(
+        self, name: str, write: Callable[[BinaryIO], None],
+    ) -> tuple[Path, DocumentIdentity]:
+        """Publish only after a streaming writer/validator returns successfully.
+
+        The callback must not close the supplied stream. Exceptions discard only
+        this operation's private staging file; existing targets are never replaced.
+        """
+        with self._new_file(name) as pending:
+            write(pending.stream)
         assert pending.identity is not None
         return self._path(name), pending.identity
 
