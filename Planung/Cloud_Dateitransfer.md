@@ -182,22 +182,57 @@ publizieren es. Fehlende/defekte Objekte bleiben Konflikte. Ungebundenes Staging
 wird dadurch weiterhin nicht abrufbar.
 
 Vier echte D1/R2-Tests bestanden abschließend in 6,60 Sekunden: verlorene Retry-Keys,
-Late-PUT nach Cleanup-ACK einschließlich fehlendem finally, verlorenes ACK und
-stale CAS sowie Canonical-Recovery nach fehlgeschlagenem DB-Abschluss. Eine
-vollständige Regression, unabhängige native Abnahme und CI dieses neuen
-Teilstands stehen noch aus; die bisherige Byteflow-Abnahme bleibt historisch.
+Late-PUT nach Cleanup-ACK einschließlich fehlendem finally, verlorenes DB-ACK und
+stale CAS sowie Canonical-Recovery nach fehlgeschlagenem DB-Abschluss. Ein
+unabhängiger Lauf bestand dieselben vier Tests in 6,66 Sekunden. Die damalige
+vollständige Regression und CI waren beim ersten Checkpoint noch offen;
+die bisherige Byteflow-Abnahme bleibt historisch.
+
+Eine zusätzliche unabhängige native Probe vom 06.12.2026 belegt den getrennten
+R2-Fehlerfall: Die Temp-Löschung wird wirklich ausgeführt, danach geht ihre
+Antwort verloren. Die Historie bleibt erneut bearbeitbar; Retry bestätigt die
+Abwesenheit, während das kanonische Objekt bytegleich bleibt (ein gezielter Test,
+5,52 Sekunden). Der bisherige DB-Quittierungsverlusttest bleibt unverändert.
 
 Die Nutzerentscheidung für unvollständiges Import-Staging lautet **sieben Tage
 seit letzter Aktivität**. Diese Asset-Purge wird hier noch nicht aktiviert.
 Sie ist von wiederprüfbarer Temp-Attempt-Historie und sieben Tagen normalem
-Datei-Trash zu unterscheiden. Weitere Recovery-/Orphan-Abnahme, Trash/Restore
-und atomare lokale Downloads bleiben #92-Folgearbeit.
+Datei-Trash zu unterscheiden.
+
+## Logischer Papierkorb vom 06.12.2026
+
+`POST /api/v1/files/:fileId/trash` und `POST /api/v1/files/:fileId/restore`
+erwarten `{operationId, expectedRevision}`. Neue Dateien beginnen bei Revision
+null; erfolgreiche Zustandswechsel erhöhen sie und liefern die neue Revision
+im Receipt. SQL prüft die erwartete Revision atomar. Eine Operation-ID bindet
+Datei, Aktion und Revision; identischer Retry liefert das gespeicherte Receipt
+auch nach späteren Zustandswechseln. Andere Inhalte derselben ID sind Konflikte.
+
+Die sieben Tage beginnen beim ersten erfolgreichen Trash-Commit und werden
+durch Retry nicht verlängert. Downloads gelöschter Dateien liefern 404. Restore
+ist nur vor Fristablauf mit lebender eigener Fachentität, verifiziertem Blob und
+freiem Rollenslot möglich. Fachdatensatz, Rechnungssnapshot, kanonische Bytes und
+gemeinsam referenzierte Blob-Metadaten bleiben unverändert. Es gibt keine
+physische Objektlöschung. Abgelaufene Einträge bleiben bis zu einer späteren,
+referenzsicheren Purge erhalten und sind über diese API nicht wiederherstellbar.
+
+Der Nutzer erlaubt ausdrücklich auch die separate logische Löschung finaler
+Rechnungs-PDFs. Historische Rechnungslogos/-signaturen und archivierte
+Profil-Dateien bleiben geschützt; veränderliche Profil-Dateien sind zugelassen.
+Vier native D1/R2-Tests bestanden in 7,05 Sekunden: feste Frist/Replay,
+bytegleiche Final-PDF-Wiederherstellung und Shared-Blob-Schutz, paralleles CAS,
+Fremdkonto-404, Fristablauf, gelöschte Entität, Rollenslot-Rollback sowie Schutz
+historischer Bilddateien. Ein unabhängiger Lauf bestand dieselben vier Tests
+ebenfalls in 7,05 Sekunden; der Source-Review fand keine Blocker. Die
+anschließende volle native Cloudsuite bestand **49 Tests in acht Dateien**
+in 30,03 Sekunden, einschließlich Recovery und R2-Delete-ACK-Verlust.
 
 ## Weiterhin offen
 
 Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,
-Bindung des Erstimport-Stagings, normale Dateilöschung/Restore über sieben Tage,
-Accountpurge sowie atomare lokale Downloads mit temporärer Datei, fsync,
+Bindung und zeitgesteuerte Bereinigung des Erstimport-Stagings,
+referenzsichere Purge nach dem Papierkorb und Accountpurge sowie die Anbindung
+atomarer lokaler Downloads mit temporärer Datei, fsync,
 Prüfsumme und Schutz bereits vorhandener PDFs. Lokale Originale bleiben bis
 bestätigter Übertragung erhalten. Temporäre Restobjekte und gültige kanonische
 Objekte nach abgebrochenem DB-Publish dürfen nicht durch pauschale Bereinigung

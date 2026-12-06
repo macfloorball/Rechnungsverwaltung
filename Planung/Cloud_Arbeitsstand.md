@@ -193,15 +193,15 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-06.12.2026 **35 Minuten** freigegeben: 11:11:30 bis 11:46:30 UTC
-(12:11:30 bis 12:46:30 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 11:44 UTC keine neuen langen
-Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Temp-/Attempt-
-Recovery-Einheit und gegebenenfalls Canonical-Recovery ohne erneuten Upload.
+06.12.2026 **30 Minuten** freigegeben: 11:55:57 bis 12:25:57 UTC
+(12:55:57 bis 13:25:57 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 12:23 UTC keine neuen langen
+Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
+entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
 Keine Cloud-Ressourcen anlegen.
 
-Recovery-Entwurf dieses Fensters: Migration `0007_upload_attempt_history.sql`
+Recovery-Einheit des vorherigen Fensters: Migration `0007_upload_attempt_history.sql`
 und Änderungen an Transfer-Adapter, R2-Adapter, Domain und HTTP ergänzen
 dauerhafte Temp-/Attempt-Historie, generationengebundenes Cleanup sowie
 Canonical-Recovery ohne erneuten Clientupload. Commit `61877c4` sichert diese
@@ -209,11 +209,23 @@ Einheit. Vier native Tests bestanden gezielt (6,60 Sekunden) und unabhängig
 (6,66 Sekunden). Geprüft sind Retry-Historie, verspätetes Schreiben nach
 Cleanup, erneutes Auffinden ohne Writer-finally, stale CAS und Canonical-Recovery.
 Der Ackverlust-Test betrifft eine verlorene DB-Cleanup-Quittierung;
-separat injizierter R2-Delete-Ackverlust ist noch nicht praktisch nachgewiesen.
-Vollregression und aktuelle CI bleiben offen. Nicht als vollständig geprüft
-darstellen oder mergen; der zuvor grüne Byteflow bleibt als Git-Baseline erhalten.
-Lokale Download-Primitiven und weitere Lösch-/Restore-/Purge-Funktionen wurden
-in diesem Fenster nicht implementiert.
+Der separat injizierte echte R2-Delete-Ackverlust ist jetzt zusätzlich nativ
+und unabhängig nachgewiesen (ein Test, 5,52 Sekunden); Commit `e4a9403`.
+Die vorherige CI auf `f9cb17d` war vollständig grün. Neue Änderungen vor
+Integration weiterhin ihrem eigenen CI-Commit zuordnen.
+
+Parallele Einheiten dieses Fensters: `e6fce4f` ergänzt eine lokale Download-
+Primitive mit UUID-Namen, Größen-/Hash-/Formatprüfung, SameFS-Staging, fsync
+und atomarer No-Clobber-Publikation. 76 passende Python-Tests einschließlich
+DocumentStore-Regressionsfällen wurden unabhängig bestanden. Kein HTTP-/
+Account-/Datenbankanschluss dieser Primitive; keine Windows-ACL-Garantie.
+
+`f1e8cf9` ergänzt logischen Papierkorb/Restore mit DB-Receipts, CAS und fester
+Sieben-Tage-Frist. Wiederholungen verlängern die Frist nicht. Auf ausdrücklichen
+Nutzerwunsch sind finale Cloud-Rechnungs-PDFs separat löschbar; Rechnungsdaten
+und Bytes bleiben unverändert. Historische Bildrollen bleiben geschützt.
+Vier native Lifecycle-Tests wurden unabhängig bestanden (7,05 Sekunden).
+Keine physische Blob-Purge; vollständiger #92-Abschluss bleibt offen.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem

@@ -35,6 +35,8 @@ kollidieren nicht.
 | `PUT /api/v1/files/:id/content` | Verifizierter Byte-Upload mit UUID im Header `X-Upload-Id` |
 | `POST /api/v1/files/:id/recover` | Canonicalobjekt mit `uploadId` erneut prüfen und unter gültiger Lease publizieren |
 | `POST /api/v1/files/:id/cleanup` | Eigene historische Tempkeys mit `uploadId` und optionalem `after` begrenzt erneut bereinigen |
+| `POST /api/v1/files/:id/trash` | Logisch löschen mit `operationId` und `expectedRevision`; feste Sieben-Tage-Frist |
+| `POST /api/v1/files/:id/restore` | Gleiche Datei nach Byte-/Bindungsprüfung innerhalb der Frist wiederherstellen |
 | `GET /api/v1/files/:id` | Gebundene, verfügbare Datei nach Account-, Inhalts- und Prüfsummenprüfung |
 
 Der frühere ungebundene `POST /api/v1/files`-Raw-Upload wird nicht mehr angeboten
