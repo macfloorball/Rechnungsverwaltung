@@ -21,6 +21,10 @@ geschrieben worden sein.
   10.000.000 Bytes groß sein; bestehende Logo-/Signaturlimits von
   2.000.000 Bytes bleiben berücksichtigt. Normale Dateilöschungen bleiben
   sieben Tage wiederherstellbar; endgültige Accountlöschung separat behandeln.
+  Seit 06.12.2026 ebenfalls bestätigt: liegengebliebene, noch nicht gebundene
+  Importdateien sieben Tage seit letzter Aktivität aufbewahren. Diese
+  Staging-Frist ist von normaler Dateilöschung und kurzlebigem Temp-Cleanup
+  getrennt zu implementieren.
 - Bei fehlenden Informationen oder Unklarheiten nachfragen; unabhängige Arbeit
   fortsetzen. Details in `AGENTS.md` und [Arbeitsablauf](Cloud_Entwicklungsablauf.md).
 - Nach Kontingentabbruch auf erneuten Start des Nutzers warten. Das verbleibende
@@ -181,8 +185,9 @@ Recovery-Audit für die nächste Einheit: Fehler beim Löschen eigener Tempkeys
 werden derzeit unterdrückt; bei Retry kann `begin()` einen älteren Tempkey
 überschreiben. Deshalb dauerhafte Attempt-Historie/Cleanup-Aufträge ergänzen,
 bevor verlässliche Orphan-Recovery behauptet wird. Die Frist für unvollständiges,
-nie gebundenes Staging ist beim Nutzer angefragt und noch nicht entschieden;
-sie ist nicht automatisch identisch mit sieben Tagen für normale Löschungen.
+nie gebundenes Staging wurde inzwischen separat bestätigt: sieben Tage seit
+letzter Aktivität. Sie nicht mit der normalen Lösch-/Restore-Zustandsmaschine
+oder Upload-Lease-Frist vermischen.
 Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
 zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
@@ -193,7 +198,7 @@ Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
 Stand sichern und auf erneuten Start warten; ab 11:44 UTC keine neuen langen
 Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Temp-/Attempt-
 Recovery-Einheit und gegebenenfalls Canonical-Recovery ohne erneuten Upload.
-Keine Staging-Purge-Frist erfinden; Nutzerentscheidung ist noch offen.
+Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
 Keine Cloud-Ressourcen anlegen.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
