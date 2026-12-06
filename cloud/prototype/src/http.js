@@ -101,6 +101,11 @@ export async function route(request, services, config) {
     if(url.search)fail(400,"invalid_query");
     return json(await reserveFiles(principal,await jsonBody(request,MAX_GROUP_BYTES),services.fileReservations),201);
   }
+  const binding=/^\/api\/v1\/files\/([^/]+)\/bind$/.exec(url.pathname);
+  if(binding&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    return json(await services.fileBindings.bind(principal,binding[1],await jsonBody(request)));
+  }
   const lifecycle=/^\/api\/v1\/files\/([^/]+)\/(trash|restore)$/.exec(url.pathname);
   if(lifecycle&&request.method==="POST"){
     if(url.search)fail(400,"invalid_query");

@@ -227,10 +227,43 @@ ebenfalls in 7,05 Sekunden; der Source-Review fand keine Blocker. Die
 anschließende volle native Cloudsuite bestand **49 Tests in acht Dateien**
 in 30,03 Sekunden, einschließlich Recovery und R2-Delete-ACK-Verlust.
 
+## Atomare Stagingbindung vom 06.12.2026
+
+`POST /api/v1/files/:fileId/bind` erwartet
+`{operationId, entityId, expectedRevision}`. Ein unverändert wiederholter Request
+liefert zuerst das gespeicherte Receipt, auch nach späterem Trash. Abweichende
+Datei, Zielentität oder Revision unter derselben Operation-ID sind Konflikte.
+Der Retry veröffentlicht keine Datei erneut.
+
+Eine neue Bindung liest die tatsächlichen kanonischen Bytes und prüft Größe,
+SHA-256 und Format. Anschließend bindet ein SQL-Commit nur eine reservierte
+Stagingdatei mit passender Revision an eine lebende eigene Entität des richtigen
+Typs. Dabei werden der verifizierte Blob und sämtliche beim Bytecheck gelesenen
+Dateimetadaten erneut verglichen. Erst derselbe atomare Commit setzt die Datei
+auf `bound`/`available`, erhöht ihre Revision und speichert das Receipt.
+
+Die erste Bindung an finale Rechnungen oder archivierte Profile ist erlaubt,
+ohne deren Fachwerte oder Snapshots zu verändern. Aktive Rollenslots bleiben
+exklusiv. Bei historischer Entität schützt auch ein bereits gelöschter alter
+Slot vor einer Ersatzdatei. Gebundene Dateien können weder auf eine andere
+Entität umgebunden noch zurück in Staging versetzt werden. Kanonische Bytes und
+Blob-Metadaten bleiben unverändert. Ohne erfolgreiche Bindung bleibt Staging
+über den Download-Endpunkt unerreichbar; eine #91-Importoberfläche ist damit
+noch nicht implementiert.
+
+Die erste native Prüfung bestand **acht D1/R2-Tests in 8,39 Sekunden**:
+Migration von Schema 0008 mit reserviertem Rollenslot und vorhandenem
+Trash/Restore, historische Erstbindung, fehlende/defekte/unverifizierte Bytes,
+Fremdkonten/Entitätstyp/Tombstone, parallele Ziele und Slots, identischer
+paralleler Retry, Metadaten-/Entitätsrennen nach dem Bytecheck sowie
+Historienersetzung nach Trash. Ein unabhängiger Lauf bestand dieselben acht
+Tests in 7,85 Sekunden; der Source-Review fand keine Blocker. Die Vollregression
+dieses neuen Blocks steht zunächst noch aus.
+
 ## Weiterhin offen
 
 Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,
-Bindung und zeitgesteuerte Bereinigung des Erstimport-Stagings,
+zeitgesteuerte Bereinigung des Erstimport-Stagings,
 referenzsichere Purge nach dem Papierkorb und Accountpurge sowie die Anbindung
 atomarer lokaler Downloads mit temporärer Datei, fsync,
 Prüfsumme und Schutz bereits vorhandener PDFs. Lokale Originale bleiben bis
