@@ -66,6 +66,21 @@ test("lost cleanup ACK and stale claims are repeatable without touching canonica
  expect(new Uint8Array(await(await objects.get(file.object_key)).arrayBuffer())).toEqual(pdf);
 });
 
+test("an actual R2 delete with a lost response remains safely retryable",async()=>{
+ const {who,fileId,repo,objects,reservations,file}=await setup(),id=uuid(),attempt=await repo.begin(who.accountId,file,id);
+ await repo.fail(who.accountId,attempt);await objects.put(attempt.temp_key,pdf,"application/pdf",file.sha256);
+ await objects.createIfAbsent(file.object_key,pdf,"application/pdf",file.sha256);
+ const wrapped=Object.create(objects);let deleted=false;
+ wrapped.delete=async key=>{await objects.delete(key);deleted=true;throw new Error("synthetic lost R2 delete response");};
+ await expect(new FileTransfers({transfers:repo,objects:wrapped,reservations}).cleanup(who,fileId,id)).rejects.toThrow("synthetic lost R2 delete response");
+ expect(deleted).toBe(true);expect(await objects.head(attempt.temp_key)).toBeNull();
+ expect((await repo.attemptHistory(who.accountId,fileId,id))[0].cleanup_state).toBe("pending");
+ const retried=await new FileTransfers({transfers:repo,objects,reservations}).cleanup(who,fileId,id);
+ expect(retried.batchConfirmed).toBe(true);expect(retried.confirmed).toBe(1);
+ expect((await repo.attemptHistory(who.accountId,fileId,id))[0].cleanup_state).toBe("confirmed");
+ expect(new Uint8Array(await(await objects.get(file.object_key)).arrayBuffer())).toEqual(pdf);
+});
+
 test("verified canonical data can recover a failed DB publication without client bytes",async()=>{
  const {who,fileId,repo,objects,reservations,file}=await setup(),id=uuid();
  const fault=Object.create(repo);fault.finish=async()=>{throw new Error("synthetic precommit crash");};
