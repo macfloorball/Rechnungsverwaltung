@@ -182,7 +182,7 @@ Lauf auf `0e2422d` ist inzwischen vollständig erfolgreich (Worker sowie
 Windows-/Linux-Regression); dieser Status wurde am 06.12.2026 geprüft.
 
 Recovery-Audit für die nächste Einheit: Fehler beim Löschen eigener Tempkeys
-werden derzeit unterdrückt; bei Retry kann `begin()` einen älteren Tempkey
+wurden bisher unterdrückt; bei Retry konnte `begin()` einen älteren Tempkey
 überschreiben. Deshalb dauerhafte Attempt-Historie/Cleanup-Aufträge ergänzen,
 bevor verlässliche Orphan-Recovery behauptet wird. Die Frist für unvollständiges,
 nie gebundenes Staging wurde inzwischen separat bestätigt: sieben Tage seit
@@ -200,6 +200,20 @@ Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Temp-/Attempt-
 Recovery-Einheit und gegebenenfalls Canonical-Recovery ohne erneuten Upload.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
 Keine Cloud-Ressourcen anlegen.
+
+Recovery-Entwurf dieses Fensters: Migration `0007_upload_attempt_history.sql`
+und Änderungen an Transfer-Adapter, R2-Adapter, Domain und HTTP ergänzen
+dauerhafte Temp-/Attempt-Historie, generationengebundenes Cleanup sowie
+Canonical-Recovery ohne erneuten Clientupload. Commit `61877c4` sichert diese
+Einheit. Vier native Tests bestanden gezielt (6,60 Sekunden) und unabhängig
+(6,66 Sekunden). Geprüft sind Retry-Historie, verspätetes Schreiben nach
+Cleanup, erneutes Auffinden ohne Writer-finally, stale CAS und Canonical-Recovery.
+Der Ackverlust-Test betrifft eine verlorene DB-Cleanup-Quittierung;
+separat injizierter R2-Delete-Ackverlust ist noch nicht praktisch nachgewiesen.
+Vollregression und aktuelle CI bleiben offen. Nicht als vollständig geprüft
+darstellen oder mergen; der zuvor grüne Byteflow bleibt als Git-Baseline erhalten.
+Lokale Download-Primitiven und weitere Lösch-/Restore-/Purge-Funktionen wurden
+in diesem Fenster nicht implementiert.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem

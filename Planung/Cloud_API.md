@@ -33,6 +33,8 @@ kollidieren nicht.
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |
 | `POST /api/v1/files/reservations` | Accountgebundene Datei-Reservierungsgruppe; Metadaten und Idempotenz |
 | `PUT /api/v1/files/:id/content` | Verifizierter Byte-Upload mit UUID im Header `X-Upload-Id` |
+| `POST /api/v1/files/:id/recover` | Canonicalobjekt mit `uploadId` erneut prüfen und unter gültiger Lease publizieren |
+| `POST /api/v1/files/:id/cleanup` | Eigene historische Tempkeys mit `uploadId` und optionalem `after` begrenzt erneut bereinigen |
 | `GET /api/v1/files/:id` | Gebundene, verfügbare Datei nach Account-, Inhalts- und Prüfsummenprüfung |
 
 Der frühere ungebundene `POST /api/v1/files`-Raw-Upload wird nicht mehr angeboten
