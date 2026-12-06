@@ -227,6 +227,22 @@ und Bytes bleiben unverändert. Historische Bildrollen bleiben geschützt.
 Vier native Lifecycle-Tests wurden unabhängig bestanden (7,05 Sekunden).
 Keine physische Blob-Purge; vollständiger #92-Abschluss bleibt offen.
 
+Nach diesen Änderungen bestand die vollständige native Cloud-Suite lokal
+mit 49 Tests (30,03 Sekunden). CI auf `0554b99` prüft diesen kombinierten
+Stand einschließlich lokaler Python-Primitive; Ergebnis beim Fortsetzen prüfen.
+
+Nächste sichere Integration: UUID-Dateien aus `receive_file()` zunächst als
+geprüften Cache behandeln. `invoice_documents.py` akzeptiert fachlich erzeugte
+Rechnungsnamen; keine beliebige Cache-UUID als bestehende Rechnungsreferenz
+übernehmen. Download → No-Clobber-Publikation → wiederanlaufbare DB-Bindung
+separat testen, einschließlich Absturz zwischen Datei und Zuordnung.
+
+Staging-Bindung benötigt einen eigenen kanonischen Receipt/CAS-Vertrag und
+tatsächliche Canonicalprüfung vor atomarer Veröffentlichung. Geprüfte eigene
+lebende Entität, korrekter Typ, freier historienfester Rollenslot und einmalige
+Bindung sind Pflicht; Parallelbind, Tombstone, defekte Bytes und geänderte
+Retries nativ testen. Diese nächste Phase wurde bewusst noch nicht begonnen.
+
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
 Standard-Mailversand. Cloudflare ohne R2 ist speicher- und CPU-begrenzt;
