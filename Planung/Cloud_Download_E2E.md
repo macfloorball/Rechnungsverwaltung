@@ -31,3 +31,12 @@ Nanosekunden-Zeitstempel und andere Dateidentitätswerte werden im sprachübergr
 Der Python-HTTP-Code ist ausschließlich Testhelper, kein neuer produktiver Transportclient. Die neue UUID-Datei bleibt ein geprüfter Cache; sie wird keiner lokalen Rechnung als `pdf_path` zugeordnet. Dieser Smoke belegt weder vollständigen Erstlogin/Accountwechsel noch automatische Synchronisierung, Fehlerwiederaufnahme nach Datenbankbindung oder native Paketabnahme. Die Formatprüfung ist keine Malwareprüfung. R2-Bytes werden serverseitig weiterhin innerhalb der bestehenden Größenobergrenzen materialisiert; der Smoke behauptet keinen vollständig speicherfreien Servertransfer.
 
 Erfolg ist eine einzelne JSON-Zeile mit `localDownloadSmoke: "ok"` und den geprüften Phasen. Der CI-Lauf muss dem tatsächlich geprüften Commit zugeordnet werden.
+
+## Prüfung vom 06.12.2026
+
+Der erste echte lokale Lauf bestand in 11,286 Sekunden. Der unabhängige Lauf
+bestand anschließend ebenfalls mit Exitcode null in 11,672 Sekunden; alle sieben
+Phasen einschließlich tatsächlichem Workerstop, Offline-Cache und unveränderter
+bestehender Rechnung waren grün. Source-, CI- und Dokumentationsreview fanden
+keine Blocker. Das ersetzt keine vollständige Regression oder produktive
+Rechnungs-/Workspace-Anbindung.

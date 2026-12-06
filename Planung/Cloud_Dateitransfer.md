@@ -257,16 +257,19 @@ Trash/Restore, historische Erstbindung, fehlende/defekte/unverifizierte Bytes,
 Fremdkonten/Entitätstyp/Tombstone, parallele Ziele und Slots, identischer
 paralleler Retry, Metadaten-/Entitätsrennen nach dem Bytecheck sowie
 Historienersetzung nach Trash. Ein unabhängiger Lauf bestand dieselben acht
-Tests in 7,85 Sekunden; der Source-Review fand keine Blocker. Die Vollregression
-dieses neuen Blocks steht zunächst noch aus.
+Tests in 7,85 Sekunden; der Source-Review fand keine Blocker. Die anschließende
+unabhängige vollständige Cloud-Suite auf dem gemeinsamen Bindungs-/Downloadstand
+bestand 57 Tests in neun Dateien (33,67 Sekunden). Der echte Download bis zum
+offline lesbaren Python-Cache ist separat in `Cloud_Download_E2E.md` dokumentiert.
 
 ## Weiterhin offen
 
 Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,
 zeitgesteuerte Bereinigung des Erstimport-Stagings,
-referenzsichere Purge nach dem Papierkorb und Accountpurge sowie die Anbindung
-atomarer lokaler Downloads mit temporärer Datei, fsync,
-Prüfsumme und Schutz bereits vorhandener PDFs. Lokale Originale bleiben bis
+referenzsichere Purge nach dem Papierkorb und Accountpurge sowie die produktive
+Transport-/Datenbank-/Workspace-Anbindung der geprüften lokalen Downloadprimitive.
+Der nächste Bereinigungsschritt ist in `Cloud_Dateibereinigung.md` geplant und
+noch nicht implementiert. Lokale Originale bleiben bis
 bestätigter Übertragung erhalten. Temporäre Restobjekte und gültige kanonische
 Objekte nach abgebrochenem DB-Publish dürfen nicht durch pauschale Bereinigung
 verloren gehen. Erst nach diesen Folgearbeiten und deren Abnahme ist #92 fertig.

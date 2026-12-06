@@ -193,9 +193,9 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-06.12.2026 **30 Minuten** freigegeben: 11:55:57 bis 12:25:57 UTC
-(12:55:57 bis 13:25:57 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 12:23 UTC keine neuen langen
+06.12.2026 **35 Minuten** freigegeben: 16:55:46 bis 17:30:46 UTC
+(17:55:46 bis 18:30:46 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 17:28 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -237,11 +237,31 @@ Rechnungsnamen; keine beliebige Cache-UUID als bestehende Rechnungsreferenz
 übernehmen. Download → No-Clobber-Publikation → wiederanlaufbare DB-Bindung
 separat testen, einschließlich Absturz zwischen Datei und Zuordnung.
 
-Staging-Bindung benötigt einen eigenen kanonischen Receipt/CAS-Vertrag und
-tatsächliche Canonicalprüfung vor atomarer Veröffentlichung. Geprüfte eigene
-lebende Entität, korrekter Typ, freier historienfester Rollenslot und einmalige
-Bindung sind Pflicht; Parallelbind, Tombstone, defekte Bytes und geänderte
-Retries nativ testen. Diese nächste Phase wurde bewusst noch nicht begonnen.
+`e9a56a8` ergänzt die atomare Staging-Bindung mit kanonischem Receipt/CAS-Vertrag
+und tatsächlicher Canonicalprüfung vor Veröffentlichung. Acht native Tests
+bestanden gezielt (8,39 Sekunden) und unabhängig (7,85 Sekunden): eigene lebende
+Entität, Typ, historienfester Rollenslot, einmalige Bindung, Parallelität,
+Tombstone, defekte Bytes und geänderte Retries. Die anschließende unabhängige
+Vollregression auf dem gemeinsamen A/B-Stand bestand 57 native Tests in neun
+Dateien (33,67 Sekunden).
+
+Physische Blob-Purge benötigt vor ihrer Umsetzung eine sichere Objektgeneration:
+Ein verspätetes R2-Delete darf niemals einen wiederverwendeten Canonical-Key
+treffen. Historische Slots und Receipts bleiben erhalten. Sieben Tage
+Staging-Ablauf sind von normalem Papierkorb und technischem Temp-Cleanup getrennt.
+
+`152a338` ergänzt einen echten isolierten Worker-/D1-/R2-Download-Smoke bis zur
+Python-Primitive. Der erste Lauf bestand in 11,286 Sekunden: HTTP-Registrierung,
+eigene Entität, verifizierter Upload, Download, identischer No-Clobber-Retry,
+beendeter Worker und neuer Offline-Pythonprozess mit unverändertem Hash und
+Dateiidentität. Ein unabhängiger Lauf bestand in 11,672 Sekunden; Source-/CI-
+Review ohne Blocker. Der Test ist in der Cloud-CI aufgenommen. Neue CI auf genau
+diesem Commit prüfen; ein vorheriger Lauf auf `e9a56a8` wurde durch den Push
+ersetzt und zählt nicht als abgeschlossene Regression.
+
+Die Ablaufbereinigung wurde in diesem Fenster nicht implementiert. Der konkrete
+Plan einschließlich SQL-Gates und Tests steht in `Cloud_Dateibereinigung.md`.
+Keine physische Purge, kein Scheduler und keine neuen Cloudressourcen aktiviert.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -254,9 +274,11 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   aktuellen Byte-Transfer-/CI-Stand prüfen, danach atomare Importbindung,
-   verwaiste-Objekt-Recovery, Löschung/Restore/Cleanup und lokale atomare
-   Downloads mit Prüfsumme ergänzen. Keine Vollabnahme von #92 vorwegnehmen.
+   vollständige Regression des neuen Bindungs-/Downloadstands prüfen. Danach
+   serverseitige Stagingaktivität und atomaren Sieben-Tage-Ablauf ohne vorzeitige
+   R2-Löschung umsetzen. Physical-Purge erst mit Referenz-/Generationsschutz;
+   produktive lokale Transport-/DB-Bindung separat abnehmen. Keine Vollabnahme
+   von #92 vorwegnehmen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
    Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
