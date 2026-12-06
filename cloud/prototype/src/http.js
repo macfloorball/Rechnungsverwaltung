@@ -1,6 +1,7 @@
 import { ApiError, boundedBody, exactKeys, fail, isUuid, MAX_GROUP_BYTES, pagination, validateGroup } from "./domain/protocol.js";
 import { principalFor } from "./domain/services.js";
 import { reserveFiles } from "./domain/file-reservations.js";
+import { changeFileLifecycle } from "./domain/file-lifecycle.js";
 
 export const json = (body, status = 200) => Response.json(body, {
   status,
@@ -99,6 +100,11 @@ export async function route(request, services, config) {
   if(url.pathname==="/api/v1/files/reservations"&&request.method==="POST"){
     if(url.search)fail(400,"invalid_query");
     return json(await reserveFiles(principal,await jsonBody(request,MAX_GROUP_BYTES),services.fileReservations),201);
+  }
+  const lifecycle=/^\/api\/v1\/files\/([^/]+)\/(trash|restore)$/.exec(url.pathname);
+  if(lifecycle&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    return json(await changeFileLifecycle(principal,lifecycle[1],lifecycle[2],await jsonBody(request),services.fileLifecycle));
   }
   const uploadMatch=/^\/api\/v1\/files\/([^/]+)\/content$/.exec(url.pathname);
   if(uploadMatch&&request.method==="PUT"){
