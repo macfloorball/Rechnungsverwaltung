@@ -5,5 +5,6 @@ export class R2ObjectStore {
     return this.bucket.put(key,bytes,{httpMetadata:{contentType},sha256,onlyIf:{etagDoesNotMatch:"*"}});
   }
   get(key) { return this.bucket.get(key); }
+  head(key) { return this.bucket.head(key); }
   delete(key) { return this.bucket.delete(key); }
 }

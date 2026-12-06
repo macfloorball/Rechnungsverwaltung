@@ -105,6 +105,13 @@ export async function route(request, services, config) {
     if(url.search)fail(400,"invalid_query");
     return json(await services.fileTransfers.upload(principal,uploadMatch[1],request.headers.get("X-Upload-Id"),request));
   }
+  const recovery=/^\/api\/v1\/files\/([^/]+)\/(recover|cleanup)$/.exec(url.pathname);
+  if(recovery&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    const body=await jsonBody(request);
+    exactKeys(body,recovery[2]==="cleanup"&&body!==null&&typeof body==="object"&&Object.hasOwn(body,"after")?["uploadId","after"]:["uploadId"]);
+    return json(await services.fileTransfers[recovery[2]](principal,recovery[1],body.uploadId,body.after??null));
+  }
   const match = /^\/api\/v1\/files\/([^/]+)$/.exec(url.pathname);
   if (match && isUuid(match[1]) && request.method === "GET") {
     const file = await services.fileTransfers.download(principal,match[1]);

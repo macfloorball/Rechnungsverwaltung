@@ -1,11 +1,12 @@
 # Dateisynchronisierung: verifizierter privater Byteflow (#92)
 
-Stand: 05.12.2026. **Geprüfte lokale Byte-Einheit, keine vollständige #92-Abnahme.**
+Stand: 06.12.2026. **Geprüfte lokale Teil-Einheiten, keine vollständige #92-Abnahme.**
 Metadatenreservierung, verifizierter Content-PUT und gebundener Download sind
 in der lokalen Referenz aktiv. Der historische Raw-PDF-POST und seine Helfer
 sind abgelöst; `POST /api/v1/files` liefert 404. Desktop-Dateien werden noch
 nicht verändert. Recovery, Löschung/Restore und atomare lokale Downloads
-bleiben ausdrücklich offen. Keine Cloud-Ressourcen oder Deployments.
+bleiben teilweise offen; die erste Recovery-Einheit ist unten abgegrenzt.
+Keine Cloud-Ressourcen oder Deployments.
 
 ## Metadatenvertrag
 
@@ -156,9 +157,45 @@ Guard; zusätzlich sichern nun CAS-WHERE und Replay-Postcondition denselben
 Vertrag im Adapter sichtbar ab. Danach bestanden alle zwölf Byteflow-Tests
 in 4,78 Sekunden, ohne Mutation der alten Lease oder Anlegen eines B-Objekts.
 
+## Erste Recovery-Einheit vom 06.12.2026
+
+Migration `0007_upload_attempt_history.sql` erhält pro Leasetoken unveränderliche
+Attempt-/Tempkey-Historie, auch wenn dieselbe Upload-ID erneut verwendet wird.
+Vorhandene aktuelle Versuche werden übernommen; schon vor dieser Migration
+verlorene alte Keys können nicht nachträglich rekonstruiert werden.
+
+`POST /api/v1/files/:fileId/cleanup` verlangt `uploadId`, optional `after` als
+Cursor. Pro Aufruf werden höchstens zehn gespeicherte eigene Tempkeys geprüft.
+CAS-Generation und Claim sichern Delete-/Head-/DB-Quittierung ab. Die Antwort
+enthält `inspected`, `confirmed`, `batchConfirmed`, `hasMore` und `nextCursor`;
+sie beschreibt nur die gerade geprüfte Seite, keine dauerhafte Abwesenheit.
+Bestätigte Historie bleibt erneut prüfbar. Ein später Writer armiert Cleanup
+wieder; auch ohne Writer-finally kann ein späterer vollständiger Recheck ein
+nachträglich erschienenes Objekt entfernen. Es werden ausschließlich gespeicherte
+`_tmp/<account>/...`-Keys gelöscht, niemals kanonische oder gemeinsam referenzierte
+Blobs. Es läuft kein automatischer Sweeper und keine Historien-Purge.
+
+`POST /api/v1/files/:fileId/recover` verlangt `uploadId`, aber keine Clientbytes.
+Ein vorhandenes kanonisches Objekt wird vollständig nach Größe, SHA und Format
+geprüft; erst eine aktuelle Lease und der bestehende atomare Publishguard
+publizieren es. Fehlende/defekte Objekte bleiben Konflikte. Ungebundenes Staging
+wird dadurch weiterhin nicht abrufbar.
+
+Vier echte D1/R2-Tests bestanden abschließend in 6,60 Sekunden: verlorene Retry-Keys,
+Late-PUT nach Cleanup-ACK einschließlich fehlendem finally, verlorenes ACK und
+stale CAS sowie Canonical-Recovery nach fehlgeschlagenem DB-Abschluss. Eine
+vollständige Regression, unabhängige native Abnahme und CI dieses neuen
+Teilstands stehen noch aus; die bisherige Byteflow-Abnahme bleibt historisch.
+
+Die Nutzerentscheidung für unvollständiges Import-Staging lautet **sieben Tage
+seit letzter Aktivität**. Diese Asset-Purge wird hier noch nicht aktiviert.
+Sie ist von wiederprüfbarer Temp-Attempt-Historie und sieben Tagen normalem
+Datei-Trash zu unterscheiden. Weitere Recovery-/Orphan-Abnahme, Trash/Restore
+und atomare lokale Downloads bleiben #92-Folgearbeit.
+
 ## Weiterhin offen
 
-Noch nötig sind explizite Crash-/Orphan-Recovery mit referenzsicherem Cleanup,
+Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,
 Bindung des Erstimport-Stagings, normale Dateilöschung/Restore über sieben Tage,
 Accountpurge sowie atomare lokale Downloads mit temporärer Datei, fsync,
 Prüfsumme und Schutz bereits vorhandener PDFs. Lokale Originale bleiben bis

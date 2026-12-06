@@ -44,4 +44,32 @@ export class D1FileTransfers {
     await this.database.prepare("UPDATE cloud_file_uploads SET status='failed',updated_at=unixepoch()*1000 WHERE account_id=? AND id=? AND lease_token=? AND status='active'")
       .bind(accountId,attempt.id,attempt.lease_token).run();
   }
+  async attemptHistory(accountId,fileId,uploadId,after=null,onlyToken=null) {
+    const results=await this.database.batch([
+      this.database.prepare("SELECT u.id FROM cloud_file_uploads u JOIN cloud_accounts a ON a.id=u.account_id AND a.is_active=1 WHERE u.account_id=? AND u.file_id=? AND u.id=?").bind(accountId,fileId,uploadId),
+      this.database.prepare("SELECT h.* FROM cloud_file_upload_attempts h WHERE h.account_id=? AND h.file_id=? AND h.upload_id=? AND (? IS NULL OR h.lease_token>?) AND (? IS NULL OR h.lease_token=?) ORDER BY h.lease_token LIMIT 11")
+        .bind(accountId,fileId,uploadId,after,after,onlyToken,onlyToken),
+    ]);
+    if(!results[0].results.length)fail(404,"not_found");
+    return results[1].results;
+  }
+  async armCleanup(accountId,attempt) {
+    await this.database.prepare("UPDATE cloud_file_upload_attempts SET cleanup_state='pending',cleanup_generation=cleanup_generation+1,cleanup_claim=NULL,cleanup_claim_until=NULL,cleanup_confirmed_at=NULL,updated_at=unixepoch()*1000 WHERE account_id=? AND lease_token=? AND upload_id=? AND temp_key=?")
+      .bind(accountId,attempt.lease_token,attempt.id,attempt.temp_key).run();
+  }
+  async claimCleanup(accountId,history) {
+    const claim=crypto.randomUUID();
+    const result=await this.database.prepare("UPDATE cloud_file_upload_attempts SET cleanup_state='claimed',cleanup_generation=cleanup_generation+1,cleanup_claim=?,cleanup_claim_until=unixepoch()*1000+30000,updated_at=unixepoch()*1000 WHERE account_id=? AND lease_token=? AND (status!='active' OR lease_until<=unixepoch()*1000) AND (cleanup_state!='claimed' OR cleanup_claim_until<=unixepoch()*1000) AND EXISTS(SELECT 1 FROM cloud_accounts WHERE id=? AND is_active=1) RETURNING *")
+      .bind(claim,accountId,history.lease_token,accountId).all();
+    return result.results[0]??null;
+  }
+  async confirmCleanup(accountId,claimed) {
+    const result=await this.database.prepare("UPDATE cloud_file_upload_attempts SET cleanup_state='confirmed',cleanup_confirmed_at=unixepoch()*1000,cleanup_claim=NULL,cleanup_claim_until=NULL,updated_at=unixepoch()*1000 WHERE account_id=? AND lease_token=? AND cleanup_generation=? AND cleanup_claim=? AND cleanup_state='claimed' RETURNING lease_token")
+      .bind(accountId,claimed.lease_token,claimed.cleanup_generation,claimed.cleanup_claim).all();
+    return result.results.length===1;
+  }
+  async releaseCleanup(accountId,claimed) {
+    await this.database.prepare("UPDATE cloud_file_upload_attempts SET cleanup_state='pending',cleanup_claim=NULL,cleanup_claim_until=NULL,updated_at=unixepoch()*1000 WHERE account_id=? AND lease_token=? AND cleanup_generation=? AND cleanup_claim=? AND cleanup_state='claimed'")
+      .bind(accountId,claimed.lease_token,claimed.cleanup_generation,claimed.cleanup_claim).run();
+  }
 }
