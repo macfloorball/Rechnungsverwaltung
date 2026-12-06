@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 05.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 06.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -173,8 +173,9 @@ Gegenproben bestanden vor der Änderung. Danach bestanden alle zwölf gezielten
 Byteflowtests (4,78 Sekunden), Source-Review ohne Befund. Keine bestätigte
 Sicherheitslücke. Der letzte vollständige lokale Lauf hatte 38 Tests; die
 aktuelle CI erwartet mit den beiden Regressionen insgesamt 40 Tests.
-Der vorherige CI-Lauf auf `c3042a8` war vollständig grün; den neuen Lauf nach
-diesem abschließenden Commit beim Fortsetzen gesondert prüfen.
+Der vorherige CI-Lauf auf `c3042a8` war vollständig grün. Auch der abschließende
+Lauf auf `0e2422d` ist inzwischen vollständig erfolgreich (Worker sowie
+Windows-/Linux-Regression); dieser Status wurde am 06.12.2026 geprüft.
 
 Recovery-Audit für die nächste Einheit: Fehler beim Löschen eigener Tempkeys
 werden derzeit unterdrückt; bei Retry kann `begin()` einen älteren Tempkey
@@ -187,12 +188,13 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-05.12.2026 **35 Minuten** freigegeben: 19:15:13 bis 19:50:13 UTC
-(20:15:13 bis 20:50:13 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 19:48 UTC keine neuen langen
-Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Byte-Transfer-Einheit
-mit Upload-Lease, privaten Tempkeys, Hash-/Formatprüfung und geschützter
-Veröffentlichung. Keine Cloud-Ressourcen anlegen.
+06.12.2026 **35 Minuten** freigegeben: 11:11:30 bis 11:46:30 UTC
+(12:11:30 bis 12:46:30 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 11:44 UTC keine neuen langen
+Läufe beginnen. Ziel dieser Fortsetzung ist eine geprüfte Temp-/Attempt-
+Recovery-Einheit und gegebenenfalls Canonical-Recovery ohne erneuten Upload.
+Keine Staging-Purge-Frist erfinden; Nutzerentscheidung ist noch offen.
+Keine Cloud-Ressourcen anlegen.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
