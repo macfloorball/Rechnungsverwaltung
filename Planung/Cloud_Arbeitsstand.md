@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 06.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 07.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -135,7 +135,11 @@ grüner Windows-/Linux-/Worker-CI integriert: Merge
 vollständig gemergter, nicht mehr benötigter Teilbranch lokal und remote
 gelöscht. Das ist keine Produktiv- oder Anbieterfreigabe.
 
-## Laufender Schritt
+## Historischer Implementierungsverlauf von #92
+
+Die folgenden Teilstände und damaligen offenen Gates sind historisch. #92 wurde
+am 07.12.2026 vollständig lokal abgenommen und integriert; der aktuelle Abschluss
+steht am Ende dieses Verlaufs.
 
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92), Branch
 `92-sub-issue-pdf-und-dateisynchronisierung-ueber-privaten-objektspeicher`.
@@ -322,17 +326,33 @@ Standard-Mailversand. Cloudflare ohne R2 ist speicher- und CPU-begrenzt;
 R2 bleibt ohne belegte harte Null-Euro-Grenze gesperrt. Keine Anbieterwahl
 oder dauerhafte Kostenfreiheit zugesagt.
 
+## Abschluss #92 und neuer Schritt #91
+
+PR #106 ist nach vollständiger grüner CI auf `6c6e776` nach `cloud-entwicklung`
+gemergt. Mergecommit: `8d05a2103ca8bd5545eff3918f46dae2d3027b11`.
+Beide Eltern, enthaltene Commits und exakt identischer Dateibaum zum geprüften
+Head wurden lokal verifiziert. #92 ist über die Issue-API als erledigt geschlossen;
+der Parent #86 ist aktualisiert und der nicht mehr benötigte Teilbranch lokal
+und remote gelöscht. Auch die zusätzliche Push-CI auf exakt diesem Mergecommit
+ist vollständig grün (Run 47859979978). Keine Cloudressourcen oder Produktivfreigabe.
+
+Aktueller Teilbranch für #91:
+`91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`.
+Dieses Fenster bereitet dort ausschließlich Plan und Inventar vor; keine
+Erstlogin-/Workspace-Implementierung ist dadurch bereits verfügbar.
+Offene Nutzerentscheidungen: Verhalten nach bewusstem Logout und flüchtige
+RAM-Anmeldung versus Sperre ohne sicheren OS-Schlüsselspeicher. Nicht annehmen.
+
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #91 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
-2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   finale CI und Abnahmestand aus `Cloud_92_Abnahme.md` auf dem tatsächlich
-   zu integrierenden Head prüfen. Purge-Executor und lokale Transportgrundlage
-   sind implementiert; Vollständige Workspace-/DB-Importbindung folgt in #91.
-3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
-   fehlender weiterer Nutzung lokal und remote löschen.
-4. Dann #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
+2. `Cloud_91_Umsetzungsplan.md`, offene Nutzerantworten und aktuellen Code lesen.
+   Unabhängige Serverimport-/Manifestarbeit kann während Rückfragen weitergehen;
+   Auth-/Logoutverhalten erst nach der jeweiligen Entscheidung implementieren.
+3. #91 mit Planungs-/Implementierungs-/Prüfrolle abarbeiten und nur nach
+   vollständiger Abnahme und verifiziertem Merge schließen; danach Teilbranch
+   sicher aufräumen. Vorhandene Originale und unzugeordnete Bestände erhalten.
+4. Dann #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.
