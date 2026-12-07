@@ -312,8 +312,9 @@ oder dauerhafte Kostenfreiheit zugesagt.
    Physical-Purge-Executor mit separatem Claim/CAS-Zustand, dauerhaftem alten
    Key, Delete-/Head-/Quittierungsprotokoll und erneut prüfbarer Late-Writer-
    Historie implementieren;
-   produktive lokale Transport-/DB-Bindung separat abnehmen. Keine Vollabnahme
-   von #92 vorwegnehmen.
+   benutzbare lokale Transportgrundlage und Upload aus unveränderter Quelle
+   gemäß `Cloud_92_Abnahme.md` abnehmen. Vollständige Workspace-/DB-Importbindung
+   folgt in #91. Keine Vollabnahme von #92 vorwegnehmen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
    Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.

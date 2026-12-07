@@ -305,6 +305,9 @@ Vollregression bestand **63 Tests in zehn Dateien in 37,59 Sekunden**.
 
 ## Gepinnte Objektgenerationen vom 07.12.2026
 
+Dieser Abschnitt beschreibt den Stand 0011; die spätere lokale
+Rotationsvorbereitung aus 0013 ist separat unten dokumentiert.
+
 Migration `0011_object_generations.sql` trennt die logische Blob-ID mit
 accountinterner SHA-/Größen-Deduplizierung von der physischen Generation mit
 eigenem unveränderlichem Key und Verifizierungszustand. Die bisherigen
@@ -402,12 +405,16 @@ bestand acht Tests in 8,37 Sekunden; die vollständige native Suite bestand
 
 ## Weiterhin offen
 
-Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,
-automatisierte Ausführung der Staging-Ablaufprüfung und physische Bereinigung,
-referenzsichere Purge nach dem Papierkorb und Accountpurge sowie die produktive
-Transport-/Datenbank-/Workspace-Anbindung der geprüften lokalen Downloadprimitive.
-Der nächste Bereinigungsschritt ist in `Cloud_Dateibereinigung.md` geplant und
-noch nicht implementiert. Lokale Originale bleiben bis
-bestätigter Übertragung erhalten. Temporäre Restobjekte und gültige kanonische
-Objekte nach abgebrochenem DB-Publish dürfen nicht durch pauschale Bereinigung
-verloren gehen. Erst nach diesen Folgearbeiten und deren Abnahme ist #92 fertig.
+Für #92 bleiben der physische Purge-Executor mit Crash-/ACK-/Late-Writer-Abnahme
+und die benutzbare lokale Transportgrundlage samt Upload aus unveränderter
+lokaler Quelle offen. Die vorhandenen Download-/Offline-/No-Clobber-Nachweise
+werden dabei wiederverwendet. Der genaue Restumfang und bereits belegte Rollen
+stehen in `Cloud_92_Abnahme.md`; der Executorplan in `Cloud_Objektgenerationen.md`.
+Lokale Originale bleiben bis bestätigter Übertragung erhalten. Temporäre
+Restobjekte und gültige kanonische Objekte nach abgebrochenem DB-Publish dürfen
+nicht durch pauschale Bereinigung verloren gehen.
+
+Vollständiger Erstlogin, Workspace-/DB-Import und Importmanifest gehören zu #91;
+automatischer Sync, Scheduling und Retry zu #93; Accountpurge einschließlich
+geschützter Ledger zu #94; die Produkt-/Paketgesamtabnahme zu #95. Diese
+Folgearbeiten sind weder schon erledigt noch zirkuläre Voraussetzung für #92.
