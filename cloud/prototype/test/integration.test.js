@@ -37,13 +37,19 @@ test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accou
   const aliceMe = await (await send("/api/v1/me", { cookie: alice.cookie })).json();
   expect(aliceMe.id).toBe(alice.id);
 
-  const upload = await send("/api/v1/files", {
-    cookie: alice.cookie, method: "POST", body: pdf, headers: { "Content-Type": "application/pdf" },
-  });
-  expect(upload.status, await upload.clone().text()).toBe(201);
-  const file = await upload.json();
   const expectedHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", pdf)),
     value => value.toString(16).padStart(2, "0")).join("");
+  const entityId=crypto.randomUUID(),fileId=crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO cloud_entities(account_id,entity_id,entity_type,version,tombstone,finalized,payload_schema,payload_json) VALUES(?,?,'invoices',1,0,1,1,'{}')").bind(aliceMe.accountId,entityId).run();
+  const reserved=await post("/api/v1/files/reservations",{operationId:crypto.randomUUID(),files:[{
+    fileId,role:"invoice_pdf",mimeType:"application/pdf",size:pdf.length,sha256:expectedHash,binding:{mode:"existing",entityId},
+  }]},alice.cookie);
+  expect(reserved.status,await reserved.clone().text()).toBe(201);
+  const upload = await send(`/api/v1/files/${fileId}/content`, {
+    cookie: alice.cookie, method: "PUT", body: pdf, headers: { "Content-Type": "application/pdf", "X-Upload-Id":crypto.randomUUID() },
+  });
+  expect(upload.status, await upload.clone().text()).toBe(200);
+  const uploaded=await upload.json(),file={id:uploaded.fileId,sha256:uploaded.sha256};
   expect(file.sha256).toBe(expectedHash);
   const download = await send(`/api/v1/files/${file.id}`, { cookie: alice.cookie });
   expect(download.status).toBe(200);
@@ -52,16 +58,17 @@ test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accou
   expect((await send(`/api/v1/files/${file.id}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send(`/api/v1/files/${file.id}?user_id=${alice.id}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send(`/api/v1/files/${file.id}`)).status).toBe(401);
-  const row = await env.DB.prepare("SELECT object_key FROM cloud_files WHERE id = ?").bind(file.id).first();
+  const row = await env.DB.prepare("SELECT b.object_key FROM cloud_file_assets a JOIN cloud_file_generations b ON b.account_id=a.account_id AND b.blob_id=a.blob_id AND b.id=a.generation_id WHERE a.id = ?").bind(file.id).first();
   expect(row.object_key.startsWith(`${aliceMe.accountId}/`)).toBe(true);
   expect((await send(`/${row.object_key}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send("/api/v1/files", { cookie: alice.cookie, method: "POST", origin: "https://evil.invalid", body: pdf })).status).toBe(403);
-  expect((await send("/api/v1/files", {
-    cookie: alice.cookie, method: "POST", body: "not a PDF", headers: { "Content-Type": "application/pdf" },
-  })).status).toBe(415);
-  expect((await send("/api/v1/files", {
-    cookie: alice.cookie, method: "POST", body: new Uint8Array(1048577), headers: { "Content-Type": "application/pdf" },
+  expect((await send(`/api/v1/files/${file.id}/content`, {
+    cookie: alice.cookie, method: "PUT", body: "not a PDF", headers: { "Content-Type": "application/pdf", "X-Upload-Id":crypto.randomUUID() },
+  })).status).toBe(400);
+  expect((await send(`/api/v1/files/${file.id}/content`, {
+    cookie: alice.cookie, method: "PUT", body: new Uint8Array(1048577), headers: { "Content-Type": "application/pdf", "X-Upload-Id":crypto.randomUUID() },
   })).status).toBe(413);
+  expect((await post("/api/v1/files",{},alice.cookie)).status).toBe(404);
   const logout = await post("/api/auth/sign-out", {}, alice.cookie);
   expect(logout.status).toBe(200);
   expect((await send("/api/v1/me", { cookie: alice.cookie })).status).toBe(401);

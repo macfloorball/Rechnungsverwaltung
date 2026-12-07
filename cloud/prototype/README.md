@@ -50,14 +50,16 @@ mit Cloud-Zugang. Nicht mit `--remote` ausführen oder Cloud-Ressourcen anlegen.
 | `GET /api/v1/me` | Identität ausschließlich aus validierter Session |
 | `POST /api/v1/sync/operations` | Vollständige atomare Sync-Gruppe |
 | `GET /api/v1/sync/changes` | Accountlokaler Cursor und ganze Gruppen |
-| `POST /api/v1/files` | Synthetisches PDF bis 1 MiB mit SHA-256 speichern |
-| `GET /api/v1/files/:id` | Datei nach Session- und Eigentumsprüfung laden |
+| `POST /api/v1/files/reservations` | Stabile Datei-IDs und atomare Metadatengruppe |
+| `PUT /api/v1/files/:id/content` | Verifizierte Bytes mit CAS-Lease und Upload-ID |
+| `GET /api/v1/files/:id` | Eigene gebundene Datei nach tatsächlicher Hash-/Typprüfung |
 
 Die vier Auth-Tabellen in `migrations/0001_auth_and_files.sql` bilden das
 verwendete Better-Auth-Kernschema ab. Migration `0002_account_sync_api.sql`
 ergänzt Domain-Accounts, Sync-Ledger, Cursor, Referenzen, Rate-Limits und
-`cloud_files`; die historische `prototype_files`-Tabelle aus #87 wird nicht
-mehr für neue Uploads verwendet. Alle Migrationen gehören ausschließlich zur
+`cloud_files`; die historischen Tabellen werden nicht mehr für neue Uploads
+oder Downloads verwendet. Migrationen 0005/0006 liefern Datei-/Blobreservierungen
+und Uploadleases. Der alte Raw-POST ist entfernt und liefert 404. Alle Migrationen gehören ausschließlich zur
 Referenz-D1 und dürfen niemals auf Desktop-SQLite angewendet werden.
 
 HTTP-/Fachlogik und providerabhängige Auth-/D1-/R2-Adapter sind getrennt.
@@ -70,17 +72,18 @@ Die Integration prüft Registrierung und Login zweier Accounts, D1-Sessions,
 anonymen und accountfremden Zugriff, manipulierte Account-ID im Querystring,
 direkten Objektpfad, Dateibytes und Prüfsumme, Origin, Größenlimit, PDF-Kennung
 und serverseitigen Sitzungswiderruf. Öffentliche Hostnamen werden abgewiesen.
-Die PDF-Prüfung prüft nur MIME-Type und `%PDF-`-Kennung; sie ist keine vollständige
-Inhaltsvalidierung oder Malwareprüfung.
+Der [Dateitransfer-Vertrag](../../Planung/Cloud_Dateitransfer.md) beschreibt
+10.000.000-Byte-PDFs, 2.000.000-Byte-Bilder, tatsächliche SHA-/Formatprüfung,
+Bildgrenzen, conditional Canonical-PUT und Grenzen der Formatplausibilisierung.
 
 Registrierung ist seit #90 auch lokal nur mit Einladung möglich. Der
 [Auth-Vertrag](../../Planung/Cloud_Authentifizierung.md) beschreibt atomare
 Einlösung, getrennte HMAC-Secrets, serverseitige Adminrollen und manuelle
 Einmal-Resets ohne Emaildienst. Öffentliches Signup/OAuth/Standardreset sind
-gesperrt. Vollständiges Missbrauchslast-Testing, accountbezogene Löschung, Datei-Deduplizierung,
-Wiederaufnahme abgebrochener Uploads und produktive Quoten fehlen ausdrücklich.
-Die Cleanup-Behandlung für fehlgeschlagene Metadaten verhindert keinen verwaisten
-Upload nach Prozessabsturz; #92 muss den Statusautomaten liefern. Der Prototyp
+gesperrt. Accountinterne Blob-Deduplizierung und vollständige Upload-Retries
+sind geprüft. Vollständiges Missbrauchslast-Testing, Accountlöschung,
+Crash-/Orphan-Recovery, sieben Tage Löschung/Restore, atomare lokale Downloads
+und produktive Quoten fehlen weiterhin ausdrücklich. Der Prototyp
 ist weder Cloud-MVP noch Freigabe zur Verarbeitung echter Rechnungsdaten.
 
 ## Tatsächlicher Nachweis
@@ -113,6 +116,12 @@ parallele Testworker 7,35 Sekunden. Der requestlokale Auth-Adapter startet seine
 asynchrone Initialisierung jetzt erst bei einer tatsächlich abgewarteten
 Auth-Operation. Der [Auth-Vertrag](../../Planung/Cloud_Authentifizierung.md)
 enthält den kalten Vorher/Nachher-Nachweis; CI-Abnahme separat prüfen.
+
+Am 05.12.2026 nach dem verifizierten Byteflow: **38 Tests bestanden** in
+18,19 Sekunden; die unabhängige Byte-/Legacy-Integration bestand zwölf Tests
+in 6,43 Sekunden. Bildprüfung ist struktur-/kompressionsbezogen; JPEG wird
+nicht vollständig pixeldekodiert. Recovery, Löschung/Restore und atomare
+lokale Downloads bleiben als #92-Folgearbeit offen.
 
 Ein lokaler Lauf beweist weder das 10-ms-CPU-Budget von Workers Free noch
 Kostenfreiheit, EU-Verarbeitung oder Wiederherstellbarkeit eines Cloud-Accounts.

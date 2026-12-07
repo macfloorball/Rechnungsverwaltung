@@ -5,6 +5,17 @@ Nutzer nachfragen. Unklarheiten, die die Umsetzung beeinflussen, durch konkrete
 Rückfragen klären, statt stillschweigend Annahmen zu treffen. Unabhängige,
 bereits autorisierte Arbeit währenddessen fortsetzen.
 
+# Während CI-Wartezeiten parallel weiterarbeiten
+
+Während CI-Prüfungen laufen, geeignete unabhängige Aufgaben mit Agents parallel
+weiterbearbeiten, sofern solche Aufgaben im autorisierten Umfang vorhanden sind.
+Dateizuständigkeiten eindeutig trennen; bei Bedarf getrennte Branches oder
+Worktrees verwenden. Git-Mutationen koordinieren und nacheinander ausführen.
+
+CI-Ergebnisse immer dem tatsächlich geprüften Commit zuordnen. Neuere Änderungen
+vor ihrem Merge ebenfalls prüfen. Ein erfolgreicher älterer Lauf ersetzt weder
+die Prüfung neuer Änderungen noch die vollständige Abnahme eines Issues.
+
 # Branches nach dem Merge aufräumen
 
 Nach einem verifizierten Merge einen Branch lokal und auf dem Remote löschen,

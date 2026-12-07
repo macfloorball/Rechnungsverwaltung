@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 04.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 06.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -21,6 +21,10 @@ geschrieben worden sein.
   10.000.000 Bytes groß sein; bestehende Logo-/Signaturlimits von
   2.000.000 Bytes bleiben berücksichtigt. Normale Dateilöschungen bleiben
   sieben Tage wiederherstellbar; endgültige Accountlöschung separat behandeln.
+  Seit 06.12.2026 ebenfalls bestätigt: liegengebliebene, noch nicht gebundene
+  Importdateien sieben Tage seit letzter Aktivität aufbewahren. Diese
+  Staging-Frist ist von normaler Dateilöschung und kurzlebigem Temp-Cleanup
+  getrennt zu implementieren.
 - Bei fehlenden Informationen oder Unklarheiten nachfragen; unabhängige Arbeit
   fortsetzen. Details in `AGENTS.md` und [Arbeitsablauf](Cloud_Entwicklungsablauf.md).
 - Nach Kontingentabbruch auf erneuten Start des Nutzers warten. Das verbleibende
@@ -83,7 +87,7 @@ Die Teilbranches #87, #88 und #89 sind nach Prüfung der vollständigen Merges
 und Worktree-Nutzung lokal und remote gelöscht. Integrationsbranches und der
 aktive fremde Worktree bleiben erhalten.
 
-## Laufender Schritt
+## Erledigt: Einladungsgeschützte Accounts
 
 [#90](https://github.com/macfloorball/Rechnungsverwaltung/issues/90), Branch
 `90-sub-issue-authentifizierung-und-einladungssystem`.
@@ -121,19 +125,196 @@ bestanden jeweils alle 20 Tests: normal 14,23 Sekunden, mit drei parallelen
 Testworkern 7,35 Sekunden. Keine Warmups, Mocks oder Test-Skips. Unabhängig
 bestand anschließend nur die isolierte Coldprobe in einem neuen Projekt
 (4,37 Sekunden) sowie der echte Operator-Smoke nach Fix (6,843 Sekunden).
-Review ohne Blocker; neue CI steht vor dem Merge noch aus.
+Review ohne Blocker; die anschließende neue CI war vollständig erfolgreich.
 Gleichzeitige fachliche CAS-Tests bleiben gleichzeitig; der Operator-Smoke
 wird ebenfalls eigenständig in CI ausgeführt.
 
-**#90 bleibt bis zur erfolgreichen aktuellen CI und dem verifizierten Merge
-offen.** PR #104 enthält den Stand; vor Fortsetzung tatsächlichen GitHub-Status
-prüfen, keine Produktivfreigabe behaupten.
+[PR #104](https://github.com/macfloorball/Rechnungsverwaltung/pull/104) ist nach
+grüner Windows-/Linux-/Worker-CI integriert: Merge
+`1adb7f4f7815fd7de97eb464abd355ed8cc9bc63`. #90 ist geschlossen und sein
+vollständig gemergter, nicht mehr benötigter Teilbranch lokal und remote
+gelöscht. Das ist keine Produktiv- oder Anbieterfreigabe.
 
-Nach den vorherigen gestoppten Arbeitsfenstern hat der Nutzer am 04.12.2026
-erneut **30 Minuten** freigegeben: 17:48:51 bis 18:18:51 UTC
-(18:48:51 bis 19:18:51 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten. Zunächst den Lifecyclefix
-abschließen, danach #92 beginnen, falls die Zeit reicht.
+## Laufender Schritt
+
+[#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92), Branch
+`92-sub-issue-pdf-und-dateisynchronisierung-ueber-privaten-objektspeicher`.
+
+Erste Einheit: additive Datei-/Blob-/Importstaging-Reservierungen mit
+Accountbindung, stabilen IDs, Idempotenz und Statusinvarianten. Sie war zunächst
+intern und inaktiv; die folgende Byte-Einheit aktiviert jetzt neue geprüfte
+Reservierungs-/Upload-/Downloadrouten und ersetzt den ungebundenen Raw-Upload.
+Das Issue bleibt bis zur vollständigen Recovery, Importbindung, siebentägigen
+Löschung/Wiederherstellung und atomaren lokalen Downloads offen.
+
+Diese erste Einheit ist als `dbce445` gesichert, die SQL-Härtung als
+`705e25e`, der Nachweis als `21eb549`. Die vollständige lokale Cloud-Suite
+bestand anschließend **28 Tests** (14,29 Sekunden). Acht echte D1-Tests
+wurden unabhängig bestanden (3,61 Sekunden). Review ohne offene Blocker
+für diese damalige inaktive Grundlage.
+Details und fehlende Folgeeinheiten: [Dateitransfer](Cloud_Dateitransfer.md).
+[PR-Entwurf #106](https://github.com/macfloorball/Rechnungsverwaltung/pull/106)
+sichert die Grundlage; dessen letzte Metadaten-CI war vollständig grün.
+#92 nicht schließen oder als vollständige Dateisynchronisierung darstellen.
+
+Neue Byte-Einheit: `d484646` und `1bba6a5` sichern Uploadversuche mit Lease/CAS,
+private Tempkeys, echte Größen-/Hash-/Formatprüfung und geschützte kanonische
+Veröffentlichung. Verfügbare Downloads werden geprüft; Staging bleibt privat,
+Raw-POST und alte Helfer sind entfernt. Unknown-Length-Overrun und Streamabbruch
+räumen Reader/Tempzustand auf; Retry gelingt ohne Veränderung bestehender Blobs.
+PNG wird begrenzt streamend geprüft, einschließlich großer 16-Bit-/Adam7-Bilder;
+JPEG-Strukturprüfung ist ausdrücklich kein vollständiger Pixeldecoder.
+Die Gesamtsuite besteht **38 Tests** (18,19 Sekunden); zwölf Byte-/Streaming-
+Tests wurden unabhängig bestanden (6,43 Sekunden). Review ohne Sourceblocker.
+Dokumentationsabschluss ist als `0df5f7c` gesichert und unabhängig geprüft;
+der aktuelle PR-CI-Lauf wird vor der Übergabe geprüft. Alle lokalen
+Testprozesse sind nach dem Handoff beendet.
+
+Abschließende Absicherung `188f3b4`: Upload-ID zusätzlich im Adapter-CAS und
+vor Replay explizit an Datei/Blob gebunden. Die vermutete Fehlzuordnung war
+bereits durch den vorhandenen BEFORE-INSERT-SQL-Trigger verhindert; zwei
+Gegenproben bestanden vor der Änderung. Danach bestanden alle zwölf gezielten
+Byteflowtests (4,78 Sekunden), Source-Review ohne Befund. Keine bestätigte
+Sicherheitslücke. Der letzte vollständige lokale Lauf hatte 38 Tests; die
+aktuelle CI erwartet mit den beiden Regressionen insgesamt 40 Tests.
+Der vorherige CI-Lauf auf `c3042a8` war vollständig grün. Auch der abschließende
+Lauf auf `0e2422d` ist inzwischen vollständig erfolgreich (Worker sowie
+Windows-/Linux-Regression); dieser Status wurde am 06.12.2026 geprüft.
+
+Recovery-Audit für die nächste Einheit: Fehler beim Löschen eigener Tempkeys
+wurden bisher unterdrückt; bei Retry konnte `begin()` einen älteren Tempkey
+überschreiben. Deshalb dauerhafte Attempt-Historie/Cleanup-Aufträge ergänzen,
+bevor verlässliche Orphan-Recovery behauptet wird. Die Frist für unvollständiges,
+nie gebundenes Staging wurde inzwischen separat bestätigt: sieben Tage seit
+letzter Aktivität. Sie nicht mit der normalen Lösch-/Restore-Zustandsmaschine
+oder Upload-Lease-Frist vermischen.
+Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
+zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
+vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
+
+Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
+07.12.2026 weitere **30 Minuten** freigegeben: 15:40:00 bis 16:10:00 UTC
+(16:40:00 bis 17:10:00 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 16:07 UTC keine neuen langen
+Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
+entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
+Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
+Keine Cloud-Ressourcen anlegen.
+
+Recovery-Einheit des vorherigen Fensters: Migration `0007_upload_attempt_history.sql`
+und Änderungen an Transfer-Adapter, R2-Adapter, Domain und HTTP ergänzen
+dauerhafte Temp-/Attempt-Historie, generationengebundenes Cleanup sowie
+Canonical-Recovery ohne erneuten Clientupload. Commit `61877c4` sichert diese
+Einheit. Vier native Tests bestanden gezielt (6,60 Sekunden) und unabhängig
+(6,66 Sekunden). Geprüft sind Retry-Historie, verspätetes Schreiben nach
+Cleanup, erneutes Auffinden ohne Writer-finally, stale CAS und Canonical-Recovery.
+Der Ackverlust-Test betrifft eine verlorene DB-Cleanup-Quittierung;
+Der separat injizierte echte R2-Delete-Ackverlust ist jetzt zusätzlich nativ
+und unabhängig nachgewiesen (ein Test, 5,52 Sekunden); Commit `e4a9403`.
+Die vorherige CI auf `f9cb17d` war vollständig grün. Neue Änderungen vor
+Integration weiterhin ihrem eigenen CI-Commit zuordnen.
+
+Parallele Einheiten dieses Fensters: `e6fce4f` ergänzt eine lokale Download-
+Primitive mit UUID-Namen, Größen-/Hash-/Formatprüfung, SameFS-Staging, fsync
+und atomarer No-Clobber-Publikation. 76 passende Python-Tests einschließlich
+DocumentStore-Regressionsfällen wurden unabhängig bestanden. Kein HTTP-/
+Account-/Datenbankanschluss dieser Primitive; keine Windows-ACL-Garantie.
+
+`f1e8cf9` ergänzt logischen Papierkorb/Restore mit DB-Receipts, CAS und fester
+Sieben-Tage-Frist. Wiederholungen verlängern die Frist nicht. Auf ausdrücklichen
+Nutzerwunsch sind finale Cloud-Rechnungs-PDFs separat löschbar; Rechnungsdaten
+und Bytes bleiben unverändert. Historische Bildrollen bleiben geschützt.
+Vier native Lifecycle-Tests wurden unabhängig bestanden (7,05 Sekunden).
+Keine physische Blob-Purge; vollständiger #92-Abschluss bleibt offen.
+
+Nach diesen Änderungen bestand die vollständige native Cloud-Suite lokal
+mit 49 Tests (30,03 Sekunden). CI auf `0554b99` prüft diesen kombinierten
+Stand einschließlich lokaler Python-Primitive; Ergebnis beim Fortsetzen prüfen.
+
+Nächste sichere Integration: UUID-Dateien aus `receive_file()` zunächst als
+geprüften Cache behandeln. `invoice_documents.py` akzeptiert fachlich erzeugte
+Rechnungsnamen; keine beliebige Cache-UUID als bestehende Rechnungsreferenz
+übernehmen. Download → No-Clobber-Publikation → wiederanlaufbare DB-Bindung
+separat testen, einschließlich Absturz zwischen Datei und Zuordnung.
+
+`e9a56a8` ergänzt die atomare Staging-Bindung mit kanonischem Receipt/CAS-Vertrag
+und tatsächlicher Canonicalprüfung vor Veröffentlichung. Acht native Tests
+bestanden gezielt (8,39 Sekunden) und unabhängig (7,85 Sekunden): eigene lebende
+Entität, Typ, historienfester Rollenslot, einmalige Bindung, Parallelität,
+Tombstone, defekte Bytes und geänderte Retries. Die anschließende unabhängige
+Vollregression auf dem gemeinsamen A/B-Stand bestand 57 native Tests in neun
+Dateien (33,67 Sekunden).
+
+Physische Blob-Purge benötigt vor ihrer Umsetzung eine sichere Objektgeneration:
+Ein verspätetes R2-Delete darf niemals einen wiederverwendeten Canonical-Key
+treffen. Historische Slots und Receipts bleiben erhalten. Sieben Tage
+Staging-Ablauf sind von normalem Papierkorb und technischem Temp-Cleanup getrennt.
+
+`152a338` ergänzt einen echten isolierten Worker-/D1-/R2-Download-Smoke bis zur
+Python-Primitive. Der erste Lauf bestand in 11,286 Sekunden: HTTP-Registrierung,
+eigene Entität, verifizierter Upload, Download, identischer No-Clobber-Retry,
+beendeter Worker und neuer Offline-Pythonprozess mit unverändertem Hash und
+Dateiidentität. Ein unabhängiger Lauf bestand in 11,672 Sekunden; Source-/CI-
+Review ohne Blocker. Der Test ist in der Cloud-CI aufgenommen. Neue CI auf genau
+diesem Commit prüfen; ein vorheriger Lauf auf `e9a56a8` wurde durch den Push
+ersetzt und zählt nicht als abgeschlossene Regression.
+
+Im zusätzlichen 15-Minuten-Fenster wurde die Staging-Ablaufmarkierung implementiert:
+Migration 0010, serverseitige Aktivitätszeit, unveränderlicher Ablaufbeleg,
+atomare SQL-Gates und accountgebundener Endpunkt für höchstens 50 Datei-IDs.
+Sechs gezielte Tests bestanden abschließend (7,69 Sekunden) und unabhängig
+(7,74 Sekunden). Die unabhängige Vollregression bestand 63 native Tests in zehn
+Dateien (37,59 Sekunden); neue CI separat prüfen. Details stehen in
+`Cloud_Dateibereinigung.md`. Keine physische Purge, kein Scheduler und keine
+neuen Cloudressourcen aktiviert.
+
+CI auf `41d461e` ist vollständig erfolgreich. `4bddcd6` ergänzt anschließend
+gepinntes Generationenrouting mit Migration 0011: vorhandene Keys, Receipts und
+Historien bleiben erhalten; neue physische Generationen besitzen eigene immutable
+Keys und Verifikationszustände. Fünf native Generationstests bestanden gezielt
+(7,33 Sekunden) und unabhängig (7,65 Sekunden), die unabhängige volle Cloudsuite
+bestand 68 Tests in elf Dateien (40,01 Sekunden). Die vollständige CI auf
+`4bddcd6` ist ebenfalls erfolgreich, einschließlich Linux und Windows.
+Details und noch fehlende CAS-/Referenz-/Purge-Verträge stehen in
+`Cloud_Objektgenerationen.md`.
+
+Im Review wurde eine bestehende Restore-Lücke bestätigt: Restore prüfte bislang
+nur den DB-Verifikationsstatus und konnte fehlende/defekte R2-Bytes logisch auf
+available setzen. Neue Restore-Aufträge benötigen einen tatsächlichen Bytecheck
+und danach denselben generationsgebundenen Metadaten-/Revisionsnachweis; dieser
+separate Fix gehört nicht zum abgenommenen 68er-Generationsstand. Der Fix mit
+Migration 0012 prüft nun tatsächliche gepinnte Bytes und SQL-CAS/Metadaten erneut.
+Fünf Restoretests bestanden unabhängig (7,27 Sekunden), die anschließende
+vollständige Cloudsuite bestand 74 Tests in zwölf Dateien (43,33 Sekunden).
+Der Fix ist in `8d7b4fa` gesichert; dessen vollständige CI ist erfolgreich.
+
+Migration 0013 ergänzt die atomare Rotationsvorbereitung: Nur explizit
+abgelaufenes Staging oder nicht mehr wiederherstellbarer Papierkorb ohne
+aktive Upload-Lease darf auf eine neue reservierte Generation wechseln.
+Retirement, Head-CAS, persistierter alter Key und Receipt entstehen atomar;
+historische Datei-/Uploadpins bleiben unverändert. NULL-Fristen blockieren den
+Übergang. Acht Tests bestanden unabhängig (8,37 Sekunden); die vollständige
+Cloudsuite bestand 82 Tests in 13 Dateien (46,69 Sekunden). Neue CI separat
+prüfen. Kein physischer Purge-Executor und kein Scheduler sind aktiviert.
+
+Die Abgrenzung des verbleibenden #92-Umfangs zu #91/#93/#94 steht in
+`Cloud_92_Abnahme.md`. Der schmale positive Profilunterschrift-Serverfall wurde
+ergänzt: echtes PNG reservieren, authentifiziert hochladen und bytegleich laden.
+Gezielt und unabhängig grün, anschließend volle 83 Tests in 13 Dateien in
+49,06 Sekunden unabhängig bestanden. Dieser letzte Schritt ändert nur Test und
+Abnahmedokumentation; aktuelle CI auf dem tatsächlichen Head prüfen.
+
+Im 30-Minuten-Fenster ab 15:40 UTC ergänzte `e205a13` den generationengebundenen
+Purge-Executor mit separatem Claim/CAS-Zustand, retained Jobs und Delete/HEAD/
+Quittierung. Acht native Fehler-/Racetests und volle 91 Cloudtests wurden
+unabhängig bestanden (44,17 Sekunden). Parallel entstand die wiederverwendbare
+lokale Upload-/Downloadgrundlage mit stabilem ID-Vertrag und Originalschutz.
+100 passende Python-Tests bestanden unabhängig (0,23 Sekunden); der echte
+Pythonquelle→Worker/R2→zweiter Cache→Offline-Smoke bestand zweimal (8,519 und
+8,065 Sekunden), einschließlich echter HTTP-415-Ablehnung ohne Quellenänderung.
+Nach unabhängigem Review bestehen keine offenen Implementierungsblocker für
+#92; finale commitgenaue CI, Mergeverifikation und Branchbereinigung bleiben
+vor dem Issueabschluss erforderlich. Keine realen Cloudressourcen aktiviert.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -143,14 +324,15 @@ oder dauerhafte Kostenfreiheit zugesagt.
 
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #90 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   zuerst den Lifecyclefix mit kaltem Cache und voller Regression prüfen;
-   Operator-Gesamtpfad nach der Produktänderung erneut passend bestätigen.
+   finale CI und Abnahmestand aus `Cloud_92_Abnahme.md` auf dem tatsächlich
+   zu integrierenden Head prüfen. Purge-Executor und lokale Transportgrundlage
+   sind implementiert; Vollständige Workspace-/DB-Importbindung folgt in #91.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #90 schließen und den Teilbranch bei
+   Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.
-4. Dann #92, #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
+4. Dann #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.

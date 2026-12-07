@@ -1,5 +1,9 @@
-import { ApiError, boundedBody, exactKeys, fail, isUuid, MAX_FILE_BYTES, MAX_GROUP_BYTES, pagination, validateGroup } from "./domain/protocol.js";
-import { downloadFile, principalFor, uploadFile } from "./domain/services.js";
+import { ApiError, boundedBody, exactKeys, fail, isUuid, MAX_GROUP_BYTES, pagination, validateGroup } from "./domain/protocol.js";
+import { principalFor } from "./domain/services.js";
+import { reserveFiles } from "./domain/file-reservations.js";
+import { changeFileLifecycle } from "./domain/file-lifecycle.js";
+import { expireStaging } from "./domain/staging-expiry.js";
+import { prepareGenerationRotation } from "./domain/generation-rotation.js";
 
 export const json = (body, status = 200) => Response.json(body, {
   status,
@@ -95,16 +99,50 @@ export async function route(request, services, config) {
   if (url.pathname === "/api/v1/sync/changes" && request.method === "GET") {
     return json(await services.sync.changes(principal.accountId, pagination(url.searchParams)));
   }
-  if (url.pathname === "/api/v1/files" && request.method === "POST") {
-    if (request.headers.get("Content-Type") !== "application/pdf") fail(415, "pdf_required");
-    return json(await uploadFile(principal, await boundedBody(request, MAX_FILE_BYTES), services), 201);
+  if(url.pathname==="/api/v1/files/reservations"&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    return json(await reserveFiles(principal,await jsonBody(request,MAX_GROUP_BYTES),services.fileReservations),201);
+  }
+  if(url.pathname==='/api/v1/files/generations/cleanup'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.generationPurge.cleanup(principal,await jsonBody(request)));
+  }
+  if(url.pathname==='/api/v1/files/generations/rotate'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await prepareGenerationRotation(principal,await jsonBody(request),services.generationRotation));
+  }
+  if(url.pathname==='/api/v1/files/staging/expire'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await expireStaging(principal,await jsonBody(request),services.stagingExpiry));
+  }
+  const binding=/^\/api\/v1\/files\/([^/]+)\/bind$/.exec(url.pathname);
+  if(binding&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    return json(await services.fileBindings.bind(principal,binding[1],await jsonBody(request)));
+  }
+  const lifecycle=/^\/api\/v1\/files\/([^/]+)\/(trash|restore)$/.exec(url.pathname);
+  if(lifecycle&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    return json(await changeFileLifecycle(principal,lifecycle[1],lifecycle[2],await jsonBody(request),services.fileLifecycle,services.fileTransfers));
+  }
+  const uploadMatch=/^\/api\/v1\/files\/([^/]+)\/content$/.exec(url.pathname);
+  if(uploadMatch&&request.method==="PUT"){
+    if(url.search)fail(400,"invalid_query");
+    return json(await services.fileTransfers.upload(principal,uploadMatch[1],request.headers.get("X-Upload-Id"),request));
+  }
+  const recovery=/^\/api\/v1\/files\/([^/]+)\/(recover|cleanup)$/.exec(url.pathname);
+  if(recovery&&request.method==="POST"){
+    if(url.search)fail(400,"invalid_query");
+    const body=await jsonBody(request);
+    exactKeys(body,recovery[2]==="cleanup"&&body!==null&&typeof body==="object"&&Object.hasOwn(body,"after")?["uploadId","after"]:["uploadId"]);
+    return json(await services.fileTransfers[recovery[2]](principal,recovery[1],body.uploadId,body.after??null));
   }
   const match = /^\/api\/v1\/files\/([^/]+)$/.exec(url.pathname);
   if (match && isUuid(match[1]) && request.method === "GET") {
-    const file = await downloadFile(principal, match[1], services);
-    return new Response(file.body, { headers: {
-      "Content-Type": "application/pdf", "Cache-Control": "no-store",
-      "Content-Disposition": "attachment; filename=prototype.pdf",
+    const file = await services.fileTransfers.download(principal,match[1]);
+    return new Response(file.bytes, { headers: {
+      "Content-Type": file.mimeType, "Cache-Control": "no-store",
+      "Content-Disposition": "attachment; filename=verified-file",
       "X-Content-Type-Options": "nosniff", "X-Content-SHA256": file.sha256,
     } });
   }
