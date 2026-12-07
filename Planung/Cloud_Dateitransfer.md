@@ -6,7 +6,8 @@ in der lokalen Referenz aktiv. Der historische Raw-PDF-POST und seine Helfer
 sind abgelöst; `POST /api/v1/files` liefert 404. Desktop-Dateien werden noch
 nicht durch die Produkt-Syncanbindung verändert. Recovery, logischer Papierkorb,
 Stagingbindung/-Ablauf und lokale Downloadprimitive sind in den unten
-abgegrenzten Teil-Einheiten geprüft; physischer Purge und Gesamtanbindung fehlen.
+abgegrenzten Teil-Einheiten geprüft. Der generationengebundene Purge ist unten
+beschrieben; benutzbare lokale Transportgrundlage und Uploadanbindung fehlen.
 Keine Cloud-Ressourcen oder Deployments.
 
 ## Metadatenvertrag
@@ -403,11 +404,49 @@ und Slots sowie irreversibler Retirement-/Jobschutz. Die unabhängige Gegenprobe
 bestand acht Tests in 8,37 Sekunden; die vollständige native Suite bestand
 **82 Tests in 13 Dateien in 46,69 Sekunden**. Der Source-Review fand keine Blocker.
 
+## Generationengebundener physischer Purge vom 07.12.2026
+
+Migration `0014_generation_purge_executor.sql` ergänzt separate Claimzustände
+neben den unveränderlichen alten Löschaufträgen. Der authentifizierte Aufruf
+`POST /api/v1/files/generations/cleanup` erwartet `{generationIds}` mit einer
+bis zehn verschiedenen UUIDs. Er arbeitet ausschließlich im eigenen Account;
+fremde/unbekannte Jobs werden gleich behandelt. Die Antwort enthält
+`processed`, `confirmed`, `pending` und `skipped`, aber keine Keys oder Claimtokens.
+Es gibt keinen Scheduler oder Accountpurge.
+
+Der atomare Claim prüft aktiven Account, unveränderte Job-/Generationsidentität,
+`retired`, einen anderen aktuellen Head, vollständig terminale Referenzen und
+das Fehlen gültiger aktiver Upload-Leases. NULL-Fristen bleiben geschützt.
+Ein zufälliger Token, monotone Claimgeneration und serverseitige Lease sichern
+den Vorgang. Dieselben Regeln werden unmittelbar vor dem Delete und vor dessen
+DB-Quittierung geprüft. Veraltete Bestätigungen oder Freigaben können einen
+neueren Claim nicht verändern.
+
+Gelöscht wird ausschließlich der im alten Auftrag gespeicherte Key, niemals
+ein aus dem aktuellen Head abgeleiteter Key. Anschließend muss R2-HEAD exakt
+`null` liefern. Fehler, `undefined` und noch vorhandene Objekte sind keine
+Abwesenheitsbestätigung. Fehler geben nur den eigenen Claim frei; verlorene
+R2- oder DB-Antworten bleiben durch erneute Bearbeitung wiederanlaufbar.
+
+`confirmed` ist eine beobachtete Abwesenheit und bleibt erneut beanspruchbar.
+Ein verspäteter alter PUT nach bereits bestätigtem Delete ist deshalb auch ohne
+Writer-finally bei einem späteren Aufruf wieder bereinigbar. Jobs, Claimhistorie,
+alte Receipts und historische Rollenplätze werden nicht entfernt. Weder ein
+Leaseende noch eine einzelne Bestätigung behaupten endgültige Writer-Quieszenz.
+
+Die erste native Prüfung bestand acht Tests in 4,60 Sekunden: echte alte
+Objektlöschung mit unverändertem neuen Download, tatsächlicher Delete mit
+verlorenem R2-ACK, bestätigter DB-Commit mit verlorenem ACK, verspätetes altes
+Delete und stale Claims, Late-PUT nach Bestätigung, Delete-/HEAD-Fehler und
+`undefined`, Account-/Batchgrenzen sowie Rechecks bei Referenzänderung und
+Leaseablauf. Die unabhängige Gegenprobe bestand acht Tests in 4,62 Sekunden;
+die volle native Suite bestand **91 Tests in 44,17 Sekunden**. Der Source-Review
+fand keine Blocker.
+
 ## Weiterhin offen
 
-Für #92 bleiben der physische Purge-Executor mit Crash-/ACK-/Late-Writer-Abnahme
-und die benutzbare lokale Transportgrundlage samt Upload aus unveränderter
-lokaler Quelle offen. Die vorhandenen Download-/Offline-/No-Clobber-Nachweise
+Für #92 bleibt die benutzbare lokale Transportgrundlage samt Upload aus
+unveränderter lokaler Quelle offen. Die vorhandenen Download-/Offline-/No-Clobber-Nachweise
 werden dabei wiederverwendet. Der genaue Restumfang und bereits belegte Rollen
 stehen in `Cloud_92_Abnahme.md`; der Executorplan in `Cloud_Objektgenerationen.md`.
 Lokale Originale bleiben bis bestätigter Übertragung erhalten. Temporäre

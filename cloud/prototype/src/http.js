@@ -103,6 +103,10 @@ export async function route(request, services, config) {
     if(url.search)fail(400,"invalid_query");
     return json(await reserveFiles(principal,await jsonBody(request,MAX_GROUP_BYTES),services.fileReservations),201);
   }
+  if(url.pathname==='/api/v1/files/generations/cleanup'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.generationPurge.cleanup(principal,await jsonBody(request)));
+  }
   if(url.pathname==='/api/v1/files/generations/rotate'&&request.method==='POST'){
     if(url.search)fail(400,'invalid_query');
     return json(await prepareGenerationRotation(principal,await jsonBody(request),services.generationRotation));
