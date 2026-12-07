@@ -10,6 +10,7 @@ import { D1FileLifecycle } from "./d1-file-lifecycle.js";
 import { D1FileBindings } from "./d1-file-bindings.js";
 import { FileBindings } from "../domain/file-bindings.js";
 import { D1StagingExpiry } from "./d1-staging-expiry.js";
+import { D1GenerationRotation } from "./d1-generation-rotation.js";
 
 // This is the single provider-specific assembly point. Domain and HTTP code
 // receive ports rather than env.DB/env.FILES or provider credentials.
@@ -25,6 +26,7 @@ export function servicesFor(env) {
     fileReservations,fileLifecycle:new D1FileLifecycle(env.DB),fileTransfers,
     fileBindings:new FileBindings({bindings:new D1FileBindings(env.DB),metadata:transferRepository,transfers:fileTransfers}),
     stagingExpiry:new D1StagingExpiry(env.DB),
+    generationRotation:new D1GenerationRotation(env.DB),
     invitations: new D1Invitations(env.DB), registrations: new D1Registrations(env.DB, env.REGISTRATION_HMAC_SECRET),
     authLimits: new D1AuthRateLimiter(env.DB, env.REGISTRATION_HMAC_SECRET),
     passwordResets: new D1PasswordResets(env.DB, env.REGISTRATION_HMAC_SECRET),

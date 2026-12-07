@@ -27,7 +27,7 @@ export class D1FileTransfers {
     }
   }
   async assertLease(accountId,attempt) {
-    const row=await this.database.prepare("SELECT id FROM cloud_file_uploads WHERE account_id=? AND id=? AND lease_token=? AND generation_id=? AND status='active' AND lease_until>unixepoch()*1000 AND NOT EXISTS(SELECT 1 FROM cloud_file_staging_expirations x WHERE x.account_id=cloud_file_uploads.account_id AND x.file_id=cloud_file_uploads.file_id)")
+    const row=await this.database.prepare("SELECT id FROM cloud_file_uploads WHERE account_id=? AND id=? AND lease_token=? AND generation_id=? AND status='active' AND lease_until>unixepoch()*1000 AND NOT EXISTS(SELECT 1 FROM cloud_file_staging_expirations x WHERE x.account_id=cloud_file_uploads.account_id AND x.file_id=cloud_file_uploads.file_id) AND EXISTS(SELECT 1 FROM cloud_file_generations g WHERE g.account_id=cloud_file_uploads.account_id AND g.blob_id=cloud_file_uploads.blob_id AND g.id=cloud_file_uploads.generation_id AND g.status!='retired')")
       .bind(accountId,attempt.id,attempt.lease_token,attempt.generation_id).first();
     if(!row)fail(409,"upload_stale");
   }

@@ -366,6 +366,40 @@ parallele identische Wiederholungen. Die unabhängige Restore-Gegenprobe bestand
 fünf Tests in 7,27 Sekunden; die vollständige native Suite bestand **74 Tests
 in 43,33 Sekunden**. Der Source-Review fand keine Blocker.
 
+## Rotationsvorbereitung ohne physische Löschung vom 07.12.2026
+
+`POST /api/v1/files/generations/rotate` erwartet
+`{operationId, blobId, expectedGenerationId}` des angemeldeten Accounts. Die
+Anwendung erzeugt neue Generation und privaten Key selbst. Ein unverändert
+wiederholter Request liefert dasselbe Receipt; geänderte Identität ist ein
+Konflikt. Öffentliche Antworten enthalten keinen privaten Key.
+
+Migration `0013_generation_rotation.sql` prüft den erwarteten Head und alle
+Referenzen in derselben SQL-Transaktion. Zulässig sind ausschließlich explizit
+abgelaufenes Staging mit Ablaufbeleg oder gebundene gelöschte Dateien mit
+vollständiger, bereits abgelaufener Papierkorbfrist. Fehlende Fristwerte bleiben
+geschützt. Jede andere gemeinsame Referenz und jede gültige aktive Upload-Lease
+derselben Generation verhindern den Übergang.
+
+Erst danach werden die alte Generation irreversibel `retired`, eine neue
+reservierte Generation angelegt, der Head per CAS gewechselt und ein dauerhafter
+Auftrag mit dem alten DB-Key gespeichert. Keine vorhandene Datei, Upload-ID,
+Historie oder Receipt wird umgebogen. Neue Reservierungen verwenden den neuen
+Head und brauchen neue Byteverifizierung; alte Verifikation gilt nicht für den
+neuen Key. Historische Rollenplätze bleiben auch nach Rotation erhalten.
+
+Dieser ausführbare Vorbereitungsdienst löscht keine Objekte und besitzt keinen
+Scheduler. Der gespeicherte Auftrag ist noch kein Purge-Executor. Jobidentität
+und alter Key sind unveränderlich; zusätzliche Claim-/Quittierungszustände
+gehören in die gesonderte Executor-Einheit.
+
+Acht native Tests bestanden zunächst in 8,49 Sekunden: gemeinsame Referenzen,
+NULL-Fristwerte, aktive Leases, konkurrierende Rotationen/Reservierungen,
+Restore-Rennen nach tatsächlichem Bytecheck, unveränderte historische Receipts
+und Slots sowie irreversibler Retirement-/Jobschutz. Die unabhängige Gegenprobe
+bestand acht Tests in 8,37 Sekunden; die vollständige native Suite bestand
+**82 Tests in 13 Dateien in 46,69 Sekunden**. Der Source-Review fand keine Blocker.
+
 ## Weiterhin offen
 
 Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,

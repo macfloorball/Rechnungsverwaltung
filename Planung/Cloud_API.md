@@ -32,6 +32,7 @@ kollidieren nicht.
 | `POST /api/v1/sync/operations` | Vollständige atomare Gruppe; gespeichertes Receipt |
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |
 | `POST /api/v1/files/reservations` | Accountgebundene Datei-Reservierungsgruppe; Metadaten und Idempotenz |
+| `POST /api/v1/files/generations/rotate` | Atomare Rotationsvorbereitung mit `operationId`, `blobId`, `expectedGenerationId`; nur vollständig terminale Referenzen, keine aktive Lease; neuer Head und dauerhafter Auftrag für den alten Key, keine Objektlöschung |
 | `POST /api/v1/files/staging/expire` | Eigene ungebundene Imports nach sieben Tagen ohne akzeptierte Aktivität markieren; `{fileIds}` mit 1–50 verschiedenen UUIDs, Antwort `expired`/`skipped`; keine Objektlöschung und kein Scheduler |
 | `POST /api/v1/files/:id/bind` | Verifizierte Stagingdatei einmalig atomar zuordnen mit `operationId`, `entityId` und `expectedRevision` |
 | `PUT /api/v1/files/:id/content` | Verifizierter Byte-Upload mit UUID im Header `X-Upload-Id` |
@@ -46,7 +47,7 @@ Der frühere ungebundene `POST /api/v1/files`-Raw-Upload wird nicht mehr angebot
 2.000.000 Bytes. Die Reservierung bindet Rolle, MIME-Typ, Größe und SHA-256;
 der Upload muss dazu passen. Ungebundene Stagingdateien bleiben auch nach
 verifizierter Byteübertragung nicht herunterladbar. Einzelheiten und noch
-fehlende Recovery-/Restore-/Importfunktionen stehen im
+noch offene Bereinigung und Importintegration stehen im
 [Dateitransfer-Vertrag](Cloud_Dateitransfer.md).
 
 Schreibende Anfragen verlangen exakt den konfigurierten Origin

@@ -286,7 +286,16 @@ separate Fix gehört nicht zum abgenommenen 68er-Generationsstand. Der Fix mit
 Migration 0012 prüft nun tatsächliche gepinnte Bytes und SQL-CAS/Metadaten erneut.
 Fünf Restoretests bestanden unabhängig (7,27 Sekunden), die anschließende
 vollständige Cloudsuite bestand 74 Tests in zwölf Dateien (43,33 Sekunden).
-Neue CI für diesen Folgecommit separat prüfen.
+Der Fix ist in `8d7b4fa` gesichert; dessen vollständige CI ist erfolgreich.
+
+Migration 0013 ergänzt die atomare Rotationsvorbereitung: Nur explizit
+abgelaufenes Staging oder nicht mehr wiederherstellbarer Papierkorb ohne
+aktive Upload-Lease darf auf eine neue reservierte Generation wechseln.
+Retirement, Head-CAS, persistierter alter Key und Receipt entstehen atomar;
+historische Datei-/Uploadpins bleiben unverändert. NULL-Fristen blockieren den
+Übergang. Acht Tests bestanden unabhängig (8,37 Sekunden); die vollständige
+Cloudsuite bestand 82 Tests in 13 Dateien (46,69 Sekunden). Neue CI separat
+prüfen. Kein physischer Purge-Executor und kein Scheduler sind aktiviert.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
@@ -299,8 +308,10 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   vollständige Regression und CI des Staging-Ablaufstands prüfen. Danach
-   Physical-Purge erst mit Referenz-/Generationsschutz implementieren;
+   vollständige Regression und CI der Rotationsvorbereitung prüfen. Danach
+   Physical-Purge-Executor mit separatem Claim/CAS-Zustand, dauerhaftem alten
+   Key, Delete-/Head-/Quittierungsprotokoll und erneut prüfbarer Late-Writer-
+   Historie implementieren;
    produktive lokale Transport-/DB-Bindung separat abnehmen. Keine Vollabnahme
    von #92 vorwegnehmen.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,

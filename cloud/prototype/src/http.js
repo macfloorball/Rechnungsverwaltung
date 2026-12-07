@@ -3,6 +3,7 @@ import { principalFor } from "./domain/services.js";
 import { reserveFiles } from "./domain/file-reservations.js";
 import { changeFileLifecycle } from "./domain/file-lifecycle.js";
 import { expireStaging } from "./domain/staging-expiry.js";
+import { prepareGenerationRotation } from "./domain/generation-rotation.js";
 
 export const json = (body, status = 200) => Response.json(body, {
   status,
@@ -101,6 +102,10 @@ export async function route(request, services, config) {
   if(url.pathname==="/api/v1/files/reservations"&&request.method==="POST"){
     if(url.search)fail(400,"invalid_query");
     return json(await reserveFiles(principal,await jsonBody(request,MAX_GROUP_BYTES),services.fileReservations),201);
+  }
+  if(url.pathname==='/api/v1/files/generations/rotate'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await prepareGenerationRotation(principal,await jsonBody(request),services.generationRotation));
   }
   if(url.pathname==='/api/v1/files/staging/expire'&&request.method==='POST'){
     if(url.search)fail(400,'invalid_query');
