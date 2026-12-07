@@ -17,7 +17,7 @@ Die Python-Primitive empfängt Bytes atomar ohne Überschreiben. Der echte lokal
 | PDF privat übertragen und herunterladen | `cloud/prototype/test/file-transfers.test.js`: idempotenter Upload, accountgebundener Download, Hash-/Größen-/Typfehler, echte 10.000.000-Byte-Grenze | Kein wiederverwendbarer lokaler Uploadclient allein durch einen Worker-Test |
 | Profil-Logo | Derselbe Cloudtest prüft echte PNG-/JPEG-/Adam7-Bytes; `file-bindings.test.js` bindet ein archiviertes Profil-Logo und lädt die PNG-Bytes wieder | Kein fehlender Bildbyteflow zu unterstellen |
 | Historisches Rechnungslogo und historische Rechnungsunterschrift | `file-bindings.test.js`, Test „archived profile and final image snapshot can receive their first unchanged file binding“: echter Upload, Bindung und Bytevergleich beim Download für `invoice_logo_snapshot` und `invoice_signature`; `file-lifecycle.test.js` schützt historische Bildslots | Importzuordnung zu lokalen Snapshotfeldern erst #91 |
-| Profilunterschrift | `file-reservations.test.js`: PNG-Rollen-/Größenvertrag; `tests/test_file_transfer.py::test_images_decode_across_chunk_boundaries`: tatsächliche PNG-Dekodierung als `profile_signature` | Ein eigener erfolgreicher Server-Byteflow mit dieser Rolle ist in den gezielt gelesenen Tests noch nicht ausdrücklich als positiver Fall ausgewiesen; keine gesamte Bildimplementierung fehlt |
+| Profilunterschrift | `file-transfers.test.js`, Test „PNG profile signature uploads authenticated and downloads byte-identically“: echtes PNG, Reservierung am eigenen Profil, authentifizierter PUT und bytegleicher GET; zusätzlich PNG-Rollen-/Größenvertrag und lokale Dekodierung in `test_images_decode_across_chunk_boundaries` | Keine Workspace-/DB-Importbindung behauptet |
 | Alle fünf Rollen lokal empfangen | `tests/test_file_transfer.py`: PDF-Erfolgsfall und parametrisierte echte PNG-/JPEG-Dateien für alle vier Bildrollen | Keine DB-/Workspacebindung behauptet |
 | Lokaler PDF-No-clobber und Fehlerbereinigung | `test_existing_target_and_target_symlink_are_never_replaced`, `test_target_created_during_download_is_not_overwritten`, `test_iterator_failure_preserves_existing_pdf`, `test_flush_or_publication_failure_discards_only_staging` | Diese Fälle müssen nicht neu erfunden oder fünfmal je Rolle dupliziert werden |
 | Lokale exakte Größen-/Hash-/Formatprüfung | `test_pdf_full_limit_and_exact_hash_are_accepted`, `test_png_exact_two_megabyte_limit_and_corrupt_crc` und negative Metadaten-/Streamfälle | Die dokumentierten 76 bestandenen Tests beziehen sich auf `test_file_transfer.py` **zusammen mit** `test_document_storage.py` |
@@ -25,6 +25,12 @@ Die Python-Primitive empfängt Bytes atomar ohne Überschreiben. Der echte lokal
 | Abgebrochene Übertragung/Recovery | `file-transfers.test.js` und `file-recovery.test.js`: Streamfehler, Lease-Retry, kanonische Bytes nach fehlgeschlagenem DB-Publish, verlorene echte R2-Delete-Antwort und Latewriter-Tempcleanup | Physischer kanonischer Purge-Executor bleibt getrennt |
 
 Die Tabelle ordnet vorhandene Tests zu; sie behauptet keinen zusätzlichen neuen Testlauf. Ein erfolgreicher älterer Lauf belegt nicht automatisch den aktuellen Gesamtstand. Abschließende Commit-/CI-Zuordnung bleibt Pflicht.
+
+Abschließender lokaler Nachweis am 07.12.2026 nach Ergänzung des positiven
+Profilunterschriftfalls: dieser Test gezielt grün (5,82 Sekunden) und unabhängig
+grün (4,83 Sekunden); vollständige unabhängige Cloudsuite **83 Tests in 13 Dateien
+in 49,06 Sekunden**. Der Produktcode blieb bei diesem Testschritt unverändert.
+Die CI des zugehörigen Commits ist weiterhin gesondert zu prüfen.
 
 ## Konkrete restliche Arbeit für #92
 
@@ -42,7 +48,7 @@ Ein sicherer explizit aufrufbarer Wartungsdienst gehört zu #92. Ein automatisch
 
 - [ ] Die bereits geprüften Datei-/Serverprimitive in einen wiederverwendbaren, injizierbaren lokalen Upload-/Downloadvertrag verbinden. Der HTTP-Code im bisherigen Python-Testhelper allein ist ausdrücklich kein produktiver Transportclient. Providerwahl, Auth-Aufbewahrung und automatisches Scheduling dürfen über klar begrenzte Schnittstellen extern bleiben.
 - [ ] Noch fehlenden Gegenpfad prüfen: unveränderte lokale Bytequelle → authentifizierte Reservierung/Workerupload → zweiter isolierter lokaler Cache. Insbesondere muss ein fehlgeschlagener/abgebrochener Upload die lokale Quelle bytegleich erhalten. Vorhandener erfolgreicher Worker→Python-Download, dessen No-clobber-Retry und Offline-Nachweis werden wiederverwendet.
-- [ ] Den schmalen positiven `profile_signature`-Serverfall explizit nachweisen oder einen bereits vorhandenen gleichwertigen Nachweis benennen. PNG-/JPEG-Dekodierung, historische Bildrollen und alle fünf lokalen Empfangsrollen sind bereits belegt; dafür keinen pauschalen Neuaufbau verlangen.
+- [x] Den positiven `profile_signature`-Serverfall explizit nachweisen. PNG-/JPEG-Dekodierung, historische Bildrollen und alle fünf lokalen Empfangsrollen sind ebenfalls belegt; dafür keinen pauschalen Neuaufbau verlangen.
 
 Die Transfergrundlage transportiert Metadaten und Bytes mit stabilen IDs und den bestätigten Rollen/Bytegrenzen. Bereits geprüfte Größen-, Hash-, Format-, No-clobber- und Fehlerfälle müssen nach neuen Änderungen integriert weiterhin bestehen; dies ist keine Aufforderung zu redundanten neuen Tests.
 

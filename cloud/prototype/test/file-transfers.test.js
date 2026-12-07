@@ -103,6 +103,15 @@ test("PNG JPEG and Adam7 bytes are checked and malformed structures are refused"
   await expect(validateContent(image("overwide"),"image/png")).rejects.toMatchObject({status:422});
 });
 
+test("PNG profile signature uploads authenticated and downloads byte-identically",async()=>{
+  const who=await user(),bytes=image("adam7");
+  const file=await reserve(who,bytes,{role:"profile_signature",mimeType:"image/png"});
+  const uploaded=await put(who,file,bytes);expect(uploaded.status).toBe(200);await uploaded.arrayBuffer();
+  const downloaded=await send(who,`/api/v1/files/${file.fileId}`);
+  expect(downloaded.status).toBe(200);expect(downloaded.headers.get("Content-Type")).toBe("image/png");
+  expect(new Uint8Array(await downloaded.arrayBuffer())).toEqual(bytes);
+});
+
 test("maximum RGBA16 PNG validates through bounded inflate without a full raster buffer",async()=>{
   await expect(validateContent(image("rgba16-max"),"image/png")).resolves.toBeUndefined();
 });

@@ -297,6 +297,13 @@ historische Datei-/Uploadpins bleiben unverändert. NULL-Fristen blockieren den
 Cloudsuite bestand 82 Tests in 13 Dateien (46,69 Sekunden). Neue CI separat
 prüfen. Kein physischer Purge-Executor und kein Scheduler sind aktiviert.
 
+Die Abgrenzung des verbleibenden #92-Umfangs zu #91/#93/#94 steht in
+`Cloud_92_Abnahme.md`. Der schmale positive Profilunterschrift-Serverfall wurde
+ergänzt: echtes PNG reservieren, authentifiziert hochladen und bytegleich laden.
+Gezielt und unabhängig grün, anschließend volle 83 Tests in 13 Dateien in
+49,06 Sekunden unabhängig bestanden. Dieser letzte Schritt ändert nur Test und
+Abnahmedokumentation; aktuelle CI auf dem tatsächlichen Head prüfen.
+
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
 Standard-Mailversand. Cloudflare ohne R2 ist speicher- und CPU-begrenzt;
