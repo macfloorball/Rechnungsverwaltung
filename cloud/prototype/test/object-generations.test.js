@@ -83,6 +83,16 @@ test('head changes never reroute existing files and an unverified generation can
  expect((await send(who,`/api/v1/files/${fresh.fileId}`)).status).toBe(409);expect((await send(who,`/api/v1/files/${old.fileId}`)).status).toBe(200);
 });
 
+test('a verified legacy blob flag cannot publish an unverified later generation',async()=>{
+ const who=legacy.who,old=await new D1FileTransfers(env.DB).metadata(who.accountId,legacy.bound.fileId);
+ expect((await env.DB.prepare('SELECT status FROM cloud_file_blobs WHERE account_id=? AND id=?').bind(who.accountId,old.blob_id).first()).status).toBe('verified');
+ const next=await seedHead(who,old.blob_id),fresh=await reserve(who,{entityId:await target(who)});
+ expect((await row(who,fresh.fileId)).generation_id).toBe(next.id);
+ await expect(env.DB.prepare("UPDATE cloud_file_assets SET status='available' WHERE account_id=? AND id=?").bind(who.accountId,fresh.fileId).run()).rejects.toThrow();
+ expect((await send(who,`/api/v1/files/${fresh.fileId}`)).status).toBe(404);
+ expect((await send(who,`/api/v1/files/${legacy.bound.fileId}`)).status).toBe(200);
+});
+
 test('parallel uploads and attempt history are pinned per generation and cannot be retargeted',async()=>{
  const who=await user(),old=await reserve(who),repo=new D1FileTransfers(env.DB),first=await repo.metadata(who.accountId,old.fileId),next=await seedHead(who,first.blob_id),fresh=await reserve(who),second=await repo.metadata(who.accountId,fresh.fileId);
  const [a,b]=await Promise.all([repo.begin(who.accountId,first,uuid()),repo.begin(who.accountId,second,uuid())]);

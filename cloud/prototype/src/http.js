@@ -114,7 +114,7 @@ export async function route(request, services, config) {
   const lifecycle=/^\/api\/v1\/files\/([^/]+)\/(trash|restore)$/.exec(url.pathname);
   if(lifecycle&&request.method==="POST"){
     if(url.search)fail(400,"invalid_query");
-    return json(await changeFileLifecycle(principal,lifecycle[1],lifecycle[2],await jsonBody(request),services.fileLifecycle));
+    return json(await changeFileLifecycle(principal,lifecycle[1],lifecycle[2],await jsonBody(request),services.fileLifecycle,services.fileTransfers));
   }
   const uploadMatch=/^\/api\/v1\/files\/([^/]+)\/content$/.exec(url.pathname);
   if(uploadMatch&&request.method==="PUT"){

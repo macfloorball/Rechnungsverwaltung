@@ -193,9 +193,9 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-06.12.2026 weitere **15 Minuten** freigegeben: 17:29:23 bis 17:44:23 UTC
-(18:29:23 bis 18:44:23 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 17:41 UTC keine neuen langen
+07.12.2026 weitere **35 Minuten** freigegeben: 08:43:23 bis 09:18:23 UTC
+(09:43:23 bis 10:18:23 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 09:15 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -267,6 +267,26 @@ Sechs gezielte Tests bestanden abschließend (7,69 Sekunden) und unabhängig
 Dateien (37,59 Sekunden); neue CI separat prüfen. Details stehen in
 `Cloud_Dateibereinigung.md`. Keine physische Purge, kein Scheduler und keine
 neuen Cloudressourcen aktiviert.
+
+CI auf `41d461e` ist vollständig erfolgreich. `4bddcd6` ergänzt anschließend
+gepinntes Generationenrouting mit Migration 0011: vorhandene Keys, Receipts und
+Historien bleiben erhalten; neue physische Generationen besitzen eigene immutable
+Keys und Verifikationszustände. Fünf native Generationstests bestanden gezielt
+(7,33 Sekunden) und unabhängig (7,65 Sekunden), die unabhängige volle Cloudsuite
+bestand 68 Tests in elf Dateien (40,01 Sekunden). Die vollständige CI auf
+`4bddcd6` ist ebenfalls erfolgreich, einschließlich Linux und Windows.
+Details und noch fehlende CAS-/Referenz-/Purge-Verträge stehen in
+`Cloud_Objektgenerationen.md`.
+
+Im Review wurde eine bestehende Restore-Lücke bestätigt: Restore prüfte bislang
+nur den DB-Verifikationsstatus und konnte fehlende/defekte R2-Bytes logisch auf
+available setzen. Neue Restore-Aufträge benötigen einen tatsächlichen Bytecheck
+und danach denselben generationsgebundenen Metadaten-/Revisionsnachweis; dieser
+separate Fix gehört nicht zum abgenommenen 68er-Generationsstand. Der Fix mit
+Migration 0012 prüft nun tatsächliche gepinnte Bytes und SQL-CAS/Metadaten erneut.
+Fünf Restoretests bestanden unabhängig (7,27 Sekunden), die anschließende
+vollständige Cloudsuite bestand 74 Tests in zwölf Dateien (43,33 Sekunden).
+Neue CI für diesen Folgecommit separat prüfen.
 
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem

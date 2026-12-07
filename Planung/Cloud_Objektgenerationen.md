@@ -1,6 +1,6 @@
 # Objektgenerationen – lokaler Umsetzungsrahmen für Issue #92
 
-Stand: 07.12.2026. Beschreibt die erste, lokal umgesetzte Generationsgrundlage und deren noch abzuschließende Abnahme. **Keine produktive Rotation, kein physischer Purge, kein R2-Delete-Endpunkt.** Die Anbieterentscheidung bleibt offen.
+Stand: 07.12.2026. Beschreibt die erste, lokal implementierte und geprüfte Generationsgrundlage (Migration 0011). **Keine produktive Rotation, kein physischer Purge, kein R2-Delete-Endpunkt.** Die Anbieterentscheidung bleibt offen.
 
 ## Identität und unveränderliche Bindung
 
@@ -34,7 +34,7 @@ Reproduzierbar mit echten lokalen D1/R2-Bindings prüfen: vollständiger Altstan
 
 Ein gezielter privilegierter Test-Headwechsel muss zeigen, dass vorhandene Downloads und Upload-Replays weiterhin ihre ursprüngliche Generation lesen und dass ein Delete am alten Test-Key niemals Bytes einer anderen Generation entfernt. Das ist eine Isolationsprobe, **kein Nachweis eines freigegebenen Purge-Endpunkts**.
 
-Die vollständige Cloud-Suite sowie der vorhandene echte Worker→Python→Offlinecache-Smoke müssen anschließend mit dem tatsächlich zu integrierenden Stand laufen. Ein älterer erfolgreicher CI-Lauf deckt neue Generationsänderungen nicht ab. Diese Planungsdatei nennt bewusst keine noch nicht abschließend bestätigten Gesamttestzahlen.
+Lokaler Prüfstand dieser Einheit: vollständige Cloud-Suite mit 68 bestandenen Tests sowie fünf unabhängig bestandene Generationstests. Der vorhandene echte Worker→Python→Offlinecache-Smoke und CI sind jeweils dem tatsächlich geprüften Commit zuzuordnen; dieses Dokument behauptet dafür ohne entsprechenden Nachweis keinen neuen erfolgreichen Lauf. Ein älterer erfolgreicher CI-Lauf deckt neue Generationsänderungen nicht ab.
 
 ## Getrennte Folgeeinheit: Rotation und physische Bereinigung
 
@@ -43,3 +43,18 @@ Erst nach dieser Abnahme kann ein kontrollierter Rotationsdienst ergänzt werden
 R2-Delete hat im aktuellen Binding kein Lease-CAS. Deshalb darf ein verspäteter Delete ausschließlich einen alten generationsgebundenen Key erreichen, niemals einen späteren Head. Ein Late-Put auf einen alten Key benötigt wiederholbare Orphanbereinigung; einmalige Abwesenheit und Leaseende beweisen keine endgültige Writer-Quieszenz. Historische Rollenplätze und Idempotenzbelege müssen auch nach physischer Bereinigung erhalten bleiben. Vollständige Account-Löschung einschließlich geschützter Ledger ist gesondert in #94 zu lösen.
 
 Weitere Details stehen in [Cloud_Dateibereinigung.md](Cloud_Dateibereinigung.md). Diese Grundlage aktiviert keine Cloudressourcen, kostenpflichtigen Dienste oder automatischen Scheduler und schließt Issue #92 noch nicht ab.
+
+
+## Konkreter Folgeplan: transaktionale Rotation und generationbezogener Purge
+
+**Noch nicht implementiert.** Der vorhandene Head-Guard prüft gültige Zielgenerationen; er ersetzt keine Referenz-/Fristprüfung, keinen erwarteten Head und keinen vollständigen Rotations-CAS. Eine separate Headtabelle ist für diesen Folgeplan nicht erforderlich.
+
+1. Ein persistenter Übergangsauftrag bindet Account, eindeutige Operation, erwartete alte Head-/Generations-ID, neue zufällige Generations-ID und neuen zufälligen Key. Hash/Größe des stabilen Blobs bleiben unverändert. Identische Operation liefert denselben Beleg, abweichende Wiederholung schlägt fehl. Object-Keys stammen ausschließlich aus dem Server; bestehende Assets oder Upload-IDs werden nicht umgebogen.
+2. Die Vorbereitung läuft in einem D1-Batch beziehungsweise einer Trigger-gesteuerten atomaren Transaktion. Sie prüft aktiven Account, unveränderten erwarteten Head, zulässigen Zustand der alten Generation sowie das Fehlen aller geschützten Referenzen. Geschützt sind verfügbare Dateien, noch gültiges ungebundenes Staging, noch wiederherstellbare Papierkorbeinträge und gültige aktive Upload-Leases. Die bestehende Referenz-/Generationsprüfung muss auch bei einem neuen Reservierungs-/Bindungsversuch innerhalb desselben SQL-Schreibzugriffs gelten; eine vorgelagerte JavaScript-Abfrage reicht nicht.
+3. Erst bei erfüllten Bedingungen werden die alte Generation irreversibel aus neuen Veröffentlichungen genommen, die neue reservierte Generation angelegt und der Head per CAS auf diese umgestellt. Ein dauerhafter Purgeauftrag erfasst den **alten unveränderlichen Key**. Ein alter Head darf durch den produktiven Rotationsdienst nicht wieder eingesetzt werden. Die neuen Bytes werden unabhängig auf die neue Generation hochgeladen und verifiziert; die alte Verifikation gilt nicht für den neuen Key.
+4. Ein getrennter Purge-Executor beansprucht einen Auftrag mit Claim/Generation und führt R2-Delete ausschließlich am gespeicherten alten Key aus. Erfolg mit verlorener Antwort ist durch wiederholtes Delete und anschließende Abwesenheitsprüfung wiederaufnehmbar. Der neue Head wird dabei niemals gelesen, um ein Löschziel abzuleiten. Physische Löschung und deren D1-Quittierung sind getrennte wiederanlaufbare Schritte.
+5. Ein abgelaufener Claim beweist nicht, dass sein alter R2-Delete bereits beendet ist. Sicher bleibt das Verfahren dadurch, dass kein späterer Upload denselben alten kanonischen Key wiederverwendet. Späte alte Puts können den alten Key erneut erzeugen; seine generationbezogene Cleanup-Markierung bleibt deshalb erhalten und erneut bearbeitbar. Endgültiges Löschen von Historie oder Nachweisen erfordert einen zusätzlichen begründeten Writer-Quieszenznachweis. Account-weite Löschung bleibt gesonderter Umfang von #94.
+
+Als nächste eng abgrenzbare Einheit zunächst nur **Rotationsvorbereitung samt persistiertem Auftrag und atomarem Headwechsel ohne R2-Delete** entwickeln. Sie ist nützlich, sobald echte terminale Referenz-/Fristprüfungen vorhanden sind und neue Reservierungen auf die neue Generation geroutet werden. Ein bloßer ungenutzter Claim ohne ausführbaren Übergang genügt nicht. Der physische Executor folgt als eigene reviewbare Änderung; kein automatischer Scheduler und keine neuen Cloudressourcen gehören implizit dazu.
+
+Erforderliche echte lokale Tests: Reservierung gegen Rotation, Restore gegen Frist/Rotation, Uploadbeginn/-Commit/Recovery gegen alte Generation, zwei gleichzeitige Rotationen und veränderte Operation-Replays. Gemeinsame Blobs dürfen erst rotieren, wenn die **letzte** geschützte Referenz wegfällt. Nach Testrotation müssen alte Receiptbytes und historische Slots unverändert bleiben und neue IDs ausschließlich den neuen Key verwenden. Erst in der Executor-Einheit zusätzlich verlorene Delete-Antwort, D1-Abbruch nach Delete sowie verspätetes altes Delete/Put gegen die neue Generation nachweisen.

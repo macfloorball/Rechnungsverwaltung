@@ -1,11 +1,12 @@
 # Dateisynchronisierung: verifizierter privater Byteflow (#92)
 
-Stand: 06.12.2026. **Geprüfte lokale Teil-Einheiten, keine vollständige #92-Abnahme.**
+Stand: 07.12.2026. **Geprüfte lokale Teil-Einheiten, keine vollständige #92-Abnahme.**
 Metadatenreservierung, verifizierter Content-PUT und gebundener Download sind
 in der lokalen Referenz aktiv. Der historische Raw-PDF-POST und seine Helfer
 sind abgelöst; `POST /api/v1/files` liefert 404. Desktop-Dateien werden noch
-nicht verändert. Recovery, Löschung/Restore und atomare lokale Downloads
-bleiben teilweise offen; die erste Recovery-Einheit ist unten abgegrenzt.
+nicht durch die Produkt-Syncanbindung verändert. Recovery, logischer Papierkorb,
+Stagingbindung/-Ablauf und lokale Downloadprimitive sind in den unten
+abgegrenzten Teil-Einheiten geprüft; physischer Purge und Gesamtanbindung fehlen.
 Keine Cloud-Ressourcen oder Deployments.
 
 ## Metadatenvertrag
@@ -44,7 +45,10 @@ bereits gebundener historischer Dateien wird verweigert; explizite Revisionen
 gehören zu #93. Ein anderes Profil-/Rechnungsobjekt desselben Accounts wird
 nicht allein aufgrund eines übermittelten lokalen Zahlenwerts angenommen.
 
-## Transaktion und Status
+## Historische Metadaten-Grundlage (Migration 0005)
+
+Dieser Abschnitt beschreibt den damaligen Foundationstand. Spätere Änderungen
+an Blob-/Generationszuständen, Veröffentlichung und Trash/Restore folgen unten.
 
 Migration `0005_file_reservations.sql` gehört ausschließlich zur Referenz-D1:
 
@@ -333,6 +337,34 @@ Verifizierungszuständen, parallelen Uploads pro Generation, unveränderlichen
 Pins und kontenübergreifenden Fehlzuordnungen. Die unabhängige Gegenprobe
 bestand dieselben fünf Tests in 7,65 Sekunden; die vollständige native Suite
 bestand **68 Tests in 40,01 Sekunden**. Der Source-Review fand keine Blocker.
+
+## Tatsächliche Byteprüfung vor Restore vom 07.12.2026
+
+Vor dieser Korrektur prüfte Restore nur den gespeicherten Verifikationszustand
+und die DB-Bindung. Migration `0012_verified_restore.sql` ergänzt einen eigenen
+geprüften Generations-/Metadatennachweis: Ein neuer Restore liest jetzt die
+tatsächlichen Bytes der gepinnten Generation und validiert Größe, SHA und Format.
+Erst danach prüft SQL erneut Revision, Generation, Blob, MIME, Rolle und
+Entitätstyp; der bestehende Publishguard kontrolliert zusätzlich lebende Bindung
+und dieselbe verifizierte Generation. Fehlende oder beschädigte Bytes lassen
+Papierkorb, Revision und Aktionsbelege unverändert.
+
+Identische Wiederholungen lesen zuerst das gespeicherte Receipt und verändern
+keinen Zustand. Auch vor Migration 0012 gespeicherte Restore-Receipts bleiben
+unverändert und werden nach späterem erneuten Trash nicht zur Neuveröffentlichung.
+Dieser historische Receipt-Replay verspricht keine aktuelle Dateiverfügbarkeit.
+Der generische Upload-Metadatenpfad bleibt gegen gelöschte Dateien gesperrt;
+Restore besitzt seine eigene kontengebundene Metadatenabfrage.
+
+Die erste gezielte Prüfung bestand elf native Tests in 12,36 Sekunden:
+fünf Restore-Fälle und sechs Generationsfälle. Zusätzlich zum ursprünglichen
+Generationsstand ist ein expliziter Negativfall enthalten: Ein alter verifizierter
+Legacy-Blobstatus autorisiert keine neue unverifizierte Generation. Die
+Restorefälle prüfen Legacy-Replay, fehlende/defekte Bytes, gepinnte Generation,
+falschen SQL-Generationsnachweis, Metadaten-/Entitätsrennen, Fremdkonten und
+parallele identische Wiederholungen. Die unabhängige Restore-Gegenprobe bestand
+fünf Tests in 7,27 Sekunden; die vollständige native Suite bestand **74 Tests
+in 43,33 Sekunden**. Der Source-Review fand keine Blocker.
 
 ## Weiterhin offen
 
