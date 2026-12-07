@@ -18,7 +18,7 @@ export class D1FileReservations {
     }
   }
   async findAvailable(accountId,fileId) {
-    const row=await this.database.prepare("SELECT a.id,a.blob_id,a.role,a.mime_type,a.sha256,a.size,b.object_key FROM cloud_file_assets a JOIN cloud_file_blobs b ON b.account_id=a.account_id AND b.id=a.blob_id AND b.sha256=a.sha256 AND b.size=a.size JOIN cloud_entities e ON e.account_id=a.account_id AND e.entity_id=a.entity_id AND e.entity_type=a.entity_type AND e.tombstone=0 WHERE a.account_id=? AND a.id=? AND a.binding_state='bound' AND a.status='available' AND b.status='verified' AND b.verified_at IS NOT NULL")
+    const row=await this.database.prepare("SELECT a.id,a.blob_id,a.role,a.mime_type,a.sha256,a.size,a.generation_id,g.object_key FROM cloud_file_assets a JOIN cloud_file_blobs b ON b.account_id=a.account_id AND b.id=a.blob_id AND b.sha256=a.sha256 AND b.size=a.size JOIN cloud_file_generations g ON g.account_id=a.account_id AND g.blob_id=a.blob_id AND g.id=a.generation_id JOIN cloud_entities e ON e.account_id=a.account_id AND e.entity_id=a.entity_id AND e.entity_type=a.entity_type AND e.tombstone=0 WHERE a.account_id=? AND a.id=? AND a.binding_state='bound' AND a.status='available' AND g.status='verified' AND g.verified_at IS NOT NULL")
       .bind(accountId,fileId).first();
     return row;
   }

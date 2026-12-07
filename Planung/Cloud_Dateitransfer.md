@@ -299,6 +299,41 @@ Tests bestanden in 7,69 Sekunden, die unabhängige Gegenprobe in 7,74 Sekunden;
 der Source-Review fand keine offenen Blocker. Die anschließende unabhängige
 Vollregression bestand **63 Tests in zehn Dateien in 37,59 Sekunden**.
 
+## Gepinnte Objektgenerationen vom 07.12.2026
+
+Migration `0011_object_generations.sql` trennt die logische Blob-ID mit
+accountinterner SHA-/Größen-Deduplizierung von der physischen Generation mit
+eigenem unveränderlichem Key und Verifizierungszustand. Die bisherigen
+Blob-Key-/Statusspalten bleiben schreibgeschützte Legacywerte. Der neue
+Reservierungs-Head bestimmt ausschließlich die Generation neuer Dateien;
+vorhandene Assets, Uploads, Attempts und Bindungsnachweise behalten ihre feste
+Generation. Operative Metadaten, Downloads, Byteprüfung, Uploadabschluss und
+Restore-Publishguard verwenden diese feste Referenz, niemals den aktuellen Head.
+
+Bestehende Zeilen werden ohne Änderung gespeicherter Receipt-JSONs übernommen.
+Der vertrauenswürdige Backfill kapselt vorübergehend die Upload-Expiry- und
+Attempt-Update-Trigger, damit bereits abgelaufene abgeschlossene/aktive Uploads
+übernommen werden, ohne deren Historienzeitpunkte oder Aktivität umzuschreiben;
+die Schreibschutzregeln werden vor Ende der Migration wiederhergestellt.
+Generationstupel und private Keys sind unveränderlich, die Generationseinträge
+selbst bleiben erhalten. Ein einfacher späterer Account-Cascade-Purge ist damit
+weiterhin ausdrücklich kein zulässiger Bereinigungsweg.
+
+Es gibt keinen öffentlichen Generationswechsel und keine Objektlöschung.
+Testinterne SQL-Vorbereitung erzeugt zweite Heads, um feste Referenzen und
+unabhängige Verifizierung zu prüfen. Spätere produktive Rotation benötigt einen
+eigenen CAS-/Referenz-/Purge-Vertrag. Alte Schlüssel werden dabei niemals für
+neue Generationen wiederverwendet. Native Fehlerinjektion löscht einen alten
+Objektkey und schreibt verspätet erneut auf ihn: Die neue Generation bleibt
+unberührt und bytegleich abrufbar.
+
+Die erste gezielte Prüfung bestand fünf native D1/R2-Tests in 7,33 Sekunden,
+einschließlich Legacy-Expiry-/Receipt-Backfill, Head-/Download-Isolation,
+Verifizierungszuständen, parallelen Uploads pro Generation, unveränderlichen
+Pins und kontenübergreifenden Fehlzuordnungen. Die unabhängige Gegenprobe
+bestand dieselben fünf Tests in 7,65 Sekunden; die vollständige native Suite
+bestand **68 Tests in 40,01 Sekunden**. Der Source-Review fand keine Blocker.
+
 ## Weiterhin offen
 
 Noch nötig sind weitergehende Crash-/Orphan-Abnahme mit referenzsicherem Cleanup,

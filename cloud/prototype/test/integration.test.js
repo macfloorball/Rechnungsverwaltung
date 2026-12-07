@@ -58,7 +58,7 @@ test("real local D1 + Better Auth sessions + R2 preserve bytes and isolate accou
   expect((await send(`/api/v1/files/${file.id}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send(`/api/v1/files/${file.id}?user_id=${alice.id}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send(`/api/v1/files/${file.id}`)).status).toBe(401);
-  const row = await env.DB.prepare("SELECT b.object_key FROM cloud_file_assets a JOIN cloud_file_blobs b ON b.account_id=a.account_id AND b.id=a.blob_id WHERE a.id = ?").bind(file.id).first();
+  const row = await env.DB.prepare("SELECT b.object_key FROM cloud_file_assets a JOIN cloud_file_generations b ON b.account_id=a.account_id AND b.blob_id=a.blob_id AND b.id=a.generation_id WHERE a.id = ?").bind(file.id).first();
   expect(row.object_key.startsWith(`${aliceMe.accountId}/`)).toBe(true);
   expect((await send(`/${row.object_key}`, { cookie: bob.cookie })).status).toBe(404);
   expect((await send("/api/v1/files", { cookie: alice.cookie, method: "POST", origin: "https://evil.invalid", body: pdf })).status).toBe(403);

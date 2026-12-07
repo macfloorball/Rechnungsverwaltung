@@ -46,7 +46,7 @@ test("staging reserves stable file IDs, ordered receipts and private account-loc
   const blob=await env.DB.prepare("SELECT object_key FROM cloud_file_blobs WHERE account_id=?").bind(who.accountId).first();
   expect(blob.object_key.startsWith(who.accountId+"/")).toBe(true);
   expect(JSON.stringify(receipt)).not.toContain(blob.object_key);
-  await env.DB.prepare("UPDATE cloud_file_blobs SET status='verified',verified_at=1 WHERE account_id=?").bind(who.accountId).run();
+  await env.DB.prepare("UPDATE cloud_file_generations SET status='verified',verified_at=1 WHERE account_id=?").bind(who.accountId).run();
   expect(await repository.findAvailable(who.accountId,body.files[0].fileId)).toBeNull();
   await expect(env.DB.prepare("UPDATE cloud_file_assets SET status='available' WHERE account_id=? AND id=?").bind(who.accountId,body.files[0].fileId).run()).rejects.toThrow();
 });
@@ -129,12 +129,12 @@ test("native inserts cannot publish and blob identity cannot change behind file 
   const receipt=await reserve(who,batch(metadata)),blobId=receipt.files[0].blobId;
   // A fresh valid role slot and owned entity prevent an unrelated uniqueness
   // or foreign-key error from hiding the publication bypass under test.
-  await expect(env.DB.prepare("INSERT INTO cloud_file_assets(account_id,id,blob_id,role,entity_type,entity_id,binding_state,mime_type,sha256,size,status) VALUES(?,?,?,'invoice_pdf','invoices',?,'bound','application/pdf',?,?,'available')")
-    .bind(who.accountId,uuid(),blobId,otherInvoice,metadata.sha256,metadata.size).run()).rejects.toThrow(/cloud_file_initial_status/);
+  await expect(env.DB.prepare("INSERT INTO cloud_file_assets(account_id,id,blob_id,role,entity_type,entity_id,binding_state,mime_type,sha256,size,status,generation_id) VALUES(?,?,?,'invoice_pdf','invoices',?,'bound','application/pdf',?,?,'available',?)")
+    .bind(who.accountId,uuid(),blobId,otherInvoice,metadata.sha256,metadata.size,blobId).run()).rejects.toThrow(/cloud_file_initial_status/);
   for(const [field,value] of [["account_id",uuid()],["id",uuid()],["sha256","cd".repeat(32)],["size",101],["object_key",uuid()]]){
     await expect(env.DB.prepare(`UPDATE cloud_file_blobs SET ${field}=? WHERE account_id=? AND id=?`)
       .bind(value,who.accountId,blobId).run()).rejects.toThrow(/cloud_blob_metadata_immutable/);
   }
-  await env.DB.prepare("UPDATE cloud_file_blobs SET status='uploading',updated_at=unixepoch()*1000 WHERE account_id=? AND id=?").bind(who.accountId,blobId).run();
-  expect((await env.DB.prepare("SELECT status FROM cloud_file_blobs WHERE account_id=? AND id=?").bind(who.accountId,blobId).first()).status).toBe("uploading");
+  await env.DB.prepare("UPDATE cloud_file_generations SET status='uploading',updated_at=unixepoch()*1000 WHERE account_id=? AND id=?").bind(who.accountId,blobId).run();
+  expect((await env.DB.prepare("SELECT status FROM cloud_file_generations WHERE account_id=? AND id=?").bind(who.accountId,blobId).first()).status).toBe("uploading");
 });

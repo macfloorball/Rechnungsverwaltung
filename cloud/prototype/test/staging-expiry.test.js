@@ -14,11 +14,11 @@ async function user(){
  const cookie=login.headers.getSetCookie().map(v=>v.split(';')[0]).join('; ');await login.arrayBuffer();
  return{cookie,...await(await send({cookie},'/api/v1/me')).json()};
 }
-async function staging(who,{upload=false}={}){
+async function staging(who,{upload=false,legacy=false}={}){
  const fileId=uuid(),reservation={operationId:uuid(),files:[{fileId,role:'invoice_pdf',mimeType:'application/pdf',size:pdf.length,sha256:await sha256(pdf),binding:{mode:'staging',entityId:null}}]};
  const reserved=await send(who,'/api/v1/files/reservations',reservation);expect(reserved.status).toBe(201);const receipt=await reserved.json();
  const uploadId=uuid();if(upload){const response=await put(who,fileId,uploadId);expect(response.status).toBe(200);await response.arrayBuffer();}
- const repo=new D1FileTransfers(env.DB),file=await repo.metadata(who.accountId,fileId);return{fileId,file,repo,uploadId,reservation,receipt};
+ const repo=new D1FileTransfers(env.DB),file=legacy?await env.DB.prepare("SELECT f.*,b.object_key FROM cloud_file_assets f JOIN cloud_file_blobs b ON b.account_id=f.account_id AND b.id=f.blob_id WHERE f.account_id=? AND f.id=?").bind(who.accountId,fileId).first():await repo.metadata(who.accountId,fileId);return{fileId,file,repo,uploadId,reservation,receipt};
 }
 const put=(who,id,uploadId)=>exports.default.fetch(`${origin}/api/v1/files/${id}/content`,{method:'PUT',headers:{Origin:origin,Cookie:who.cookie,'Content-Type':'application/pdf','X-Upload-Id':uploadId},body:pdf});
 const expire=(who,ids)=>send(who,'/api/v1/files/staging/expire',{fileIds:ids});
@@ -28,7 +28,7 @@ async function target(who){const id=uuid();await env.DB.prepare("INSERT INTO clo
 let legacy;
 beforeAll(async()=>{
  await applyD1Migrations(env.DB,env.TEST_MIGRATIONS.slice(0,9));
- const who=await user(),s=await staging(who);
+ const who=await user(),s=await staging(who,{legacy:true});
  await env.DB.prepare('UPDATE cloud_file_assets SET created_at=1,updated_at=2 WHERE account_id=? AND id=?').bind(who.accountId,s.fileId).run();
  await env.DB.prepare("INSERT INTO cloud_file_uploads(account_id,id,file_id,blob_id,lease_token,temp_key,status,lease_until,created_at,updated_at) VALUES(?,?,?,?,?,?,'failed',0,3,7)")
   .bind(who.accountId,s.uploadId,s.fileId,s.file.blob_id,uuid(),`_tmp/${who.accountId}/${uuid()}`).run();

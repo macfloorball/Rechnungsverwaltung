@@ -11,8 +11,8 @@ export class D1FileBindings {
  async bind(accountId,input,file){
   try{
    const results=await this.database.batch([
-    this.database.prepare('INSERT INTO cloud_file_bindings(account_id,operation_id,file_id,entity_id,expected_revision,content_hash,checked_blob_id,checked_sha256,checked_size,checked_mime_type,checked_role,checked_entity_type) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(account_id,operation_id) DO NOTHING')
-     .bind(accountId,input.operationId,input.fileId,input.entityId,input.expectedRevision,input.contentHash,file.blob_id,file.sha256,file.size,file.mime_type,file.role,file.entity_type),
+    this.database.prepare('INSERT INTO cloud_file_bindings(account_id,operation_id,file_id,entity_id,expected_revision,content_hash,checked_blob_id,checked_sha256,checked_size,checked_mime_type,checked_role,checked_entity_type,checked_generation_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(account_id,operation_id) DO NOTHING')
+     .bind(accountId,input.operationId,input.fileId,input.entityId,input.expectedRevision,input.contentHash,file.blob_id,file.sha256,file.size,file.mime_type,file.role,file.entity_type,file.generation_id),
     this.database.prepare('SELECT receipt_json FROM cloud_file_bindings WHERE account_id=? AND operation_id=?').bind(accountId,input.operationId),
    ]);
    return JSON.parse(results[1].results[0].receipt_json);

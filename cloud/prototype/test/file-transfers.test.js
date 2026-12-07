@@ -31,7 +31,7 @@ async function reserve(who,bytes,{role="invoice_pdf",mimeType="application/pdf",
   const receipt=await response.json();return {...metadata,blobId:receipt.files[0].blobId,entityId};
 }
 const put=(who,file,bytes,uploadId=uuid())=>send(who,`/api/v1/files/${file.fileId}/content`,{method:"PUT",body:bytes,headers:{"Content-Type":file.mimeType,"X-Upload-Id":uploadId}});
-const key=async(who,file)=>(await env.DB.prepare("SELECT object_key FROM cloud_file_blobs WHERE account_id=? AND id=?").bind(who.accountId,file.blobId).first()).object_key;
+const key=async(who,file)=>(await env.DB.prepare("SELECT g.object_key FROM cloud_file_generations g JOIN cloud_file_assets a ON a.account_id=g.account_id AND a.blob_id=g.blob_id AND a.generation_id=g.id WHERE a.account_id=? AND a.id=?").bind(who.accountId,file.fileId).first()).object_key;
 beforeAll(async()=>{await applyD1Migrations(env.DB,env.TEST_MIGRATIONS);});
 
 test("verified private transfer is idempotent and only owned bound files download",async()=>{
@@ -151,7 +151,7 @@ test.each(["failed","completed"])("upload IDs remain bound to the original file 
   expect((await put(who,b,bytesB,uploadId)).status).toBe(409);
   expect(await env.DB.prepare("SELECT file_id,blob_id,lease_token,temp_key,status FROM cloud_file_uploads WHERE account_id=? AND id=?").bind(who.accountId,uploadId).first()).toEqual(before);
   expect(await env.FILES.get(await key(who,b))).toBeNull();
-  expect((await env.DB.prepare("SELECT status FROM cloud_file_blobs WHERE account_id=? AND id=?").bind(who.accountId,b.blobId).first()).status).toBe("reserved");
+  expect((await env.DB.prepare("SELECT g.status FROM cloud_file_generations g JOIN cloud_file_assets a ON a.account_id=g.account_id AND a.blob_id=g.blob_id AND a.generation_id=g.id WHERE a.account_id=? AND a.id=?").bind(who.accountId,b.fileId).first()).status).toBe("reserved");
   expect((await send(who,`/api/v1/files/${b.fileId}`)).status).toBe(404);
   if(state==="completed")expect(new Uint8Array(await(await send(who,`/api/v1/files/${a.fileId}`)).arrayBuffer())).toEqual(pdf);
 });
