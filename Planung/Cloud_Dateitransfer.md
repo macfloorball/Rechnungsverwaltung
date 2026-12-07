@@ -445,13 +445,11 @@ fand keine Blocker.
 
 ## Weiterhin offen
 
-Für #92 bleibt die benutzbare lokale Transportgrundlage samt Upload aus
-unveränderter lokaler Quelle offen. Die vorhandenen Download-/Offline-/No-Clobber-Nachweise
-werden dabei wiederverwendet. Der genaue Restumfang und bereits belegte Rollen
-stehen in `Cloud_92_Abnahme.md`; der Executorplan in `Cloud_Objektgenerationen.md`.
-Lokale Originale bleiben bis bestätigter Übertragung erhalten. Temporäre
-Restobjekte und gültige kanonische Objekte nach abgebrochenem DB-Publish dürfen
-nicht durch pauschale Bereinigung verloren gehen.
+Die lokale Transportgrundlage ist unter `backend/cloud_file_transport.py`
+implementiert und in `Cloud_Lokaler_Transport.md` dokumentiert. 100 passende
+Python-Tests und der echte Pythonquelle→Worker→zweiter Cache→Offline-Roundtrip
+wurden unabhängig bestanden. Die implementierten #92-Gates und die noch vor
+Merge erforderliche aktuelle CI stehen in `Cloud_92_Abnahme.md`.
 
 Vollständiger Erstlogin, Workspace-/DB-Import und Importmanifest gehören zu #91;
 automatischer Sync, Scheduling und Retry zu #93; Accountpurge einschließlich

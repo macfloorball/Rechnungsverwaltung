@@ -193,9 +193,9 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-07.12.2026 weitere **35 Minuten** freigegeben: 08:43:23 bis 09:18:23 UTC
-(09:43:23 bis 10:18:23 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 09:15 UTC keine neuen langen
+07.12.2026 weitere **30 Minuten** freigegeben: 15:40:00 bis 16:10:00 UTC
+(16:40:00 bis 17:10:00 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 16:07 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -304,6 +304,18 @@ Gezielt und unabhängig grün, anschließend volle 83 Tests in 13 Dateien in
 49,06 Sekunden unabhängig bestanden. Dieser letzte Schritt ändert nur Test und
 Abnahmedokumentation; aktuelle CI auf dem tatsächlichen Head prüfen.
 
+Im 30-Minuten-Fenster ab 15:40 UTC ergänzte `e205a13` den generationengebundenen
+Purge-Executor mit separatem Claim/CAS-Zustand, retained Jobs und Delete/HEAD/
+Quittierung. Acht native Fehler-/Racetests und volle 91 Cloudtests wurden
+unabhängig bestanden (44,17 Sekunden). Parallel entstand die wiederverwendbare
+lokale Upload-/Downloadgrundlage mit stabilem ID-Vertrag und Originalschutz.
+100 passende Python-Tests bestanden unabhängig (0,23 Sekunden); der echte
+Pythonquelle→Worker/R2→zweiter Cache→Offline-Smoke bestand zweimal (8,519 und
+8,065 Sekunden), einschließlich echter HTTP-415-Ablehnung ohne Quellenänderung.
+Nach unabhängigem Review bestehen keine offenen Implementierungsblocker für
+#92; finale commitgenaue CI, Mergeverifikation und Branchbereinigung bleiben
+vor dem Issueabschluss erforderlich. Keine realen Cloudressourcen aktiviert.
+
 Anbieterprüfung als spätere Entscheidungsgrundlage: Supabase Free ist ein
 Kandidat mit Auth/DB/Dateispeicher, aber Inaktivitätspause und eingeschränktem
 Standard-Mailversand. Cloudflare ohne R2 ist speicher- und CPU-begrenzt;
@@ -315,13 +327,9 @@ oder dauerhafte Kostenfreiheit zugesagt.
 1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
 2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   vollständige Regression und CI der Rotationsvorbereitung prüfen. Danach
-   Physical-Purge-Executor mit separatem Claim/CAS-Zustand, dauerhaftem alten
-   Key, Delete-/Head-/Quittierungsprotokoll und erneut prüfbarer Late-Writer-
-   Historie implementieren;
-   benutzbare lokale Transportgrundlage und Upload aus unveränderter Quelle
-   gemäß `Cloud_92_Abnahme.md` abnehmen. Vollständige Workspace-/DB-Importbindung
-   folgt in #91. Keine Vollabnahme von #92 vorwegnehmen.
+   finale CI und Abnahmestand aus `Cloud_92_Abnahme.md` auf dem tatsächlich
+   zu integrierenden Head prüfen. Purge-Executor und lokale Transportgrundlage
+   sind implementiert; Vollständige Workspace-/DB-Importbindung folgt in #91.
 3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
    Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
    fehlender weiterer Nutzung lokal und remote löschen.

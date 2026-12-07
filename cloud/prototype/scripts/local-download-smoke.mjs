@@ -151,15 +151,10 @@ try{
   for(const offset of offsets.slice(1))pdf+=`${String(offset).padStart(10,"0")} 00000 n \n`;
   pdf+=`trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   const bytes=Buffer.from(pdf),metadata={fileId:randomUUID(),role:"invoice_pdf",mimeType:"application/pdf",size:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex"),binding:{mode:"existing",entityId:invoice}};
-  stage="file-reservation";
-  check((await request("/api/v1/files/reservations",{operationId:randomUUID(),files:[metadata]},cookie)).status===201,"file-reservation");
-  stage="verified-upload";
-  const upload=await fetch(`${origin}/api/v1/files/${metadata.fileId}/content`,{method:"PUT",headers:{Origin:origin,Cookie:cookie,"Content-Type":metadata.mimeType,"X-Upload-Id":randomUUID()},body:bytes,signal:deadline});
-  check(upload.status===200,"verified-upload");await upload.arrayBuffer();
-  stage="python-download";
+  stage="python-source-roundtrip";
   const directory=join(project,"documents");
-  const receipt=JSON.parse(await run([pythonHelper],environment,30000,python,{mode:"download",directory,origin,cookie,metadata}));
-  check(receipt.downloaded&&receipt.repeatNoClobber,"python-download");
+  const receipt=JSON.parse(await run([pythonHelper],environment,45000,python,{mode:"roundtrip",directory,origin,cookie,metadata,fixtureBase64:bytes.toString("base64"),operationId:randomUUID(),uploadId:randomUUID()}));
+  check(receipt.downloaded&&receipt.repeatNoClobber&&receipt.sourcePreserved&&receipt.rejectedUploadPreservedSource&&receipt.uploadRetry,"python-source-roundtrip");
   stage="worker-stop";
   kill(server);await Promise.race([once(server,"exit").catch(()=>{}),sleep(3000)]);
   if(server.exitCode===null&&server.signalCode===null){kill(server,"SIGKILL");await Promise.race([once(server,"exit").catch(()=>{}),sleep(3000)]);}
@@ -172,7 +167,7 @@ try{
   const offline=JSON.parse(await run([pythonHelper],environment,15000,python,{mode:"offline",directory,metadata,receipt}));
   check(offline.offline&&offline.identityPreserved&&offline.existingInvoicePreserved,"offline-cache");
   stage="completed";
-  process.stdout.write(JSON.stringify({localDownloadSmoke:"ok",localOnly:true,steps:["invited-auth","owned-entity-sync","verified-r2-upload","python-download","repeat-no-clobber","worker-stopped","offline-cache"],durationMs:Date.now()-started})+"\n");
+  process.stdout.write(JSON.stringify({localDownloadSmoke:"ok",localOnly:true,steps:["invited-auth","owned-entity-sync","python-source","rejected-upload-source-preserved","verified-r2-upload","upload-retry","python-download","repeat-no-clobber","worker-stopped","offline-cache"],durationMs:Date.now()-started})+"\n");
 }catch{
   process.stderr.write(`local_download_smoke_failed_at_${stage}\n`);process.exitCode=1;
 }finally{

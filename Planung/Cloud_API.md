@@ -33,6 +33,7 @@ kollidieren nicht.
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |
 | `POST /api/v1/files/reservations` | Accountgebundene Datei-Reservierungsgruppe; Metadaten und Idempotenz |
 | `POST /api/v1/files/generations/rotate` | Atomare Rotationsvorbereitung mit `operationId`, `blobId`, `expectedGenerationId`; nur vollständig terminale Referenzen, keine aktive Lease; neuer Head und dauerhafter Auftrag für den alten Key, keine Objektlöschung |
+| `POST /api/v1/files/generations/cleanup` | Bis zu zehn eigene `generationIds`: alter gespeicherter Key, Claim-/Lease-/Referenzprüfung, Delete und HEAD, CAS-Bestätigung; bestätigte Jobs bleiben erneut prüfbar |
 | `POST /api/v1/files/staging/expire` | Eigene ungebundene Imports nach sieben Tagen ohne akzeptierte Aktivität markieren; `{fileIds}` mit 1–50 verschiedenen UUIDs, Antwort `expired`/`skipped`; keine Objektlöschung und kein Scheduler |
 | `POST /api/v1/files/:id/bind` | Verifizierte Stagingdatei einmalig atomar zuordnen mit `operationId`, `entityId` und `expectedRevision` |
 | `PUT /api/v1/files/:id/content` | Verifizierter Byte-Upload mit UUID im Header `X-Upload-Id` |

@@ -1,6 +1,6 @@
 # Dateibereinigung – implementierte Teilstufe und offene Teile von Issue #92
 
-Stand: 06.12.2026. **Staging-Ablaufmarkierung lokal implementiert und unabhängig geprüft; keine physische Objektlöschung.** Server-Byteflow, lokale Downloadprimitive und Ende-zu-Ende-Smoke rechtfertigen allein keinen Abschluss von #92.
+Stand: 07.12.2026. **Staging-Ablaufmarkierung, Rotationsvorbereitung und expliziter physischer Purge-Executor sind lokal implementiert und unabhängig geprüft.** Kein Scheduler oder Accountpurge. Die integrierte Abnahme bleibt dem aktuellen Commit zuzuordnen.
 
 ## Bestätigte Fristen und getrennte Fälle
 
@@ -30,7 +30,7 @@ Prüfstand: zuerst 14 gezielte Tests grün in 12,70 Sekunden; nach den letzten V
 
 Erst wenn keine lebende, ungebundene noch gültige oder innerhalb ihrer Frist wiederherstellbare Referenz und kein zulässiger Upload mehr besteht, ist ein Blob Kandidat. Neue Referenzen, Restore, Recovery und Finalisierung müssen gegen einen Purge-Claim transaktional ausgeschlossen werden. Historische Asset-/Slot-Metadaten und Idempotenzbelege nicht entfernen: sonst könnte eine gelöschte endgültige Rechnungsdatei unzulässig ersetzt werden.
 
-**R2-Delete besitzt im aktuellen Binding kein Lease-CAS.** Ein alter Delete kann nach Ablauf seiner DB-Lease noch wirksam werden. Deshalb darf ein physisch bereinigter kanonischer Key bei späterer Neureservierung desselben Hashs nicht wiederverwendet werden. Seit Migration 0011 sind immutable Objektgenerationen mit eigenen Keys implementiert; 0013 ergänzt geprüfte terminale Referenzen, atomaren Headwechsel und einen dauerhaften Auftrag für den alten Key. Die alte Blob-`object_key`-Spalte bleibt lediglich Legacy-Metadatum. Der physische Executor mit wiederprüfbarem Claim-/Quittierungszustand fehlt weiterhin; siehe `Cloud_Objektgenerationen.md`.
+**R2-Delete besitzt im aktuellen Binding kein Lease-CAS.** Ein alter Delete kann nach Ablauf seiner DB-Lease noch wirksam werden. Deshalb darf ein physisch bereinigter kanonischer Key bei späterer Neureservierung desselben Hashs nicht wiederverwendet werden. Seit Migration 0011 sind immutable Objektgenerationen mit eigenen Keys implementiert; 0013 ergänzt geprüfte terminale Referenzen, atomaren Headwechsel und einen dauerhaften Auftrag für den alten Key. Die alte Blob-`object_key`-Spalte bleibt lediglich Legacy-Metadatum. Migration 0014 ergänzt den physischen Executor mit wiederprüfbarem Claim-/Quittierungszustand; siehe `Cloud_Objektgenerationen.md`.
 
 Ein spätes altes Put kann einen bereits bereinigten alten Key erneut erzeugen. Dessen dauerhafte Orphan-/Cleanup-Markierung behalten und erneut bereinigen; bloßes Leaseende oder einmalig beobachtete Abwesenheit beweist keine Writer-Quieszenz. Keine beliebige endgültige TTL für diese Nachweise erfinden. Neue Generationen dürfen nie durch alte Cleanup-Aufträge erreichbar sein.
 
