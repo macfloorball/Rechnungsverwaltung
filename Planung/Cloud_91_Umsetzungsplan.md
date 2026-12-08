@@ -1,6 +1,9 @@
 # Umsetzungsplan #91 – sicherer Erstlogin und getrennte Workspaces
 
-Stand: 07.12.2026. **Nur Plan und Codeinventar; keine #91-Produktimplementierung oder Abnahme.**
+Stand: 08.12.2026. Gesamtplan und Codeinventar für #91. Die erste Serverteil-Einheit
+mit versteckter Importsitzung, Rohpaketen, Status und Abbruch ist in
+`Cloud_91_Importvertrag.md` konkret beschrieben. **Keine vollständige
+Erstlogin-/Workspace-Funktion und keine #91-Gesamtabnahme.**
 
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92) wurde nach verifiziertem Merge `8d05a21` geschlossen. Der neue aktive Teilbranch heißt `91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`. Die Arbeiten folgen dem [Issue #91](https://github.com/macfloorball/Rechnungsverwaltung/issues/91): ausdrückliche Entscheidung über lokale Daten, vollständige Sicherung, idempotenter Import und accountgetrennte lokale Verzeichnisse. Anbieterwahl und echter Cloudbetrieb bleiben zurückgestellt; keine Ressourcen anlegen.
 
@@ -74,7 +77,7 @@ Zur vollständigen #91-Abnahme gehört ein tatsächlicher Desktop-Erstloginpfad:
 
 ## Dateizuständigkeiten und Reihenfolge
 
-1. Planungsagent klärt offene Nutzerentscheidungen und den begrenzten Serverimportvertrag; aktuell keine Sourceänderung.
+1. Planungsagent klärt offene Nutzerentscheidungen und den verbleibenden Serverimportvertrag. Die erste Sitzungs-/Paket-/Abbrucheinheit ist separat beschrieben; fachliche Veröffentlichung und Baseline sind damit noch nicht implementiert.
 2. Serverentwickler besitzt neue Importdomain/Adapter/Migration und passende echte lokale Worker-Tests unter `cloud/prototype`. Vorherige Datei-/Generationsschutzregeln bleiben verbindlich.
 3. Unabhängiger lokaler Entwickler kann neue Python-Inventar-/Manifest-/Journalmodule und synthetische Tests erstellen. Änderungen bestehender Backup-/Pfadmodule nur nach expliziter Abstimmung, keine parallelen Mutationen derselben Dateien.
 4. Main-/IPC-/UI-Integration erst auf stabilen Verträgen; `electron/main.cjs`, Backend-Lifecycle, IPC/Preload und globale Browser-/Exportzielzustände klar zuordnen. Gemeinsame Änderungen sequenziell integrieren.

@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 07.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 08.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -197,9 +197,9 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-07.12.2026 weitere **30 Minuten** freigegeben: 15:40:00 bis 16:10:00 UTC
-(16:40:00 bis 17:10:00 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 16:07 UTC keine neuen langen
+08.12.2026 weitere **20 Minuten** freigegeben: 08:05:34 bis 08:25:34 UTC
+(09:05:34 bis 09:25:34 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
+Stand sichern und auf erneuten Start warten; ab 08:22 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -338,10 +338,22 @@ ist vollständig grün (Run 47859979978). Keine Cloudressourcen oder Produktivfr
 
 Aktueller Teilbranch für #91:
 `91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`.
-Dieses Fenster bereitet dort ausschließlich Plan und Inventar vor; keine
-Erstlogin-/Workspace-Implementierung ist dadurch bereits verfügbar.
+Die erste Serverteil-Einheit ergänzt dort versteckte Importsitzungen und
+begrenzte Rohpakete mit Replay-/Abbruchvertrag. Fachliche Veröffentlichung,
+Sync-Baseline, Dateipins und Erstlogin-/Workspace-UI bleiben offen; eine
+vollständige Erstloginfunktion ist dadurch noch nicht verfügbar.
 Offene Nutzerentscheidungen: Verhalten nach bewusstem Logout und flüchtige
 RAM-Anmeldung versus Sperre ohne sicheren OS-Schlüsselspeicher. Nicht annehmen.
+
+Am 08.12.2026 ergänzt Migration 0015 die erste aufrufbare Serverimport-Einheit:
+Start nur bei leerem Fachbestand, genau eine aktive Sitzung, begrenzte rohe
+Pakete mit tatsächlicher Hashprüfung, aggregierter Status und idempotenter
+Abbruch per Revision. SQL schützt Start gegen normale Sync-Schreibvorgänge.
+Ungebundene #92-Dateien überstehen Abort und blockieren keinen neuen Versuch.
+Neun gezielte Tests bestanden unabhängig (9,09 Sekunden), anschließend volle
+100 native Cloudtests in 15 Dateien (57,90 Sekunden). Neuer Commit/CI ist
+gesondert zu prüfen; Details in `Cloud_91_Importvertrag.md`. Kein Publish/Ready,
+keine Dateipins, Baseline, Workspaces oder UI dadurch bereits verfügbar.
 
 ## Nächster Schritt bei Fortsetzung
 

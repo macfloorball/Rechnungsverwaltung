@@ -85,6 +85,25 @@ export async function route(request, services, config) {
     return json(await services.passwordResets.revoke(revokeReset[1]));
   }
   if (url.pathname === "/api/v1/me" && request.method === "GET") return json({ id: principal.subject, accountId: principal.accountId });
+  if(url.pathname==='/api/v1/imports'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.start(principal,await jsonBody(request)),201);
+  }
+  const importPacket=/^\/api\/v1\/imports\/([^/]+)\/packets\/(0|[1-9][0-9]*)$/.exec(url.pathname);
+  if(importPacket&&request.method==='PUT'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.packet(principal,importPacket[1],Number(importPacket[2]),request));
+  }
+  const importAbort=/^\/api\/v1\/imports\/([^/]+)\/abort$/.exec(url.pathname);
+  if(importAbort&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.abort(principal,importAbort[1],await jsonBody(request)));
+  }
+  const importStatus=/^\/api\/v1\/imports\/([^/]+)$/.exec(url.pathname);
+  if(importStatus&&request.method==='GET'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.status(principal,importStatus[1]));
+  }
 
   if (url.pathname === "/api/v1/sync/operations" && request.method === "POST") {
     if (url.search) fail(400, "invalid_query");
