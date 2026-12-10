@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 08.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 10.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -197,9 +197,10 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-08.12.2026 weitere **20 Minuten** freigegeben: 08:05:34 bis 08:25:34 UTC
-(09:05:34 bis 09:25:34 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 08:22 UTC keine neuen langen
+10.12.2026 nach „mach weiterr“ weiteres Fenster von höchstens **20 Minuten**:
+20:40:10 bis 21:00:10 UTC (21:40:10 bis 22:00:10 Berlin).
+Spätestens am Ende Arbeit und Agents anhalten, Stand sichern und auf erneuten
+Start warten; ab 20:57 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -354,6 +355,16 @@ Neun gezielte Tests bestanden unabhängig (9,09 Sekunden), anschließend volle
 100 native Cloudtests in 15 Dateien (57,90 Sekunden). Neuer Commit/CI ist
 gesondert zu prüfen; Details in `Cloud_91_Importvertrag.md`. Kein Publish/Ready,
 keine Dateipins, Baseline, Workspaces oder UI dadurch bereits verfügbar.
+
+Am 10.12.2026 ergänzt Migration 0016 die explizite V1-Containerintegritätsprüfung.
+Sie liest jeweils ein begrenztes Paket, prüft kanonische kleine Metadaten und
+hasht unveränderte Body-/Manifestbytes inkrementell. UUID-Eindeutigkeit verwendet
+isolierten SQL-Spool statt unbeschränktem RAMset; der Ergebnisbeleg bindet
+Codec, Manifesthash und Sessionrevision per CAS. Abort verhindert neue aktuelle
+Prüferfolge. Acht gezielte Tests bestanden unabhängig (11,38 Sekunden), die
+vollständige Cloudsuite bestand 108 Tests in 16 Dateien (59,29 Sekunden).
+Details in `Cloud_91_Containervertrag.md`; neue Commit-CI separat prüfen.
+Fachliche Dekodierung/Veröffentlichung und vollständiger Erstlogin bleiben offen.
 
 ## Nächster Schritt bei Fortsetzung
 

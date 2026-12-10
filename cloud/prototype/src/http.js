@@ -89,6 +89,11 @@ export async function route(request, services, config) {
     if(url.search)fail(400,'invalid_query');
     return json(await services.imports.start(principal,await jsonBody(request)),201);
   }
+  const importValidation=/^\/api\/v1\/imports\/([^/]+)\/validate\/v1$/.exec(url.pathname);
+  if(importValidation&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.importValidation.validate(principal,importValidation[1],await jsonBody(request)));
+  }
   const importPacket=/^\/api\/v1\/imports\/([^/]+)\/packets\/(0|[1-9][0-9]*)$/.exec(url.pathname);
   if(importPacket&&request.method==='PUT'){
     if(url.search)fail(400,'invalid_query');

@@ -32,6 +32,7 @@ kollidieren nicht.
 | `POST /api/v1/imports` | Versteckte Importsitzung mit `importId`, `manifestHash`, positiver `packetCount`; nur leerer Fachbestand, genau eine aktive Sitzung |
 | `PUT /api/v1/imports/:id/packets/:index` | Rohes Fragment bis 256 KiB mit `application/octet-stream` und `X-Packet-SHA256`; identischer Retry ohne neue Zähler-/Revisionsänderung |
 | `GET /api/v1/imports/:id` | Eigener aggregierter Sitzungsstatus ohne Paketbytes; keine Importfreigabe |
+| `POST /api/v1/imports/:id/validate/v1` | `{expectedRevision}`: begrenzter V1-Reader prüft rohe Paket-/Metadaten-/Inhaltsbytes und speichert revisionsgebundene Containerintegrität; keine Fachvalidierung oder Veröffentlichung |
 | `POST /api/v1/imports/:id/abort` | Endgültiger Abbruch mit `operationId` und `expectedRevision`; gespeicherte Belege bleiben erhalten |
 | `POST /api/v1/sync/operations` | Vollständige atomare Gruppe; gespeichertes Receipt |
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |

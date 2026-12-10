@@ -15,6 +15,8 @@ import { D1GenerationPurge } from "./d1-generation-purge.js";
 import { GenerationPurge } from "../domain/generation-purge.js";
 import { D1Imports } from "./d1-imports.js";
 import { Imports } from "../domain/imports.js";
+import { D1ImportValidation } from "./d1-import-validation.js";
+import { ImportValidation } from "../domain/import-validation.js";
 
 // This is the single provider-specific assembly point. Domain and HTTP code
 // receive ports rather than env.DB/env.FILES or provider credentials.
@@ -33,6 +35,7 @@ export function servicesFor(env) {
     generationRotation:new D1GenerationRotation(env.DB),
     generationPurge:new GenerationPurge({repository:new D1GenerationPurge(env.DB),objects}),
     imports:new Imports(new D1Imports(env.DB)),
+    importValidation:new ImportValidation(new D1ImportValidation(env.DB)),
     invitations: new D1Invitations(env.DB), registrations: new D1Registrations(env.DB, env.REGISTRATION_HMAC_SECRET),
     authLimits: new D1AuthRateLimiter(env.DB, env.REGISTRATION_HMAC_SECRET),
     passwordResets: new D1PasswordResets(env.DB, env.REGISTRATION_HMAC_SECRET),
