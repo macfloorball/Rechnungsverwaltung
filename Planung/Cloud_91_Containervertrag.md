@@ -77,7 +77,11 @@ genannte Syntaxvariante wird als separat getesteter Fall behauptet.
 - Account-/Import-/Runisolation, parallele Prüfläufe, eigener Spoolcleanup sowie Abort-/Revisionsrennen mit tatsächlichen lokalen D1/Worker-Bindings prüfen.
 - Keine Entities, normalen Syncgruppen, Dateibindungen oder Bereitschaft erzeugen. Bestands-/Packet-/Receiptbytes und andere Prüfläufe bleiben unverändert.
 
-Ein kleiner unabhängiger Python-Containerwriter wäre später ein sinnvoller Interoperabilitätsnachweis für genau diesen Codec. In diesem Schritt ist er lediglich geplant; es gibt keine dafür vorausgesetzte Sourceänderung. Erst nach geprüfter Integritätsgrundlage folgen Fachvalidierung/Referenzauflösung, Dateimanifest-/Pinbindung und die getrennt entworfene atomare Veröffentlichung des vollständigen Imports.
+Der lokale Python-Encoder ist anschließend unter `backend/import_container.py`
+implementiert; Vertrag und echter Python→Worker-Interoperabilitätsnachweis stehen
+in `Cloud_91_Encoder.md`. Nach dieser Integritätsgrundlage folgen
+Fachvalidierung/Referenzauflösung, Dateimanifest-/Pinbindung und die getrennt
+entworfene atomare Veröffentlichung des vollständigen Imports.
 
 ## Tatsächlicher Nachweis vom 10.12.2026
 

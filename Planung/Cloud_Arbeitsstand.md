@@ -197,10 +197,10 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-10.12.2026 nach „mach weiterr“ weiteres Fenster von höchstens **20 Minuten**:
-20:40:10 bis 21:00:10 UTC (21:40:10 bis 22:00:10 Berlin).
+10.12.2026 nach „mach nochmal 10“ weiteres Fenster von höchstens **10 Minuten**:
+21:06:04 bis 21:16:04 UTC (22:06:04 bis 22:16:04 Berlin).
 Spätestens am Ende Arbeit und Agents anhalten, Stand sichern und auf erneuten
-Start warten; ab 20:57 UTC keine neuen langen
+Start warten; ab 21:14 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -374,6 +374,16 @@ Der Fehler wurde vor dem Fix reproduziert; ausschließlich eine gemeinsame
 Clock-Fixture wird nun auch dort injiziert. Produktcode und Assertions bleiben
 unverändert, alle 25 Wiederholungstests bestanden danach. Die erneute gesamte
 CI ist dem neuen Fixcommit zuzuordnen; kein vollständiges CI-Grün vorwegnehmen.
+
+CI auf `07e038e` ist inzwischen vollständig grün. Im anschließenden
+10-Minuten-Fenster entstand `backend/import_container.py`: schreibgeschützte
+Quellen, diskgespoolte Descriptoren/Identitäten, inkrementelle Hashes und
+wiederholbare Pakete bis 256 KiB. Zwölf neue Python-Tests bestanden unabhängig;
+große Windows-Dateikennungen bleiben verlustfrei und ein geschlossener Plan
+liefert keine gepufferten Restbytes. Ein echter isolierter Python→Worker-Smoke
+prüft V1-Kompatibilität, Quellenerhaltung, Retry und weiterhin fehlende
+Fachveröffentlichung. Aktuelle Source-/Smoke-/CI-Nachweise commitgenau prüfen;
+Details in `Cloud_91_Encoder.md`. #91 bleibt offen.
 
 ## Nächster Schritt bei Fortsetzung
 
