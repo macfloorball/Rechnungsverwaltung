@@ -366,6 +366,15 @@ vollständige Cloudsuite bestand 108 Tests in 16 Dateien (59,29 Sekunden).
 Details in `Cloud_91_Containervertrag.md`; neue Commit-CI separat prüfen.
 Fachliche Dekodierung/Veröffentlichung und vollständiger Erstlogin bleiben offen.
 
+CI-Nachtrag 10.12.: Auf `d78a2b9` ist der Cloudjob einschließlich Smoke/Bundle
+erfolgreich. Beide Offlinejobs fanden denselben kalenderabhängigen Alt-Test in
+`test_weekly_recurrence.py`: Der Termin 10.12. war inzwischen nicht mehr Zukunft,
+der Migrationstest nutzte aber die feste Testuhr der übrigen Fälle nicht.
+Der Fehler wurde vor dem Fix reproduziert; ausschließlich eine gemeinsame
+Clock-Fixture wird nun auch dort injiziert. Produktcode und Assertions bleiben
+unverändert, alle 25 Wiederholungstests bestanden danach. Die erneute gesamte
+CI ist dem neuen Fixcommit zuzuordnen; kein vollständiges CI-Grün vorwegnehmen.
+
 ## Nächster Schritt bei Fortsetzung
 
 1. Tatsächlichen Git- und Teststand von #91 prüfen. Keine fremden Änderungen
