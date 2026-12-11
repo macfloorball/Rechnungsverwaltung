@@ -6,7 +6,7 @@ const magic=new TextEncoder().encode('TTCI1\n'),lineLimit=1024;
 const integer=value=>Number.isSafeInteger(value)&&value>=0;
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-class PacketReader {
+export class PacketReader {
  constructor(repository,accountId,importId,count){Object.assign(this,{repository,accountId,importId,count});this.index=0;this.bytes=new Uint8Array();this.offset=0;this.position=0;}
  async available(){
   while(this.offset===this.bytes.length&&this.index<this.count){

@@ -1,6 +1,6 @@
 # Umsetzungsplan #91 – sicherer Erstlogin und getrennte Workspaces
 
-Stand: 10.12.2026. Gesamtplan und Codeinventar für #91. Die erste Serverteil-Einheit
+Stand: 11.12.2026. Gesamtplan und Codeinventar für #91. Die erste Serverteil-Einheit
 mit versteckter Importsitzung, Rohpaketen, Status und Abbruch ist in
 `Cloud_91_Importvertrag.md` konkret beschrieben. **Keine vollständige
 Erstlogin-/Workspace-Funktion und keine #91-Gesamtabnahme.**
@@ -9,6 +9,11 @@ Die V1-Containerintegritätsprüfung ist als nächste begrenzte Teil-Einheit in
 `Cloud_91_Containervertrag.md` beschrieben. Sie verarbeitet und hasht rohe
 Fragmente ohne Gesamtbuffer; fachliche Dekodierung und Veröffentlichung sind
 dadurch weiterhin nicht umgesetzt.
+
+Die anschließende begrenzte Entity-Payload-Prüfung ist in
+`Cloud_91_Fachpruefung.md` beschrieben: explizite Entity-IDs und Schemas,
+begrenztes Dekodieren sowie revisionsgebundene Prüfnachweise. Graphauflösung,
+Dateisemantik und Veröffentlichung bleiben offen; #91 ist dadurch nicht fertig.
 
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92) wurde nach verifiziertem Merge `8d05a21` geschlossen. Der neue aktive Teilbranch heißt `91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`. Die Arbeiten folgen dem [Issue #91](https://github.com/macfloorball/Rechnungsverwaltung/issues/91): ausdrückliche Entscheidung über lokale Daten, vollständige Sicherung, idempotenter Import und accountgetrennte lokale Verzeichnisse. Anbieterwahl und echter Cloudbetrieb bleiben zurückgestellt; keine Ressourcen anlegen.
 

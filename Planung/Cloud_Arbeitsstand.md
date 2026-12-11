@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 10.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 11.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -197,10 +197,10 @@ zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
 Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-10.12.2026 nach „mach nochmal 10“ weiteres Fenster von höchstens **10 Minuten**:
-21:06:04 bis 21:16:04 UTC (22:06:04 bis 22:16:04 Berlin).
+11.12.2026 nach „mach nochmal 20“ weiteres Fenster von höchstens **20 Minuten**:
+09:14:27 bis 09:34:27 UTC (10:14:27 bis 10:34:27 Berlin).
 Spätestens am Ende Arbeit und Agents anhalten, Stand sichern und auf erneuten
-Start warten; ab 21:14 UTC keine neuen langen
+Start warten; ab 09:31 UTC keine neuen langen
 Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -384,6 +384,24 @@ liefert keine gepufferten Restbytes. Ein echter isolierter Python→Worker-Smoke
 prüft V1-Kompatibilität, Quellenerhaltung, Retry und weiterhin fehlende
 Fachveröffentlichung. Aktuelle Source-/Smoke-/CI-Nachweise commitgenau prüfen;
 Details in `Cloud_91_Encoder.md`. #91 bleibt offen.
+
+## Entity-Payload-Prüfung am 11.12.2026
+
+Migration 0017 ergänzt eine getrennte Entity-Schemaprüfung nach gültigem
+Containerbeleg. Explizite Entity-IDs, bestehende Payloadschemas und SQL-CAS
+binden das Ergebnis an die aktive Sitzung. Ein vorgeschalteter Scanner begrenzt
+JSON-Strukturen einschließlich bekannter Snapshottexte; historische Textwerte
+bleiben unverändert. Technische Entitygrenze: 8 MiB. Graph und Dateisemantik
+bleiben ausdrücklich ungeprüft; keine Veröffentlichung oder #91-Gesamtabnahme.
+Acht gezielte Tests bestanden in 13,23 s, unabhängig in 13,05 s; die vollständige
+native Suite bestand unabhängig mit 116 Tests/17 Dateien in 68,08 s. Review
+ohne Blocker. Neue Commit-CI separat abwarten. Details:
+`Cloud_91_Fachpruefung.md`.
+
+Nächste begrenzte Einheit: SQL-gestützte Graphauflösung mit Entitytyp,
+lokaler Schlüssel-/UUID-Zuordnung und Profilgrenzen. Kein RAM-Gesamtgraph,
+keine Neuberechnung historischer Rechnungswerte; Graphbeleg wiederum an
+Entity-Prüflauf, Containerbeleg und aktive Revision binden.
 
 ## Nächster Schritt bei Fortsetzung
 
