@@ -106,7 +106,7 @@ jobs:
         env:
           TTC_SMOKE_PYTHON: python
         run: timeout 150s node scripts/local-download-smoke.mjs
-      - name: Verify SQLite snapshot compiler and real Worker import validators
+      - name: Verify durable SQLite import plan and real Worker validators
         env:
           TTC_SMOKE_PYTHON: python
         run: timeout 150s node scripts/import-container-smoke.mjs

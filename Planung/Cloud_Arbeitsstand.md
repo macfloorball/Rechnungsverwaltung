@@ -419,10 +419,30 @@ inzwischen aus einer eingefrorenen Schema-16-Kopie reproduzierbare Entity-Bodies
 27 gezielte Compiler-/Encoder-Tests bestanden in 2,34 s und unabhängig in
 2,39 s. Source-Review ohne Blocker; echter lokaler Worker-Smoke in 17,642 s
 grün (sechs Pakete, Container-/Entity-/Graphprüfung, Replay, keine Veröffentlichung).
-Details: `Cloud_91_Snapshotcompiler.md`. Neue Commit-CI separat zuordnen.
+Details: `Cloud_91_Snapshotcompiler.md`. Commit `2c228cd` ist gepusht; seine
+vollständige Cloud-CI ist grün (Run 48857826032).
 Das ist noch keine Backuporchestrierung, vollständige Dateiinventur oder
-#91-Gesamtabnahme. Nächste unabhängige Einheit: dauerhafter lokaler Paketplan
-für Wiederaufnahme nach Prozessabbruch, ohne Netzwerk-/Account-/Workspaceaktion.
+#91-Gesamtabnahme.
+
+## Dauerhafter Entity-Paketplan am 11.12.2026
+
+`backend/import_plan.py` ergänzt lokale Wiederaufnahme nach Prozessabbruch:
+exklusives neues Ziel, gehashter SQLiteindex, atomarer Fertigmarker und erneute
+Prüfung tatsächlicher Pakete vor dem Ausliefern. Bestehende Ziele bleiben
+unverändert; Fehler nach dem Marker können bereits einen vollständigen Plan
+hinterlassen, den der Loader prüft. Keine Netzwerk-/Account-/Workspaceaktion.
+Der Compiler übernimmt numerische Werte zusätzlich direkt aus SQLite, um
+REAL-Formatierungsverluste älterer JSONrenderer zu vermeiden.
+
+53 Tests bestanden unabhängig in 7,69 s (18 Compiler, 12 Encoder, 23 Paketplan).
+Review ohne Blocker; echter Worker-Smoke mit persistentem Plan/erneutem Loader,
+sechs Paketen und bitgenauem REAL-Wert in 15,165 s grün. Neue Commit-CI separat
+abwarten. Details: `Cloud_91_Paketplan.md`.
+
+Offen bleiben insbesondere vollständige Datei-/Backupinventur, vertrauenswürdige
+Account-/Importkoordination, Serverfreigabe/Baseline und Workspace-/UI-Pfad.
+Vor #93 den unveränderten laufenden Syncserializer ebenfalls auf REAL-
+Roundtriptreue prüfen; die aktuelle Präzisionshärtung betrifft nur den Compiler.
 
 ## Nächster Schritt bei Fortsetzung
 

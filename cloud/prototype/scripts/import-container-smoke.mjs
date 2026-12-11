@@ -122,7 +122,7 @@ try{
   check(meResponse.status===200,"principal");const me=await meResponse.json();
   stage="python-encoder";
   const encoded=JSON.parse(await run([pythonHelper],environment,30000,python,{directory:project}));
-  check(encoded.snapshotCompiled&&encoded.repeatable&&encoded.sourcePreserved&&encoded.packetCount>1&&encoded.entityCount>0,"python-encoder");
+  check(encoded.snapshotCompiled&&encoded.planRestartVerified&&encoded.repeatable&&encoded.sourcePreserved&&encoded.packetCount>1&&encoded.entityCount>0,"python-encoder");
   const importId=randomUUID();
   stage="import-start";
   const startedImport=await request("/api/v1/imports",{importId,manifestHash:encoded.manifestHash,packetCount:encoded.packetCount},cookie);
@@ -146,7 +146,7 @@ try{
   stage="entity-validation";
   const entityResponse=await request(`/api/v1/imports/${importId}/validate/entities/v1`,{expectedRevision:status.revision},cookie);
   check(entityResponse.status===200,"entity-validation");const entityReceipt=await entityResponse.json();
-  check(entityReceipt.entityPayloads==="valid"&&entityReceipt.entityCount===encoded.entityCount&&entityReceipt.unvalidatedFileCount===1&&entityReceipt.referenceGraph==="not_checked"&&entityReceipt.fileSemantics==="not_checked","entity-receipt");
+  check(entityReceipt.entityPayloads==="valid"&&entityReceipt.entityCount===encoded.entityCount&&entityReceipt.unvalidatedFileCount===0&&entityReceipt.referenceGraph==="not_checked"&&entityReceipt.fileSemantics==="not_checked","entity-receipt");
   stage="graph-validation";
   const graphResponse=await request(`/api/v1/imports/${importId}/validate/graph/v1`,{expectedRevision:status.revision},cookie);
   check(graphResponse.status===200,"graph-validation");const graphReceipt=await graphResponse.json();
@@ -159,7 +159,7 @@ try{
   const after=await(await request(`/api/v1/imports/${importId}`,undefined,cookie)).json();
   check(after.state==="active"&&after.revision===status.revision,"not-ready");
   stage="completed";
-  process.stdout.write(JSON.stringify({importContainerSmoke:"ok",localOnly:true,steps:["invited-auth","sqlite-snapshot-compiler","python-encoder","large-utf8-null-entry","repeatable-packets","source-preserved","raw-packet-upload","v1-validation","entity-validation","graph-validation","validation-replay","no-business-publication"],packetCount:encoded.packetCount,durationMs:Date.now()-started})+"\n");
+  process.stdout.write(JSON.stringify({importContainerSmoke:"ok",localOnly:true,steps:["invited-auth","sqlite-snapshot-compiler","durable-plan","verified-plan-reload","python-encoder","large-utf8-null-entry","repeatable-packets","source-preserved","raw-packet-upload","v1-validation","entity-validation","graph-validation","validation-replay","no-business-publication"],packetCount:encoded.packetCount,durationMs:Date.now()-started})+"\n");
 }catch{
   process.stderr.write(`import_container_smoke_failed_at_${stage}\n`);process.exitCode=1;
 }finally{

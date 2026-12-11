@@ -197,17 +197,31 @@ def compile_entity_snapshot(snapshot_db, *, entry_namespace):
                         # SQLite's sorter before Python receives the first row.
                         query = "SELECT entity_uuid,local_key FROM sync_entities WHERE entity_type=? AND tombstone=0 ORDER BY entity_uuid"
                         expression = _payload(connection, table)
+                        # Read numeric values through SQLite's native interface:
+                        # older JSON renderers round REAL values to 15 digits.
+                        numeric_columns = [column[1] for column in connection.execute(f'PRAGMA table_info("{table}")')
+                                           if column[2].upper() in {"INTEGER", "REAL"}]
+                        numeric_projection = "".join(f',r."{column}"' for column in numeric_columns)
                         condition = " AND ".join(f'r."{column}" IS ?' for column in ENTITY_KEYS[table])
                         for identifier, local_key in connection.execute(query, (table,)):
                             entity_id = str(_uuid(identifier))
                             key_values = json.loads(local_key)
                             if not isinstance(key_values, list) or len(key_values) != len(ENTITY_KEYS[table]):
                                 raise ValueError("Invalid snapshot local key")
-                            row = connection.execute(f'SELECT {expression} FROM "{table}" r WHERE {condition}', key_values).fetchone()
+                            row = connection.execute(f'SELECT {expression}{numeric_projection} FROM "{table}" r WHERE {condition}', key_values).fetchone()
                             if row is None:
                                 raise ValueError("Snapshot row disappeared")
                             raw = row[0]
+                            for value in row[1:]:
+                                if isinstance(value, float) and not math.isfinite(value):
+                                    raise SnapshotUnsupportedError("Non-finite snapshot number")
                             payload = json.loads(raw)
+                            for column, value in zip(numeric_columns, row[1:]):
+                                scalar = payload["row"][column]
+                                expected_type = "null" if value is None else "real" if type(value) is float else "integer" if type(value) is int else None
+                                if scalar["type"] != expected_type:
+                                    raise ValueError("Snapshot numeric type mismatch")
+                                scalar["value"] = value
                             _safe_numbers(payload)
                             entry_id = str(uuid5(namespace, "entity-body-v1:" + entity_id))
                             name = entry_id + ".json"

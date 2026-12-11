@@ -23,8 +23,11 @@ Dateien und tatsächlicher Restore sind damit noch nicht abgenommen.
 `backend/import_snapshot.py` erzeugt inzwischen aus einer ausdrücklich
 ausgewählten, geschlossenen Schema-16-Sicherung reproduzierbare Entity-Bodies.
 Der vorhandene Containerencoder wird wiederverwendet; Details und tatsächliche
-Prüfungen stehen in `Cloud_91_Snapshotcompiler.md`. Dauerhafte Paketpläne und die
-vollständige Datei-/Backup-/Workspacekoordination bleiben offen.
+Prüfungen stehen in `Cloud_91_Snapshotcompiler.md`. `backend/import_plan.py`
+ergänzt inzwischen einen lokalen dauerhaften Entity-Paketplan mit Neustart-
+und Korruptionsprüfung; Vertrag in `Cloud_91_Paketplan.md`. Vertrauenswürdige
+Account-/Importzuordnung und vollständige Datei-/Backup-/Workspacekoordination
+bleiben offen.
 
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92) wurde nach verifiziertem Merge `8d05a21` geschlossen. Der neue aktive Teilbranch heißt `91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`. Die Arbeiten folgen dem [Issue #91](https://github.com/macfloorball/Rechnungsverwaltung/issues/91): ausdrückliche Entscheidung über lokale Daten, vollständige Sicherung, idempotenter Import und accountgetrennte lokale Verzeichnisse. Anbieterwahl und echter Cloudbetrieb bleiben zurückgestellt; keine Ressourcen anlegen.
 

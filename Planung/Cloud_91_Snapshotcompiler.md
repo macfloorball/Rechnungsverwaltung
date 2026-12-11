@@ -74,5 +74,15 @@ verglichen; Quelle und Synczustand blieben unverändert. Normale Cloud-Entities
 und Syncgruppen blieben leer, der Import aktiv. Dateisemantik und zusätzliche
 Geschäftsconstraints wurden ausdrücklich nicht als geprüft ausgegeben.
 
-Neue commitbezogene CI separat abwarten. Der temporäre Kontext stellt noch
-keinen dauerhaften Paketplan für Wiederaufnahme nach einem Appneustart bereit.
+Commit `2c228cd` ist vollständig CI-grün (Run 48857826032). Der Compilerkontext
+selbst bleibt temporär; den dauerhaften Wiederaufnahmeplan ergänzt inzwischen
+`backend/import_plan.py`, siehe `Cloud_91_Paketplan.md`.
+
+Eine anschließende Präzisionshärtung liest numerische SQLite-Werte zusätzlich
+über die native Schnittstelle statt allein über die JSON-Textdarstellung.
+Dadurch bleiben REAL-Werte auch bei älterer SQLite-Formatierung bitgenau.
+Die drei neuen Gegenproben simulieren ausdrücklich einen 15-stelligen
+JSONrenderer und vergleichen `float.hex()`. Der bestehende Syncserializer
+bleibt unverändert; der Compiler übernimmt weiterhin höchstens eine begrenzte
+Zeile, ohne BLOBs doppelt zu lesen. Quelle zur Formatierungsgrenze:
+[SQLite Floating Point Numbers](https://www.sqlite.org/floatingpoint.html).

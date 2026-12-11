@@ -190,3 +190,25 @@ def test_iterator_error_cleans_only_own_output_and_rejects_symlink(snapshot, tmp
     with pytest.raises(ValueError):
         with compile_entity_snapshot(link, entry_namespace=uuid4()):
             pass
+
+
+@pytest.mark.parametrize("value", [1.2345678901234567, 0.10000000000000002, 1.0000000000000002])
+def test_real_values_preserve_native_binary_precision_on_legacy_json_renderers(tmp_path, monkeypatch, value):
+    import backend.import_snapshot as compiler
+    live = tmp_path / "live.db"
+    db.initialize_database(live)
+    activity = db.create_record("activity_types", {"name": "precision", "hourly_rate_cents": 100}, live)
+    db.create_record("weekly_plan", {"weekday": 0, "activity_type_id": activity, "hours": value}, live)
+    frozen = freeze(live, tmp_path / "frozen.db")
+    with sqlite3.connect(frozen) as connection:
+        expected = connection.execute("SELECT hours FROM weekly_plan").fetchone()[0]
+    original = compiler._payload
+    def legacy_json(connection, table):
+        expression = original(connection, table)
+        if table == "weekly_plan":
+            return f"json_set(({expression}), '$.row.hours.value', CAST(printf('%.15g',r.hours) AS REAL))"
+        return expression
+    monkeypatch.setattr(compiler, "_payload", legacy_json)
+    with compile_entity_snapshot(frozen, entry_namespace=uuid4()) as prepared:
+        envelope = next(body for body in bodies(prepared).values() if body["entityType"] == "weekly_plan")
+        assert envelope["payload"]["row"]["hours"]["value"].hex() == expected.hex() == value.hex()
