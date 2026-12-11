@@ -1,6 +1,6 @@
 # Lokaler Snapshotcompiler für #91
 
-Stand: 11.12.2026. **Plan des nächsten unabhängigen Schritts, noch keine Implementierung oder Abnahme.** Umfang: geschlossener, geprüfter Schema-16-Snapshot → BodySchema-1-Entity-Envelope-Dateien → vorhandener V1-Containerencoder. Keine Migration, Backuporchestrierung, vollständige Dateiinventur, Veröffentlichung oder UI.
+Stand: 11.12.2026. **Implementierte und lokal geprüfte Teil-Einheit in `backend/import_snapshot.py`, keine vollständige Erstloginabnahme.** Umfang: geschlossener, geprüfter Schema-16-Snapshot → BodySchema-1-Entity-Envelope-Dateien → vorhandener V1-Containerencoder. Keine Migration, Backuporchestrierung, vollständige Dateiinventur, Veröffentlichung oder UI.
 
 ## Eingabe und Quelle
 
@@ -10,7 +10,7 @@ WAL-, SHM- und Journaldateien sind mit dieser Eingabe nicht zulässig. Der Hash 
 
 Vor und nach der Kompilierung Hash und Dateidentität der Snapshotquelle sowie Abwesenheit ihrer Sidecars prüfen. Den Pfad als lokale Vertrauensgrenze behandeln: Symlink-/Nichtdateiziele abweisen, Readonly-Verbindung auf dieselbe ausgewählte Quelle richten und Quellwechsel erkennen. Die Quelle bleibt unverändert. Eine private eingefrorene Kopie ist Voraussetzung; der Compiler behauptet keinen Schutz vor beliebiger Manipulation des gesamten Verzeichnisses durch einen privilegierten Prozess.
 
-## Schnittstellenvorschlag
+## Schnittstelle
 
 ```python
 with compile_entity_snapshot(snapshot_db, entry_namespace=stable_uuid) as prepared:
@@ -57,3 +57,22 @@ Das begrenzt große SQLite-Werte vor der Python-Dekodierung, ist aber keine voll
 5. Kompilierter synthetischer SQLite-Bestand läuft über den echten lokalen Worker durch Container-, Entity-Payload- und Graphprüfung. Es entstehen keine veröffentlichten Entities/Syncgruppen; Dateirolleninventur, Dateipins, vollständige Restoreconstraints und UI sind dadurch nicht abgenommen.
 
 Vor tatsächlicher Implementierung den aktuellen Graphcommit und dessen CI prüfen. Source-, unabhängige Test- und spätere Interoperabilitätsnachweise jeweils dem tatsächlich geprüften Stand zuordnen. Die offenen Logout-/RAM-Nutzerentscheidungen werden durch diesen Compiler nicht beantwortet.
+
+## Tatsächliche Prüfung am 11.12.2026
+
+Der vorausgehende Graphcommit `29de0ba` ist vollständig CI-grün. Der aktuelle
+Compiler-/Encoderstand bestand 27 gezielte Python-Tests in 2,34 s, unabhängig
+erneut in 2,39 s; der Source-Review meldete keine Blocker. Sourcehashes wurden
+für diesen eingefrorenen Stand erfasst. Begonnene Entryiteratoren werden beim
+Kontextende ausdrücklich geschlossen, damit keine Indexdateihandles bleiben.
+
+Der erweiterte isolierte Worker-Smoke bestand in 17,642 s: synthetische Live-DB,
+geschlossene SQLite-Onlinebackupkopie, produktiver Compiler und Encoder,
+sechs wiederholbare Rohpakete, echte lokale Container-/Entity-/Graphprüfung
+sowie Replay. Große BLOBs und historische Unicode-/Nullzeichenwerte wurden
+verglichen; Quelle und Synczustand blieben unverändert. Normale Cloud-Entities
+und Syncgruppen blieben leer, der Import aktiv. Dateisemantik und zusätzliche
+Geschäftsconstraints wurden ausdrücklich nicht als geprüft ausgegeben.
+
+Neue commitbezogene CI separat abwarten. Der temporäre Kontext stellt noch
+keinen dauerhaften Paketplan für Wiederaufnahme nach einem Appneustart bereit.

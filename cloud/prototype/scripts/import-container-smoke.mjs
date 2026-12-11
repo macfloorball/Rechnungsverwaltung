@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real Python encoder → isolated local Worker container-integrity smoke.
+// Real SQLite snapshot compiler → encoder → isolated Worker validation smoke.
 import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -122,7 +122,7 @@ try{
   check(meResponse.status===200,"principal");const me=await meResponse.json();
   stage="python-encoder";
   const encoded=JSON.parse(await run([pythonHelper],environment,30000,python,{directory:project}));
-  check(encoded.repeatable&&encoded.sourcePreserved&&encoded.packetCount>1,"python-encoder");
+  check(encoded.snapshotCompiled&&encoded.repeatable&&encoded.sourcePreserved&&encoded.packetCount>1&&encoded.entityCount>0,"python-encoder");
   const importId=randomUUID();
   stage="import-start";
   const startedImport=await request("/api/v1/imports",{importId,manifestHash:encoded.manifestHash,packetCount:encoded.packetCount},cookie);
@@ -143,13 +143,23 @@ try{
   check(receipt.importId===importId&&receipt.codec==="ttc-import-v1"&&receipt.containerIntegrity==="valid"&&receipt.sessionRevision===status.revision&&receipt.manifestHash===encoded.manifestHash&&receipt.entryCount===encoded.entryCount&&receipt.totalBytes===encoded.totalBytes,"validation-receipt");
   const replay=await(await request(`/api/v1/imports/${importId}/validate/v1`,{expectedRevision:status.revision},cookie)).json();
   check(JSON.stringify(replay)===JSON.stringify(receipt),"validation-replay");
+  stage="entity-validation";
+  const entityResponse=await request(`/api/v1/imports/${importId}/validate/entities/v1`,{expectedRevision:status.revision},cookie);
+  check(entityResponse.status===200,"entity-validation");const entityReceipt=await entityResponse.json();
+  check(entityReceipt.entityPayloads==="valid"&&entityReceipt.entityCount===encoded.entityCount&&entityReceipt.unvalidatedFileCount===1&&entityReceipt.referenceGraph==="not_checked"&&entityReceipt.fileSemantics==="not_checked","entity-receipt");
+  stage="graph-validation";
+  const graphResponse=await request(`/api/v1/imports/${importId}/validate/graph/v1`,{expectedRevision:status.revision},cookie);
+  check(graphResponse.status===200,"graph-validation");const graphReceipt=await graphResponse.json();
+  check(graphReceipt.referenceGraph==="valid"&&graphReceipt.localKeys==="valid"&&graphReceipt.entityCount===encoded.entityCount&&graphReceipt.businessUniqueness==="not_checked"&&graphReceipt.fileSemantics==="not_checked","graph-receipt");
+  const graphReplay=await(await request(`/api/v1/imports/${importId}/validate/graph/v1`,{expectedRevision:status.revision},cookie)).json();
+  check(JSON.stringify(graphReplay)===JSON.stringify(graphReceipt),"graph-replay");
   stage="no-publication";
   const checkData=JSON.parse(await run([wrangler,"d1","execute","DB","--local","--persist-to",state,"--command","SELECT (SELECT count(*) FROM cloud_entities) AS entities,(SELECT count(*) FROM cloud_groups) AS groups;","--json"],environment));
   check(checkData.some(item=>item.results?.some(row=>row.entities===0&&row.groups===0)),"no-business-publication");
   const after=await(await request(`/api/v1/imports/${importId}`,undefined,cookie)).json();
   check(after.state==="active"&&after.revision===status.revision,"not-ready");
   stage="completed";
-  process.stdout.write(JSON.stringify({importContainerSmoke:"ok",localOnly:true,steps:["invited-auth","python-encoder","large-utf8-null-entry","repeatable-packets","source-preserved","raw-packet-upload","v1-validation","validation-replay","no-business-publication"],packetCount:encoded.packetCount,durationMs:Date.now()-started})+"\n");
+  process.stdout.write(JSON.stringify({importContainerSmoke:"ok",localOnly:true,steps:["invited-auth","sqlite-snapshot-compiler","python-encoder","large-utf8-null-entry","repeatable-packets","source-preserved","raw-packet-upload","v1-validation","entity-validation","graph-validation","validation-replay","no-business-publication"],packetCount:encoded.packetCount,durationMs:Date.now()-started})+"\n");
 }catch{
   process.stderr.write(`import_container_smoke_failed_at_${stage}\n`);process.exitCode=1;
 }finally{

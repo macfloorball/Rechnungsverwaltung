@@ -196,9 +196,11 @@ Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
 zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
-Die vorherigen Arbeitsfenster sind beendet. Seit 11.12.2026, 15:17 Uhr Berlin,
-hat der Nutzer die Fortsetzung **bis zu seinem nächsten Stop** freigegeben.
-Zusätzlich ist ein einmaliger erneuter Start heute um 20:32 Uhr Berlin in
+Das vorherige Arbeitsfenster wurde durch das Kontingentlimit unterbrochen.
+Der Nutzer hat am 11.12.2026 erneut **30 Minuten** freigegeben: 19:21:39 bis
+19:51:39 UTC (20:21:39 bis 20:51:39 Berlin). Ab 19:47 UTC keine neuen langen
+Läufe beginnen; spätestens am Ende Agents und Arbeit anhalten und Stand sichern.
+Zusätzlich ist ein einmaliger erneuter Start am 12.12.2026 um 01:36 Uhr Berlin in
 diesem Chat eingerichtet (Automation `cloud-entwicklung-fortsetzen`). Wenn die
 Arbeit dann bereits läuft, keine doppelte Implementierung starten. Ein späterer
 Widerruf auch des geplanten Starts ist zu respektieren.
@@ -409,12 +411,18 @@ wie die Entityprüfung. Kein RAM-Gesamtgraph und keine Neuberechnung historische
 Rechnungswerte. Der Graphbeleg bindet Entity-Prüflauf, Containerbeleg und aktive
 Revision; Geschäftsuniques, Dateien und Restore bleiben ausdrücklich ungeprüft.
 Archivierte Profile und gültige NULL-Verweise bleiben erhalten. Tatsächliche
-Prüfergebnisse: `Cloud_91_Graphpruefung.md`; neue Commit-CI separat zuordnen.
+Prüfergebnisse: `Cloud_91_Graphpruefung.md`. Commit `29de0ba` ist gepusht;
+seine vollständige Cloud-CI ist grün (Run 48802929969).
 
-Nächste unabhängige Einheit ist der schreibgeschützte Snapshotcompiler gemäß
-`Cloud_91_Snapshotcompiler.md`. Er soll aus einer eingefrorenen Schema-16-Kopie
-reproduzierbare Entity-Bodies erzeugen. Das ist noch keine Backuporchestrierung,
-vollständige Dateiinventur oder #91-Gesamtabnahme.
+Der schreibgeschützte Snapshotcompiler `backend/import_snapshot.py` erzeugt
+inzwischen aus einer eingefrorenen Schema-16-Kopie reproduzierbare Entity-Bodies.
+27 gezielte Compiler-/Encoder-Tests bestanden in 2,34 s und unabhängig in
+2,39 s. Source-Review ohne Blocker; echter lokaler Worker-Smoke in 17,642 s
+grün (sechs Pakete, Container-/Entity-/Graphprüfung, Replay, keine Veröffentlichung).
+Details: `Cloud_91_Snapshotcompiler.md`. Neue Commit-CI separat zuordnen.
+Das ist noch keine Backuporchestrierung, vollständige Dateiinventur oder
+#91-Gesamtabnahme. Nächste unabhängige Einheit: dauerhafter lokaler Paketplan
+für Wiederaufnahme nach Prozessabbruch, ohne Netzwerk-/Account-/Workspaceaktion.
 
 ## Nächster Schritt bei Fortsetzung
 
