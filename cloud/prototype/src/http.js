@@ -89,6 +89,11 @@ export async function route(request, services, config) {
     if(url.search)fail(400,'invalid_query');
     return json(await services.imports.start(principal,await jsonBody(request)),201);
   }
+  const importGraph=/^\/api\/v1\/imports\/([^/]+)\/validate\/graph\/v1$/.exec(url.pathname);
+  if(importGraph&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.importGraph.validate(principal,importGraph[1],await jsonBody(request)));
+  }
   const importEntities=/^\/api\/v1\/imports\/([^/]+)\/validate\/entities\/v1$/.exec(url.pathname);
   if(importEntities&&request.method==='POST'){
     if(url.search)fail(400,'invalid_query');

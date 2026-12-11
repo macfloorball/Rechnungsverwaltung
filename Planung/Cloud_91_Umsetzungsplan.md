@@ -15,6 +15,11 @@ Die anschließende begrenzte Entity-Payload-Prüfung ist in
 begrenztes Dekodieren sowie revisionsgebundene Prüfnachweise. Graphauflösung,
 Dateisemantik und Veröffentlichung bleiben offen; #91 ist dadurch nicht fertig.
 
+Die nächste begrenzte Graphprüfung ist in `Cloud_91_Graphpruefung.md`
+festgelegt: lokale Primärschlüssel einschließlich zusammengesetzter Schlüssel,
+UUID-/Fremdschlüsselzuordnung und Profilgrenzen. Zusätzliche Geschäftsconstraints,
+Dateien und tatsächlicher Restore sind damit noch nicht abgenommen.
+
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92) wurde nach verifiziertem Merge `8d05a21` geschlossen. Der neue aktive Teilbranch heißt `91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`. Die Arbeiten folgen dem [Issue #91](https://github.com/macfloorball/Rechnungsverwaltung/issues/91): ausdrückliche Entscheidung über lokale Daten, vollständige Sicherung, idempotenter Import und accountgetrennte lokale Verzeichnisse. Anbieterwahl und echter Cloudbetrieb bleiben zurückgestellt; keine Ressourcen anlegen.
 
 ## OFFEN: zwei Nutzerentscheidungen

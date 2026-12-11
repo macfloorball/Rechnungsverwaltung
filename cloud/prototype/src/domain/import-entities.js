@@ -29,24 +29,16 @@ export function rejectDuplicateEntityKeys(text,rejectDuplicates=true,budget={nod
  }
  value(0);whitespace();if(at!==text.length)fail(400,'invalid_entity_json');
 }
-export class ImportEntities {
- constructor(repository){this.repository=repository;}
- async validate(principal,importId,body){
-  exactKeys(body,['expectedRevision']);if(!isUuid(importId)||!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0)fail(400,'invalid_entity_validation');
-  const accountId=principal.accountId,context=await this.repository.context(accountId,importId);
-  if(context.state!=='active'||context.revision!==body.expectedRevision)fail(409,'import_not_validatable');
-  const proof=await this.repository.proof(accountId,importId,body.expectedRevision);if(!proof)fail(409,'container_validation_required');
-  const cached=await this.repository.cachedEntities(accountId,importId,body.expectedRevision,proof.attempt_id);if(cached)return cached;
-  const run=crypto.randomUUID(),reader=new PacketReader(this.repository,accountId,importId,context.packet_count);let index=-1,entityCount=0,fileCount=0;
-  try{
+export async function* readImportBodies(repository,accountId,importId,context,proof){
+ const reader=new PacketReader(repository,accountId,importId,context.packet_count);let index=-1;
    while(true){
-    const entry=await this.repository.nextEntry(accountId,importId,proof.attempt_id,index);if(!entry)break;index=entry.entry_index;
+    const entry=await repository.nextEntry(accountId,importId,proof.attempt_id,index);if(!entry)break;index=entry.entry_index;
     const skip=entry.body_offset-reader.position;if(!Number.isSafeInteger(skip)||skip<0)fail(400,'invalid_container_proof');await reader.consume(skip,()=>{});
     const file=entry.entry_type==='file';if(!file&&entry.byte_length>MAX_ENTITY_DECODE_BYTES)fail(413,'entity_decode_limit_exceeded');
     const bytes=file?null:new Uint8Array(entry.byte_length),hash=createHash('sha256');let offset=0;
     await reader.consume(entry.byte_length,chunk=>{hash.update(chunk);if(bytes)bytes.set(chunk,offset);offset+=chunk.length;});
     if(hash.digest('hex')!==entry.sha256)fail(400,'container_entry_hash_mismatch');
-    if(file){fileCount++;continue;}
+    if(file){yield {entry,envelope:null};continue;}
     let envelope,text;try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}catch{fail(400,'invalid_entity_json');}
     const budget={nodes:0};rejectDuplicateEntityKeys(text,true,budget);
     try{envelope=JSON.parse(text);}catch{fail(400,'invalid_entity_json');}
@@ -57,6 +49,21 @@ export class ImportEntities {
      if(scalar?.type==='text'&&typeof scalar.value==='string'&&scalar.value)rejectDuplicateEntityKeys(scalar.value,false,budget);
     }
     validatePayload(envelope.payload,entitySchemas[entry.entry_type]);
+    yield {entry,envelope};
+   }
+}
+export class ImportEntities {
+ constructor(repository){this.repository=repository;}
+ async validate(principal,importId,body){
+  exactKeys(body,['expectedRevision']);if(!isUuid(importId)||!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0)fail(400,'invalid_entity_validation');
+  const accountId=principal.accountId,context=await this.repository.context(accountId,importId);
+  if(context.state!=='active'||context.revision!==body.expectedRevision)fail(409,'import_not_validatable');
+  const proof=await this.repository.proof(accountId,importId,body.expectedRevision);if(!proof)fail(409,'container_validation_required');
+  const cached=await this.repository.cachedEntities(accountId,importId,body.expectedRevision,proof.attempt_id);if(cached)return cached;
+  const run=crypto.randomUUID();let entityCount=0,fileCount=0;
+  try{
+   for await(const {entry,envelope} of readImportBodies(this.repository,accountId,importId,context,proof)){
+    if(!envelope){fileCount++;continue;}
     await this.repository.checked(accountId,importId,run,entry,envelope);entityCount++;
    }
    return await this.repository.finishEntities(accountId,importId,body.expectedRevision,proof,run,entityCount,fileCount);

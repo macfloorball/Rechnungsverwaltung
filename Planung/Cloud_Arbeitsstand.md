@@ -196,12 +196,13 @@ Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
 zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
-Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-11.12.2026 nach „mach nochmal 20“ weiteres Fenster von höchstens **20 Minuten**:
-09:14:27 bis 09:34:27 UTC (10:14:27 bis 10:34:27 Berlin).
-Spätestens am Ende Arbeit und Agents anhalten, Stand sichern und auf erneuten
-Start warten; ab 09:31 UTC keine neuen langen
-Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
+Die vorherigen Arbeitsfenster sind beendet. Seit 11.12.2026, 15:17 Uhr Berlin,
+hat der Nutzer die Fortsetzung **bis zu seinem nächsten Stop** freigegeben.
+Zusätzlich ist ein einmaliger erneuter Start heute um 20:32 Uhr Berlin in
+diesem Chat eingerichtet (Automation `cloud-entwicklung-fortsetzen`). Wenn die
+Arbeit dann bereits läuft, keine doppelte Implementierung starten. Ein späterer
+Widerruf auch des geplanten Starts ist zu respektieren.
+Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
 Keine Cloud-Ressourcen anlegen.
@@ -395,13 +396,25 @@ bleiben unverändert. Technische Entitygrenze: 8 MiB. Graph und Dateisemantik
 bleiben ausdrücklich ungeprüft; keine Veröffentlichung oder #91-Gesamtabnahme.
 Acht gezielte Tests bestanden in 13,23 s, unabhängig in 13,05 s; die vollständige
 native Suite bestand unabhängig mit 116 Tests/17 Dateien in 68,08 s. Review
-ohne Blocker. Neue Commit-CI separat abwarten. Details:
+ohne Blocker. Commit `26fde12` ist gepusht; seine Cloud-CI einschließlich
+Windows-/Linux-Offline-Regression ist vollständig grün (Run 48755056629). Details:
 `Cloud_91_Fachpruefung.md`.
 
-Nächste begrenzte Einheit: SQL-gestützte Graphauflösung mit Entitytyp,
-lokaler Schlüssel-/UUID-Zuordnung und Profilgrenzen. Kein RAM-Gesamtgraph,
-keine Neuberechnung historischer Rechnungswerte; Graphbeleg wiederum an
-Entity-Prüflauf, Containerbeleg und aktive Revision binden.
+## Graphprüfung am 11.12.2026
+
+Migration 0018 ergänzt SQL-gestützte Graphauflösung mit Entitytyp, allen lokalen
+Primärschlüsseln einschließlich zusammengesetzter Schlüssel, FK-Zahl-/UUID-
+Zuordnung und Profilgrenzen. Sie verwendet denselben begrenzten Bodydecoder
+wie die Entityprüfung. Kein RAM-Gesamtgraph und keine Neuberechnung historischer
+Rechnungswerte. Der Graphbeleg bindet Entity-Prüflauf, Containerbeleg und aktive
+Revision; Geschäftsuniques, Dateien und Restore bleiben ausdrücklich ungeprüft.
+Archivierte Profile und gültige NULL-Verweise bleiben erhalten. Tatsächliche
+Prüfergebnisse: `Cloud_91_Graphpruefung.md`; neue Commit-CI separat zuordnen.
+
+Nächste unabhängige Einheit ist der schreibgeschützte Snapshotcompiler gemäß
+`Cloud_91_Snapshotcompiler.md`. Er soll aus einer eingefrorenen Schema-16-Kopie
+reproduzierbare Entity-Bodies erzeugen. Das ist noch keine Backuporchestrierung,
+vollständige Dateiinventur oder #91-Gesamtabnahme.
 
 ## Nächster Schritt bei Fortsetzung
 

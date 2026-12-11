@@ -34,6 +34,7 @@ kollidieren nicht.
 | `GET /api/v1/imports/:id` | Eigener aggregierter Sitzungsstatus ohne Paketbytes; keine Importfreigabe |
 | `POST /api/v1/imports/:id/validate/v1` | `{expectedRevision}`: begrenzter V1-Reader prüft rohe Paket-/Metadaten-/Inhaltsbytes und speichert revisionsgebundene Containerintegrität; keine Fachvalidierung oder Veröffentlichung |
 | `POST /api/v1/imports/:id/validate/entities/v1` | `{expectedRevision}`: prüft Entity-Envelope und vorhandene Payloadschemas nach aktueller Containerprüfung; Receipt benennt `referenceGraph` und `fileSemantics` ausdrücklich als `not_checked`, keine Veröffentlichung |
+| `POST /api/v1/imports/:id/validate/graph/v1` | `{expectedRevision}`: prüft nach aktuellem Entity-Nachweis lokale Schlüssel, UUID-/FK-Zuordnung und Profilgrenzen; `fileSemantics` bleibt `not_checked`, keine vollständige Restoreabnahme oder Veröffentlichung |
 | `POST /api/v1/imports/:id/abort` | Endgültiger Abbruch mit `operationId` und `expectedRevision`; gespeicherte Belege bleiben erhalten |
 | `POST /api/v1/sync/operations` | Vollständige atomare Gruppe; gespeichertes Receipt |
 | `GET /api/v1/sync/changes?cursor=0&limit=4` | Ganze Gruppen mit `nextCursor` und `hasMore` |
