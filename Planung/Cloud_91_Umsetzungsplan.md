@@ -29,6 +29,13 @@ und Korruptionsprüfung; Vertrag in `Cloud_91_Paketplan.md`. Vertrauenswürdige
 Account-/Importzuordnung und vollständige Datei-/Backup-/Workspacekoordination
 bleiben offen.
 
+`backend/import_assets.py` erfasst nun aus demselben eingefrorenen Datenstand
+die fünf Dateirollen in einem temporären Diskindex mit validierten privaten
+Kopien und ausdrücklichen Befunden. Vertrag und Prüfungen:
+`Cloud_91_Dateiinventur.md`. Der erweiterte lokale Worker-Smoke prüft alle fünf
+Rollen als private ungebundene Staginguploads; das ist keine produktive
+Uploadkoordination oder Gesamtfreigabe.
+
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92) wurde nach verifiziertem Merge `8d05a21` geschlossen. Der neue aktive Teilbranch heißt `91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`. Die Arbeiten folgen dem [Issue #91](https://github.com/macfloorball/Rechnungsverwaltung/issues/91): ausdrückliche Entscheidung über lokale Daten, vollständige Sicherung, idempotenter Import und accountgetrennte lokale Verzeichnisse. Anbieterwahl und echter Cloudbetrieb bleiben zurückgestellt; keine Ressourcen anlegen.
 
 ## OFFEN: zwei Nutzerentscheidungen

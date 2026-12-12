@@ -199,11 +199,12 @@ vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupte
 Der geplante Neustart wurde am 12.12.2026 ausgelöst. Der Nutzer gab erneut
 30 Minuten frei: 11:04:17 bis 11:34:17 UTC (12:04:17 bis 12:34:17 Berlin).
 Das Fenster wurde überschritten; bei Feststellung um 12:53:49 UTC wurde die
-weitere Entwicklung angehalten und alle Agents gestoppt. Nur noch lokale
-Zwischensicherung; auf erneute Nutzerfreigabe warten.
-Die einmalige Automation `cloud-entwicklung-fortsetzen` wurde nicht gelöscht:
-Automatische Freigabe lehnte die Bereinigung als nicht autorisiertes Beenden
-des gewünschten Neustarts ab. Keine Umgehung; Nutzerentscheidung abwarten.
+weitere Entwicklung angehalten und alle Agents gestoppt. Der Zwischenstand
+wurde lokal als `57c62b7` gesichert. Anschließend autorisierte der Nutzer
+ausdrücklich die Fertigstellung dieser Einheit. Kein neues Zeitfenster und
+keine Freigabe zur Vorwegnahme offener Produktentscheidungen.
+Die einmalige Automation `cloud-entwicklung-fortsetzen` wurde nach zunächst
+abgelehnter automatischer Freigabe mit ausdrücklicher Nutzerzustimmung gelöscht.
 Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -444,17 +445,21 @@ Account-/Importkoordination, Serverfreigabe/Baseline und Workspace-/UI-Pfad.
 Vor #93 den unveränderten laufenden Syncserializer ebenfalls auf REAL-
 Roundtriptreue prüfen; die aktuelle Präzisionshärtung betrifft nur den Compiler.
 
-## Unvollständig geprüfte Dateiinventur am 12.12.2026
+## Lokal geprüfte Dateiinventur am 12.12.2026
 
-`backend/import_assets.py`, passende Tests und `Cloud_91_Dateiinventur.md`
-liegen als lokaler Zwischenstand vor. Implementierungsagent meldete 20 grüne
-gezielte Tests; unabhängige Abnahme ist noch nicht bestätigt. Alle fünf Rollen
-werden als geprüfte private Kopien oder ausdrückliche Befunde erfasst.
+`backend/import_assets.py` erfasst alle fünf Rollen als geprüfte private Kopien
+oder ausdrückliche Befunde. 20 gezielte Inventurtests bestanden; am unveränderten
+`57c62b7` bestand die unabhängige Kombination mit 73 Tests in 9,72 s.
+Source-/Vertragsreview ohne offene Blocker. Endgültige API, genaue Grenzen und
+bewusste Abnahmegrenzen stehen in `Cloud_91_Dateiinventur.md`.
+
 Der erweiterte `import-container-check.py`/`import-container-smoke.mjs`-Pfad
-für fünf echte private Staginguploads und Retry ist noch NICHT ausgeführt.
-Keine volle Abnahme, kein Merge und kein Schließen von #91. Vor Push erst
-unabhängige Tests/Review, echten Worker-Smoke und anschließend neue CI prüfen.
-Der letzte gepushte Commit `578bd46` ist vollständig CI-grün (Run 48868596988).
+bestand in 18,042 s: fünf echte private Staginguploads und Retry, danach sechs
+Entitypakete durch Container-/Entity-/Graphprüfung und Replay. Ungebundene
+Dateien blieben nicht abrufbar, Entities/Syncgruppen/Dateibindungen leer.
+Neue CI auf dem gepushten Abnahmecommit separat prüfen. Der vorausgehende
+`578bd46` ist vollständig CI-grün (Run 48868596988).
+Keine vollständige Erstloginabnahme, kein Merge und kein Schließen von #91.
 
 ## Nächster Schritt bei Fortsetzung
 

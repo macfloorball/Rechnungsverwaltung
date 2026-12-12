@@ -106,7 +106,7 @@ jobs:
         env:
           TTC_SMOKE_PYTHON: python
         run: timeout 150s node scripts/local-download-smoke.mjs
-      - name: Verify durable SQLite import plan and real Worker validators
+      - name: Verify five-role asset inventory and durable import plan
         env:
           TTC_SMOKE_PYTHON: python
         run: timeout 150s node scripts/import-container-smoke.mjs
