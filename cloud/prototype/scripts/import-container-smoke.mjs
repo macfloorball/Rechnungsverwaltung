@@ -123,6 +123,30 @@ try{
   stage="python-encoder";
   const encoded=JSON.parse(await run([pythonHelper],environment,30000,python,{directory:project}));
   check(encoded.snapshotCompiled&&encoded.planRestartVerified&&encoded.repeatable&&encoded.sourcePreserved&&encoded.packetCount>1&&encoded.entityCount>0,"python-encoder");
+  stage="inventoried-asset-staging";
+  check(encoded.assetInventory&&Array.isArray(encoded.assets)&&encoded.assets.length===5,"asset-inventory");
+  check(new Set(encoded.assets.map(asset=>asset.role)).size===5,"five-file-roles");
+  for(const asset of encoded.assets){
+    check(/^cloud-[0-9a-f-]+\.(pdf|png|jpg)$/.test(asset.name),"derived-asset-name");
+    const bytes=readFileSync(join(project,"asset-outputs",asset.name));
+    check(bytes.length===asset.size&&createHash("sha256").update(bytes).digest("hex")===asset.sha256,"asset-bytes");
+    const operationId=randomUUID(),uploadId=randomUUID();
+    const reservation=await request("/api/v1/files/reservations",{operationId,files:[{
+      fileId:asset.fileId,role:asset.role,mimeType:asset.mimeType,size:asset.size,sha256:asset.sha256,
+      binding:{mode:"staging",entityId:null},
+    }]},cookie);
+    check(reservation.status===201,"asset-reservation");const reserved=await reservation.json();
+    check(reserved.operationId===operationId&&reserved.files?.[0]?.fileId===asset.fileId,"asset-reservation-receipt");
+    for(let retry=0;retry<2;retry++){
+      const upload=await fetch(`${origin}/api/v1/files/${asset.fileId}/content`,{method:"PUT",headers:{
+        Origin:origin,Cookie:cookie,"Content-Type":asset.mimeType,"X-Upload-Id":uploadId,
+      },body:bytes,signal:deadline});
+      check(upload.status===200,"asset-upload");const uploaded=await upload.json();
+      check(uploaded.fileId===asset.fileId&&uploaded.uploadId===uploadId&&uploaded.sha256===asset.sha256&&uploaded.size===asset.size&&uploaded.status==="reserved","asset-upload-receipt");
+    }
+    const inaccessible=await request(`/api/v1/files/${asset.fileId}`,undefined,cookie);
+    check(inaccessible.status===404,"unbound-asset-private");await inaccessible.arrayBuffer();
+  }
   const importId=randomUUID();
   stage="import-start";
   const startedImport=await request("/api/v1/imports",{importId,manifestHash:encoded.manifestHash,packetCount:encoded.packetCount},cookie);
@@ -154,12 +178,12 @@ try{
   const graphReplay=await(await request(`/api/v1/imports/${importId}/validate/graph/v1`,{expectedRevision:status.revision},cookie)).json();
   check(JSON.stringify(graphReplay)===JSON.stringify(graphReceipt),"graph-replay");
   stage="no-publication";
-  const checkData=JSON.parse(await run([wrangler,"d1","execute","DB","--local","--persist-to",state,"--command","SELECT (SELECT count(*) FROM cloud_entities) AS entities,(SELECT count(*) FROM cloud_groups) AS groups;","--json"],environment));
-  check(checkData.some(item=>item.results?.some(row=>row.entities===0&&row.groups===0)),"no-business-publication");
+  const checkData=JSON.parse(await run([wrangler,"d1","execute","DB","--local","--persist-to",state,"--command","SELECT (SELECT count(*) FROM cloud_entities) AS entities,(SELECT count(*) FROM cloud_groups) AS groups,(SELECT count(*) FROM cloud_file_bindings) AS bindings;","--json"],environment));
+  check(checkData.some(item=>item.results?.some(row=>row.entities===0&&row.groups===0&&row.bindings===0)),"no-business-publication");
   const after=await(await request(`/api/v1/imports/${importId}`,undefined,cookie)).json();
   check(after.state==="active"&&after.revision===status.revision,"not-ready");
   stage="completed";
-  process.stdout.write(JSON.stringify({importContainerSmoke:"ok",localOnly:true,steps:["invited-auth","sqlite-snapshot-compiler","durable-plan","verified-plan-reload","python-encoder","large-utf8-null-entry","repeatable-packets","source-preserved","raw-packet-upload","v1-validation","entity-validation","graph-validation","validation-replay","no-business-publication"],packetCount:encoded.packetCount,durationMs:Date.now()-started})+"\n");
+  process.stdout.write(JSON.stringify({importContainerSmoke:"ok",localOnly:true,steps:["invited-auth","sqlite-snapshot-compiler","durable-plan","verified-plan-reload","python-encoder","large-utf8-null-entry","repeatable-packets","source-preserved","five-role-inventory","private-staged-assets","asset-upload-retry","raw-packet-upload","v1-validation","entity-validation","graph-validation","validation-replay","no-business-publication"],packetCount:encoded.packetCount,durationMs:Date.now()-started})+"\n");
 }catch{
   process.stderr.write(`import_container_smoke_failed_at_${stage}\n`);process.exitCode=1;
 }finally{

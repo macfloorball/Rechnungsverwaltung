@@ -2,18 +2,32 @@
 """Synthetic encoder interoperability helper; writes only an owned temp fixture."""
 import hashlib
 import json
+import base64
+from io import BytesIO
+import random
 from pathlib import Path
 import sys
 import tempfile
 import sqlite3
 from contextlib import closing
 from uuid import uuid4
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from backend.document_storage import DocumentStore
 from backend.import_snapshot import compile_entity_snapshot
 from backend.import_plan import prepare_entity_import_plan, load_verified_plan
-from backend.database import initialize_database, get_connection, create_record
+from backend.database import initialize_database, get_connection, create_record, create_invoice_with_items
+from backend.import_assets import inventarise_assets
+from backend.invoice_generator import build_invoice_filename
+
+
+def image_bytes(color, *, format='PNG', noise=False):
+    output = BytesIO()
+    image = (Image.frombytes('RGB', (320, 320), random.Random(919).randbytes(320 * 320 * 3))
+             if noise else Image.new('RGB', (16, 16), color))
+    image.save(output, format=format)
+    return output.getvalue()
 
 
 def main():
@@ -22,8 +36,14 @@ def main():
     assert root.is_relative_to(temporary) and root != temporary
     assert root.relative_to(temporary).parts[0].startswith('ttc-import-container-smoke-')
     store = DocumentStore(root / 'source')
-    snapshot = json.dumps({'historic': 'Historischer Snapshot ä€🙂\x00\n' * 20000}, ensure_ascii=False)
-    logo = bytes(range(256)) * 1024
+    logo = image_bytes('white', noise=True)
+    profile_signature = image_bytes('red')
+    invoice_signature = image_bytes('green')
+    historical_logo = image_bytes('blue', format='JPEG')
+    snapshot = json.dumps({'data_base64': base64.b64encode(profile_signature).decode(),
+                           'historic': 'Historischer Snapshot ä€🙂\x00\n' * 20000}, ensure_ascii=False)
+    historical_signature = json.dumps({'data_base64': base64.b64encode(invoice_signature).decode()})
+    historical_snapshot = json.dumps({'signature_json': historical_signature, 'name': 'Historical profile'})
     live = root / 'source/live.sqlite3'
     initialize_database(live)
     exact_hours = 1.2345678901234567
@@ -31,6 +51,19 @@ def main():
     create_record('weekly_plan', {'weekday': 0, 'activity_type_id': activity, 'hours': exact_hours}, live)
     with get_connection(database_path=live) as connection:
         connection.execute('UPDATE organizations SET signature_json=?,logo_data=?,logo_media_type=? WHERE id=1', (snapshot, logo, 'image/png'))
+    invoice = create_invoice_with_items({'year': 2026, 'month': 1, 'is_preview': 0,
+        'invoice_date': '2026-01-31', 'invoice_number': '01', 'total_amount_cents': 123,
+        'invoice_snapshot_json': historical_snapshot, 'logo_snapshot': historical_logo,
+        'logo_media_type': 'image/jpeg'}, [{'training_id': None, 'description': 'Historical item',
+        'training_date': '2026-01-05', 'hours': exact_hours, 'unit_rate_cents': 100,
+        'amount_cents': 123}], live)
+    pdf_name = build_invoice_filename(2026, 1)
+    with get_connection(database_path=live) as connection:
+        connection.execute('UPDATE invoices SET pdf_path=? WHERE id=?', (pdf_name, invoice))
+    document_store = DocumentStore(root / 'documents')
+    pdf = b'%PDF-1.7\nSynthetic preserved invoice\n%%EOF\n'
+    document_store.save_new(pdf_name, pdf)
+    pdf_identity = document_store.get_identity(pdf_name)
     database = root / 'source/snapshot.sqlite3'
     with closing(sqlite3.connect(live)) as original, closing(sqlite3.connect(database)) as frozen:
         original.backup(frozen)
@@ -79,6 +112,25 @@ def main():
             assert chunk == (packets / f'{index}.bin').read_bytes()
             repeated += 1
         assert repeated == count
+    expected_assets = {'invoice_pdf': pdf, 'profile_logo': logo,
+        'invoice_logo_snapshot': historical_logo, 'profile_signature': profile_signature,
+        'invoice_signature': invoice_signature}
+    asset_store = DocumentStore(root / 'asset-outputs')
+    assets = []  # Exactly five synthetic slots; production rows remain disk-backed.
+    with inventarise_assets(database, document_store.directory, namespace) as inventory:
+        assert inventory.source_hash == database_hash.hex()
+        for row in inventory.rows():
+            assert row['status'] == 'valid'
+            content = inventory.store.get_file(row['name']).read_bytes()
+            assert content == expected_assets[row['role']]
+            assert hashlib.sha256(content).hexdigest() == row['sha256']
+            asset_store.save_new(row['name'], content)
+            assets.append(dict(fileId=row['file_id'], role=row['role'], ownerId=row['owner_uuid'],
+                mimeType=row['mime_type'], size=row['size'], sha256=row['sha256'], name=row['name']))
+    assert len(assets) == 5 and {asset['role'] for asset in assets} == set(expected_assets)
+    assert document_store.get_identity(pdf_name) == pdf_identity
+    assert document_store.get_file(pdf_name).read_bytes() == pdf
+    result.update(assetInventory=True, assets=assets)
     for name in before:
         assert store.get_identity(name) == before[name]
         with store.open_read(name) as stream:

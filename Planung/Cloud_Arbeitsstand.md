@@ -196,14 +196,14 @@ Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
 zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
-Das vorherige Arbeitsfenster wurde durch das Kontingentlimit unterbrochen.
-Der Nutzer hat am 11.12.2026 erneut **30 Minuten** freigegeben: 19:21:39 bis
-19:51:39 UTC (20:21:39 bis 20:51:39 Berlin). Ab 19:47 UTC keine neuen langen
-Läufe beginnen; spätestens am Ende Agents und Arbeit anhalten und Stand sichern.
-Zusätzlich ist ein einmaliger erneuter Start am 12.12.2026 um 01:36 Uhr Berlin in
-diesem Chat eingerichtet (Automation `cloud-entwicklung-fortsetzen`). Wenn die
-Arbeit dann bereits läuft, keine doppelte Implementierung starten. Ein späterer
-Widerruf auch des geplanten Starts ist zu respektieren.
+Der geplante Neustart wurde am 12.12.2026 ausgelöst. Der Nutzer gab erneut
+30 Minuten frei: 11:04:17 bis 11:34:17 UTC (12:04:17 bis 12:34:17 Berlin).
+Das Fenster wurde überschritten; bei Feststellung um 12:53:49 UTC wurde die
+weitere Entwicklung angehalten und alle Agents gestoppt. Nur noch lokale
+Zwischensicherung; auf erneute Nutzerfreigabe warten.
+Die einmalige Automation `cloud-entwicklung-fortsetzen` wurde nicht gelöscht:
+Automatische Freigabe lehnte die Bereinigung als nicht autorisiertes Beenden
+des gewünschten Neustarts ab. Keine Umgehung; Nutzerentscheidung abwarten.
 Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
@@ -443,6 +443,18 @@ Offen bleiben insbesondere vollständige Datei-/Backupinventur, vertrauenswürdi
 Account-/Importkoordination, Serverfreigabe/Baseline und Workspace-/UI-Pfad.
 Vor #93 den unveränderten laufenden Syncserializer ebenfalls auf REAL-
 Roundtriptreue prüfen; die aktuelle Präzisionshärtung betrifft nur den Compiler.
+
+## Unvollständig geprüfte Dateiinventur am 12.12.2026
+
+`backend/import_assets.py`, passende Tests und `Cloud_91_Dateiinventur.md`
+liegen als lokaler Zwischenstand vor. Implementierungsagent meldete 20 grüne
+gezielte Tests; unabhängige Abnahme ist noch nicht bestätigt. Alle fünf Rollen
+werden als geprüfte private Kopien oder ausdrückliche Befunde erfasst.
+Der erweiterte `import-container-check.py`/`import-container-smoke.mjs`-Pfad
+für fünf echte private Staginguploads und Retry ist noch NICHT ausgeführt.
+Keine volle Abnahme, kein Merge und kein Schließen von #91. Vor Push erst
+unabhängige Tests/Review, echten Worker-Smoke und anschließend neue CI prüfen.
+Der letzte gepushte Commit `578bd46` ist vollständig CI-grün (Run 48868596988).
 
 ## Nächster Schritt bei Fortsetzung
 
