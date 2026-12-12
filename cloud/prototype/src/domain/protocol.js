@@ -34,7 +34,7 @@ export async function boundedBody(request, limit) {
   return bytes;
 }
 
-function validatePayload(payload, schema) {
+export function validatePayload(payload, schema) {
   exactKeys(payload, ["row", "references"]);
   exactKeys(payload.row, Object.keys(schema.columns));
   exactKeys(payload.references, Object.keys(schema.references));

@@ -10,12 +10,16 @@ from backend.models import WeeklyPlanEntry
 
 
 @pytest.fixture
-def store(tmp_path, monkeypatch):
+def recurrence_clock(monkeypatch):
     class Today(date):
         @classmethod
         def today(cls):
             return cls(2026, 11, 30)
     monkeypatch.setattr(db, 'date', Today)
+
+
+@pytest.fixture
+def store(tmp_path, recurrence_clock):
     path = tmp_path / 'recurrence.sqlite3'
     db.initialize_database(path)
     activity = db.create_record('activity_types', {'name': 'Training', 'hourly_rate_cents': 1500}, path)
@@ -196,7 +200,7 @@ def test_invoice_bindings_snapshots_and_pdf_unchanged(store, preview, tmp_path):
     assert len([r for r in rows(path) if r['weekly_plan_date'] == '2026-12-10']) == 1
 
 
-def test_v7_migration_unknown_history_and_idempotence(tmp_path, monkeypatch):
+def test_v7_migration_unknown_history_and_idempotence(tmp_path, monkeypatch, recurrence_clock):
     path = tmp_path / 'v7.db'
     migration = db._migrate_recurrence
     monkeypatch.setattr(db, '_migrate_recurrence', lambda c: None)

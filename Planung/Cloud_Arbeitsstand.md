@@ -1,6 +1,6 @@
 # Cloud-Arbeitsstand und Fortsetzung
 
-Stand: 06.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
+Stand: 11.12.2026. Vor jeder Fortsetzung zuerst `git status`, aktuellen Branch
 und letzte Commits prüfen; dieses Protokoll kann vor einem harten Abbruch
 geschrieben worden sein.
 
@@ -135,7 +135,11 @@ grüner Windows-/Linux-/Worker-CI integriert: Merge
 vollständig gemergter, nicht mehr benötigter Teilbranch lokal und remote
 gelöscht. Das ist keine Produktiv- oder Anbieterfreigabe.
 
-## Laufender Schritt
+## Historischer Implementierungsverlauf von #92
+
+Die folgenden Teilstände und damaligen offenen Gates sind historisch. #92 wurde
+am 07.12.2026 vollständig lokal abgenommen und integriert; der aktuelle Abschluss
+steht am Ende dieses Verlaufs.
 
 [#92](https://github.com/macfloorball/Rechnungsverwaltung/issues/92), Branch
 `92-sub-issue-pdf-und-dateisynchronisierung-ueber-privaten-objektspeicher`.
@@ -192,11 +196,16 @@ Der aktuelle Bytepfad puffert höchstens die akzeptierten 10 MB (Bilder 2 MB)
 zur Inhaltsprüfung; ausschließlich die PNG-Rasterprüfung erfolgt ohne großes
 vollständiges Pixelraster. Keine durchgängig pufferfreie Übertragung behaupten.
 
-Die vorherigen Arbeitsfenster sind beendet. Aktuell hat der Nutzer am
-07.12.2026 weitere **30 Minuten** freigegeben: 15:40:00 bis 16:10:00 UTC
-(16:40:00 bis 17:10:00 Berlin). Spätestens am Ende Arbeit und Agents anhalten,
-Stand sichern und auf erneuten Start warten; ab 16:07 UTC keine neuen langen
-Läufe beginnen. Unabhängige Einheiten werden auf Nutzerwunsch parallel
+Der geplante Neustart wurde am 12.12.2026 ausgelöst. Der Nutzer gab erneut
+30 Minuten frei: 11:04:17 bis 11:34:17 UTC (12:04:17 bis 12:34:17 Berlin).
+Das Fenster wurde überschritten; bei Feststellung um 12:53:49 UTC wurde die
+weitere Entwicklung angehalten und alle Agents gestoppt. Der Zwischenstand
+wurde lokal als `57c62b7` gesichert. Anschließend autorisierte der Nutzer
+ausdrücklich die Fertigstellung dieser Einheit. Kein neues Zeitfenster und
+keine Freigabe zur Vorwegnahme offener Produktentscheidungen.
+Die einmalige Automation `cloud-entwicklung-fortsetzen` wurde nach zunächst
+abgelehnter automatischer Freigabe mit ausdrücklicher Nutzerzustimmung gelöscht.
+Unabhängige Einheiten werden auf Nutzerwunsch parallel
 entwickelt; Root koordiniert Dateizuständigkeiten und alle Git-Mutationen.
 Staging-Purge nur gemäß separat bestätigter Sieben-Tage-Frist implementieren.
 Keine Cloud-Ressourcen anlegen.
@@ -322,17 +331,146 @@ Standard-Mailversand. Cloudflare ohne R2 ist speicher- und CPU-begrenzt;
 R2 bleibt ohne belegte harte Null-Euro-Grenze gesperrt. Keine Anbieterwahl
 oder dauerhafte Kostenfreiheit zugesagt.
 
+## Abschluss #92 und neuer Schritt #91
+
+PR #106 ist nach vollständiger grüner CI auf `6c6e776` nach `cloud-entwicklung`
+gemergt. Mergecommit: `8d05a2103ca8bd5545eff3918f46dae2d3027b11`.
+Beide Eltern, enthaltene Commits und exakt identischer Dateibaum zum geprüften
+Head wurden lokal verifiziert. #92 ist über die Issue-API als erledigt geschlossen;
+der Parent #86 ist aktualisiert und der nicht mehr benötigte Teilbranch lokal
+und remote gelöscht. Auch die zusätzliche Push-CI auf exakt diesem Mergecommit
+ist vollständig grün (Run 47859979978). Keine Cloudressourcen oder Produktivfreigabe.
+
+Aktueller Teilbranch für #91:
+`91-sub-issue-erstlogin-lokale-daten-uebernehmen-oder-leer-starten`.
+Die erste Serverteil-Einheit ergänzt dort versteckte Importsitzungen und
+begrenzte Rohpakete mit Replay-/Abbruchvertrag. Fachliche Veröffentlichung,
+Sync-Baseline, Dateipins und Erstlogin-/Workspace-UI bleiben offen; eine
+vollständige Erstloginfunktion ist dadurch noch nicht verfügbar.
+Offene Nutzerentscheidungen: Verhalten nach bewusstem Logout und flüchtige
+RAM-Anmeldung versus Sperre ohne sicheren OS-Schlüsselspeicher. Nicht annehmen.
+
+Am 08.12.2026 ergänzt Migration 0015 die erste aufrufbare Serverimport-Einheit:
+Start nur bei leerem Fachbestand, genau eine aktive Sitzung, begrenzte rohe
+Pakete mit tatsächlicher Hashprüfung, aggregierter Status und idempotenter
+Abbruch per Revision. SQL schützt Start gegen normale Sync-Schreibvorgänge.
+Ungebundene #92-Dateien überstehen Abort und blockieren keinen neuen Versuch.
+Neun gezielte Tests bestanden unabhängig (9,09 Sekunden), anschließend volle
+100 native Cloudtests in 15 Dateien (57,90 Sekunden). Neuer Commit/CI ist
+gesondert zu prüfen; Details in `Cloud_91_Importvertrag.md`. Kein Publish/Ready,
+keine Dateipins, Baseline, Workspaces oder UI dadurch bereits verfügbar.
+
+Am 10.12.2026 ergänzt Migration 0016 die explizite V1-Containerintegritätsprüfung.
+Sie liest jeweils ein begrenztes Paket, prüft kanonische kleine Metadaten und
+hasht unveränderte Body-/Manifestbytes inkrementell. UUID-Eindeutigkeit verwendet
+isolierten SQL-Spool statt unbeschränktem RAMset; der Ergebnisbeleg bindet
+Codec, Manifesthash und Sessionrevision per CAS. Abort verhindert neue aktuelle
+Prüferfolge. Acht gezielte Tests bestanden unabhängig (11,38 Sekunden), die
+vollständige Cloudsuite bestand 108 Tests in 16 Dateien (59,29 Sekunden).
+Details in `Cloud_91_Containervertrag.md`; neue Commit-CI separat prüfen.
+Fachliche Dekodierung/Veröffentlichung und vollständiger Erstlogin bleiben offen.
+
+CI-Nachtrag 10.12.: Auf `d78a2b9` ist der Cloudjob einschließlich Smoke/Bundle
+erfolgreich. Beide Offlinejobs fanden denselben kalenderabhängigen Alt-Test in
+`test_weekly_recurrence.py`: Der Termin 10.12. war inzwischen nicht mehr Zukunft,
+der Migrationstest nutzte aber die feste Testuhr der übrigen Fälle nicht.
+Der Fehler wurde vor dem Fix reproduziert; ausschließlich eine gemeinsame
+Clock-Fixture wird nun auch dort injiziert. Produktcode und Assertions bleiben
+unverändert, alle 25 Wiederholungstests bestanden danach. Die erneute gesamte
+CI ist dem neuen Fixcommit zuzuordnen; kein vollständiges CI-Grün vorwegnehmen.
+
+CI auf `07e038e` ist inzwischen vollständig grün. Im anschließenden
+10-Minuten-Fenster entstand `backend/import_container.py`: schreibgeschützte
+Quellen, diskgespoolte Descriptoren/Identitäten, inkrementelle Hashes und
+wiederholbare Pakete bis 256 KiB. Zwölf neue Python-Tests bestanden unabhängig;
+große Windows-Dateikennungen bleiben verlustfrei und ein geschlossener Plan
+liefert keine gepufferten Restbytes. Ein echter isolierter Python→Worker-Smoke
+prüft V1-Kompatibilität, Quellenerhaltung, Retry und weiterhin fehlende
+Fachveröffentlichung. Aktuelle Source-/Smoke-/CI-Nachweise commitgenau prüfen;
+Details in `Cloud_91_Encoder.md`. #91 bleibt offen.
+
+## Entity-Payload-Prüfung am 11.12.2026
+
+Migration 0017 ergänzt eine getrennte Entity-Schemaprüfung nach gültigem
+Containerbeleg. Explizite Entity-IDs, bestehende Payloadschemas und SQL-CAS
+binden das Ergebnis an die aktive Sitzung. Ein vorgeschalteter Scanner begrenzt
+JSON-Strukturen einschließlich bekannter Snapshottexte; historische Textwerte
+bleiben unverändert. Technische Entitygrenze: 8 MiB. Graph und Dateisemantik
+bleiben ausdrücklich ungeprüft; keine Veröffentlichung oder #91-Gesamtabnahme.
+Acht gezielte Tests bestanden in 13,23 s, unabhängig in 13,05 s; die vollständige
+native Suite bestand unabhängig mit 116 Tests/17 Dateien in 68,08 s. Review
+ohne Blocker. Commit `26fde12` ist gepusht; seine Cloud-CI einschließlich
+Windows-/Linux-Offline-Regression ist vollständig grün (Run 48755056629). Details:
+`Cloud_91_Fachpruefung.md`.
+
+## Graphprüfung am 11.12.2026
+
+Migration 0018 ergänzt SQL-gestützte Graphauflösung mit Entitytyp, allen lokalen
+Primärschlüsseln einschließlich zusammengesetzter Schlüssel, FK-Zahl-/UUID-
+Zuordnung und Profilgrenzen. Sie verwendet denselben begrenzten Bodydecoder
+wie die Entityprüfung. Kein RAM-Gesamtgraph und keine Neuberechnung historischer
+Rechnungswerte. Der Graphbeleg bindet Entity-Prüflauf, Containerbeleg und aktive
+Revision; Geschäftsuniques, Dateien und Restore bleiben ausdrücklich ungeprüft.
+Archivierte Profile und gültige NULL-Verweise bleiben erhalten. Tatsächliche
+Prüfergebnisse: `Cloud_91_Graphpruefung.md`. Commit `29de0ba` ist gepusht;
+seine vollständige Cloud-CI ist grün (Run 48802929969).
+
+Der schreibgeschützte Snapshotcompiler `backend/import_snapshot.py` erzeugt
+inzwischen aus einer eingefrorenen Schema-16-Kopie reproduzierbare Entity-Bodies.
+27 gezielte Compiler-/Encoder-Tests bestanden in 2,34 s und unabhängig in
+2,39 s. Source-Review ohne Blocker; echter lokaler Worker-Smoke in 17,642 s
+grün (sechs Pakete, Container-/Entity-/Graphprüfung, Replay, keine Veröffentlichung).
+Details: `Cloud_91_Snapshotcompiler.md`. Commit `2c228cd` ist gepusht; seine
+vollständige Cloud-CI ist grün (Run 48857826032).
+Das ist noch keine Backuporchestrierung, vollständige Dateiinventur oder
+#91-Gesamtabnahme.
+
+## Dauerhafter Entity-Paketplan am 11.12.2026
+
+`backend/import_plan.py` ergänzt lokale Wiederaufnahme nach Prozessabbruch:
+exklusives neues Ziel, gehashter SQLiteindex, atomarer Fertigmarker und erneute
+Prüfung tatsächlicher Pakete vor dem Ausliefern. Bestehende Ziele bleiben
+unverändert; Fehler nach dem Marker können bereits einen vollständigen Plan
+hinterlassen, den der Loader prüft. Keine Netzwerk-/Account-/Workspaceaktion.
+Der Compiler übernimmt numerische Werte zusätzlich direkt aus SQLite, um
+REAL-Formatierungsverluste älterer JSONrenderer zu vermeiden.
+
+53 Tests bestanden unabhängig in 7,69 s (18 Compiler, 12 Encoder, 23 Paketplan).
+Review ohne Blocker; echter Worker-Smoke mit persistentem Plan/erneutem Loader,
+sechs Paketen und bitgenauem REAL-Wert in 15,165 s grün. Neue Commit-CI separat
+abwarten. Details: `Cloud_91_Paketplan.md`.
+
+Offen bleiben insbesondere vollständige Datei-/Backupinventur, vertrauenswürdige
+Account-/Importkoordination, Serverfreigabe/Baseline und Workspace-/UI-Pfad.
+Vor #93 den unveränderten laufenden Syncserializer ebenfalls auf REAL-
+Roundtriptreue prüfen; die aktuelle Präzisionshärtung betrifft nur den Compiler.
+
+## Lokal geprüfte Dateiinventur am 12.12.2026
+
+`backend/import_assets.py` erfasst alle fünf Rollen als geprüfte private Kopien
+oder ausdrückliche Befunde. 20 gezielte Inventurtests bestanden; am unveränderten
+`57c62b7` bestand die unabhängige Kombination mit 73 Tests in 9,72 s.
+Source-/Vertragsreview ohne offene Blocker. Endgültige API, genaue Grenzen und
+bewusste Abnahmegrenzen stehen in `Cloud_91_Dateiinventur.md`.
+
+Der erweiterte `import-container-check.py`/`import-container-smoke.mjs`-Pfad
+bestand in 18,042 s: fünf echte private Staginguploads und Retry, danach sechs
+Entitypakete durch Container-/Entity-/Graphprüfung und Replay. Ungebundene
+Dateien blieben nicht abrufbar, Entities/Syncgruppen/Dateibindungen leer.
+Neue CI auf dem gepushten Abnahmecommit separat prüfen. Der vorausgehende
+`578bd46` ist vollständig CI-grün (Run 48868596988).
+Keine vollständige Erstloginabnahme, kein Merge und kein Schließen von #91.
+
 ## Nächster Schritt bei Fortsetzung
 
-1. Tatsächlichen Git- und Teststand von #92 prüfen. Keine fremden Änderungen
+1. Tatsächlichen Git- und Teststand von #91 prüfen. Keine fremden Änderungen
    stagen, keine Nutzer-Datenbank öffnen. Testdatenpfade unter `/tmp` verwenden.
-2. Laufende Änderungen mit Planungs-/Implementierungs-/Prüfrolle abschließen;
-   finale CI und Abnahmestand aus `Cloud_92_Abnahme.md` auf dem tatsächlich
-   zu integrierenden Head prüfen. Purge-Executor und lokale Transportgrundlage
-   sind implementiert; Vollständige Workspace-/DB-Importbindung folgt in #91.
-3. Nach erfolgreichen Prüfungen PR nach `cloud-entwicklung`, CI abwarten,
-   Merge verifizieren, erst danach #92 schließen und den Teilbranch bei
-   fehlender weiterer Nutzung lokal und remote löschen.
-4. Dann #91, #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
+2. `Cloud_91_Umsetzungsplan.md`, offene Nutzerantworten und aktuellen Code lesen.
+   Unabhängige Serverimport-/Manifestarbeit kann während Rückfragen weitergehen;
+   Auth-/Logoutverhalten erst nach der jeweiligen Entscheidung implementieren.
+3. #91 mit Planungs-/Implementierungs-/Prüfrolle abarbeiten und nur nach
+   vollständiger Abnahme und verifiziertem Merge schließen; danach Teilbranch
+   sicher aufräumen. Vorhandene Originale und unzugeordnete Bestände erhalten.
+4. Dann #93, #94 und #95 nach bestätigter Reihenfolge umsetzen.
    Produktionsanbieter und Echtdatenbetrieb bleiben bis zur Nutzerentscheidung
    und tatsächlichen Betriebsabnahme offen.

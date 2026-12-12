@@ -85,6 +85,40 @@ export async function route(request, services, config) {
     return json(await services.passwordResets.revoke(revokeReset[1]));
   }
   if (url.pathname === "/api/v1/me" && request.method === "GET") return json({ id: principal.subject, accountId: principal.accountId });
+  if(url.pathname==='/api/v1/imports'&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.start(principal,await jsonBody(request)),201);
+  }
+  const importGraph=/^\/api\/v1\/imports\/([^/]+)\/validate\/graph\/v1$/.exec(url.pathname);
+  if(importGraph&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.importGraph.validate(principal,importGraph[1],await jsonBody(request)));
+  }
+  const importEntities=/^\/api\/v1\/imports\/([^/]+)\/validate\/entities\/v1$/.exec(url.pathname);
+  if(importEntities&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.importEntities.validate(principal,importEntities[1],await jsonBody(request)));
+  }
+  const importValidation=/^\/api\/v1\/imports\/([^/]+)\/validate\/v1$/.exec(url.pathname);
+  if(importValidation&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.importValidation.validate(principal,importValidation[1],await jsonBody(request)));
+  }
+  const importPacket=/^\/api\/v1\/imports\/([^/]+)\/packets\/(0|[1-9][0-9]*)$/.exec(url.pathname);
+  if(importPacket&&request.method==='PUT'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.packet(principal,importPacket[1],Number(importPacket[2]),request));
+  }
+  const importAbort=/^\/api\/v1\/imports\/([^/]+)\/abort$/.exec(url.pathname);
+  if(importAbort&&request.method==='POST'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.abort(principal,importAbort[1],await jsonBody(request)));
+  }
+  const importStatus=/^\/api\/v1\/imports\/([^/]+)$/.exec(url.pathname);
+  if(importStatus&&request.method==='GET'){
+    if(url.search)fail(400,'invalid_query');
+    return json(await services.imports.status(principal,importStatus[1]));
+  }
 
   if (url.pathname === "/api/v1/sync/operations" && request.method === "POST") {
     if (url.search) fail(400, "invalid_query");

@@ -2,6 +2,7 @@ import { ApiError, fail } from "../domain/protocol.js";
 import { entitySchemas } from "../domain/entity-schema.js";
 
 function repositoryError(error) {
+  if (/cloud_import_in_progress/.test(error.message)) return new ApiError(409, "import_in_progress");
   if (/cloud_account_inactive/.test(error.message)) return new ApiError(403, "account_inactive");
   if (/cloud_(replay_conflict|operation_reused|version_conflict|finalized_immutable|reference_conflict)|FOREIGN KEY constraint/.test(error.message)) return new ApiError(409, "sync_conflict");
   return new ApiError(503, "storage_unavailable");
